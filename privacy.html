@@ -6,8 +6,24 @@
 header{background:#000;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #b59461;flex-wrap:wrap;gap:10px}
 header a{color:#b59461;text-decoration:none;font-weight:700}.lb button{background:none;border:1px solid #b59461;color:#b59461;border-radius:16px;padding:3px 12px;margin:0 3px;cursor:pointer;font-family:inherit}.lb button.on{background:#b59461;color:#111}
 main{max-width:820px;margin:0 auto;padding:26px 18px 60px}h1{color:#b59461}h2{color:#b59461;font-size:1.15rem;margin-top:26px}ul{padding-inline-start:22px}li{margin:6px 0}b{color:#fff}
-.L{display:none}.L.on{display:block}footer{text-align:center;padding:20px;color:#999;font-size:.9rem;border-top:1px solid #333}footer a{color:#b59461;margin:0 8px}</style></head><body>
+.L{display:none}.L.on{display:block}footer{text-align:center;padding:20px;color:#999;font-size:.9rem;border-top:1px solid #333}footer a{color:#b59461;margin:0 8px}.site-nav{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:10px 16px;background:#000;border-bottom:1px solid #333}
+.site-nav a{color:#ddd;text-decoration:none;font-size:.85rem;font-weight:600;padding:6px 10px;border-radius:6px}
+.site-nav a:hover{color:#b59461;background:#1a1a1a}
+</style></head><body>
 <header><a href="/">الحقانية | Elhaqania</a><span class="lb"><button data-l="ar">العربية</button><button data-l="en">English</button><button data-l="fr">Français</button></span></header>
+<nav class="site-nav" aria-label="site">
+<a href="index.html" data-ar="الرئيسية" data-en="Home" data-fr="Accueil">الرئيسية</a>
+<a href="about.html" data-ar="من نحن" data-en="About Us" data-fr="À Propos">من نحن</a>
+<a href="services.html" data-ar="خدماتنا" data-en="Services" data-fr="Services">خدماتنا</a>
+<a href="library.html" data-ar="المكتبة القانونية" data-en="Legal Library" data-fr="Bibliothèque Juridique">المكتبة القانونية</a>
+<a href="foreigners-services.html" data-ar="خدمات الأجانب" data-en="Foreigners Services" data-fr="Services Étrangers">خدمات الأجانب</a>
+<a href="family.html" data-ar="الأحوال الشخصية" data-en="Family Law" data-fr="Droit de la Famille">الأحوال الشخصية</a>
+<a href="inheritance.html" data-ar="المواريث" data-en="Inheritance" data-fr="Héritage">المواريث</a>
+<a href="courts-guide.html" data-ar="دليل المحاكم" data-en="Courts Guide" data-fr="Guide des Tribunaux">دليل المحاكم</a>
+<a href="articles.html" data-ar="المقالات" data-en="Articles" data-fr="Articles">المقالات</a>
+<a href="videos.html" data-ar="الفيديوهات" data-en="Videos" data-fr="Vidéos">الفيديوهات</a>
+<a href="faq.html" data-ar="الأسئلة الشائعة" data-en="FAQ" data-fr="FAQ">الأسئلة الشائعة</a>
+</nav>
 <main>
 <div class="L" data-l="ar" dir="rtl"><h1>سياسة الخصوصية</h1>
 <p>آخر تحديث: ٢٨ نوفمبر ٢٠٢٦</p>
@@ -114,6 +130,6 @@ main{max-width:820px;margin:0 auto;padding:26px 18px 60px}h1{color:#b59461}h2{co
 
 </main>
 <footer><a href="/privacy">الخصوصية | Privacy</a><a href="/terms">الشروط | Terms</a></footer>
-<script>(function(){var l=localStorage.getItem('siteLang')||'ar';function s(x){l=x;try{localStorage.setItem('siteLang',x)}catch(e){}document.documentElement.lang=x;document.documentElement.dir=x==='ar'?'rtl':'ltr';document.querySelectorAll('.L').forEach(function(e){e.classList.toggle('on',e.dataset.l===x)});document.querySelectorAll('.lb button').forEach(function(b){b.classList.toggle('on',b.dataset.l===x)});document.title=document.querySelector('.L.on h1').textContent+' | Elhaqania'}
+<script>(function(){var l=localStorage.getItem('siteLang')||'ar';function s(x){l=x;try{localStorage.setItem('siteLang',x)}catch(e){}document.documentElement.lang=x;document.documentElement.dir=x==='ar'?'rtl':'ltr';document.querySelectorAll('.L').forEach(function(e){e.classList.toggle('on',e.dataset.l===x)});document.querySelectorAll('.lb button').forEach(function(b){b.classList.toggle('on',b.dataset.l===x)});document.querySelectorAll('.site-nav a').forEach(function(a){var t=a.getAttribute('data-'+x);if(t)a.textContent=t});document.title=document.querySelector('.L.on h1').textContent+' | Elhaqania'}
 document.querySelectorAll('.lb button').forEach(function(b){b.onclick=function(){s(b.dataset.l)}});s(l)})();</script>
 <script src="/site.js" defer></script></body></html>

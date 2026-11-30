@@ -64,6 +64,22 @@ header { background: var(--white); border-bottom: 3px solid var(--gold); padding
 .video-info h3 { color: var(--dark); font-size: 1.05rem; margin-bottom: 6px; }
 .video-info p { color: #666; font-size: 0.88rem; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
+
+/* قوائم التشغيل */
+.pl-tabs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 22px; }
+.pl-tab { font-family: 'Cairo', sans-serif; font-weight: 700; font-size: 0.9rem; padding: 8px 16px; border-radius: 22px; border: 1.5px solid var(--gold); background: transparent; color: var(--gold-dark); cursor: pointer; }
+.pl-tab span { opacity: 0.7; font-size: 0.8rem; }
+.pl-tab.active, .pl-tab:hover { background: var(--gold); color: #fff; }
+.pl-layout { display: grid; grid-template-columns: minmax(260px, 360px) 1fr; gap: 24px; align-items: start; max-width: 900px; margin: 0 auto; }
+.pl-main { background: var(--white); border: 2px solid #eee; border-radius: 16px; overflow: hidden; }
+.pl-list { display: flex; flex-direction: column; gap: 8px; max-height: 78vh; overflow-y: auto; padding: 4px; }
+.pl-item { display: flex; align-items: center; gap: 10px; text-align: right; padding: 8px; border: 1.5px solid #eee; border-radius: 12px; background: var(--white); cursor: pointer; font-family: 'Cairo', sans-serif; }
+.pl-item:hover, .pl-item.active { border-color: var(--gold); background: #fffaf0; }
+.pl-item img { width: 110px; height: 62px; object-fit: cover; border-radius: 8px; flex: none; background: var(--dark); }
+.pl-num { width: 20px; text-align: center; color: #999; font-size: 0.85rem; flex: none; }
+.pl-title { color: var(--dark); font-size: 0.92rem; font-weight: 600; line-height: 1.5; }
+@media (max-width: 720px) { .pl-layout { grid-template-columns: 1fr; } .pl-list { max-height: none; } }
+
 /* مشاركة الفيديو */
 .share-wrap { margin-top: 14px; border-top: 1px solid #eee; padding-top: 12px; }
 .share-toggle { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 14px; border-radius: 24px; border: 1.5px solid var(--gold); background: transparent; color: var(--gold-dark); font-family: 'Cairo', sans-serif; font-weight: 700; font-size: 0.95rem; cursor: pointer; transition: all 0.25s; }
@@ -141,13 +157,14 @@ footer { background: var(--dark); color: white; padding: 40px 8% 25px; text-alig
     <li><a href="courts-guide.html" data-ar="دليل المحاكم" data-en="Courts Guide" data-fr="Guide des Tribunaux">دليل المحاكم</a></li>
     <li><a href="articles.html" data-ar="المقالات" data-en="Articles" data-fr="Articles">المقالات</a></li>
     <li><a href="videos.html" class="active" data-ar="الفيديوهات" data-en="Videos" data-fr="Vidéos">الفيديوهات</a></li>
-    <li><a href="faq.html" data-ar="أسئلة شائعة" data-en="FAQ" data-fr="FAQ">أسئلة شائعة</a></li>
-    <div class="lang-switcher">
+    <li><a href="faq.html" data-ar="الأسئلة الشائعة" data-en="FAQ" data-fr="FAQ">الأسئلة الشائعة</a></li>
+  </ul>
+  <div class="lang-switcher">
       <button class="lang-btn active" onclick="setLang('ar')" id="btn-ar">عربي</button>
       <button class="lang-btn" onclick="setLang('en')" id="btn-en">EN</button>
       <button class="lang-btn" onclick="setLang('fr')" id="btn-fr">Français</button>
     </div>
-  </ul>
+  
 </header>
 
 <div class="hero">
@@ -217,7 +234,7 @@ const CHANNELS = {
    إن تعذّر الجلب لأي سبب تُستخدم القائمة اليدوية بالأسفل كاحتياطي تلقائياً. */
 const AUTO_FETCH = true;
 const API_ENDPOINT = "/api/videos";
-const MAX_VIDEOS = 12;
+const MAX_VIDEOS = 40;
 
 /* قائمة احتياطية يدوية — لا حاجة لملئها عند عمل الجلب التلقائي.
    id هو كود الفيديو من رابط يوتيوب (ما بعد watch?v= أو ما بعد youtu.be/ )
@@ -417,36 +434,66 @@ function renderVideos(list, bannerHtml) {
       '</div>';
     return;
   }
-  let html = '<div class="videos-grid">';
-  list.forEach(v => {
-    const id = String(v.id || '').replace(/[^A-Za-z0-9_-]/g, '');
-    if (!id) return;
-    const title = escapeHtml(tr(v, 'title'));
-    const desc = escapeHtml(tr(v, 'desc'));
-    html +=
-      '<div class="video-card">' +
-        '<div class="video-frame">' +
-          '<button class="video-thumb" onclick="playVideo(this, \'' + id + '\')" aria-label="' + title + '">' +
-            '<img src="https://i.ytimg.com/vi/' + id + '/oar2.jpg" onerror="this.onerror=null;this.src=\'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg\'" alt="' + title + '" loading="lazy">' +
-            '<span class="play-badge"><i class="fas fa-play"></i></span>' +
-          '</button>' +
-        '</div>' +
-        '<div class="video-info">' +
-          '<h3>' + title + '</h3>' +
-          (desc ? '<p>' + desc + '</p>' : '') +
-          shareBlock(id, title) +
-        '</div>' +
-      '</div>';
+  const ids = list.filter(v => String(v.id || '').replace(/[^A-Za-z0-9_-]/g, ''));
+  const lists = buildPlaylists(ids);
+  if (activePlaylist >= lists.length) activePlaylist = 0;
+  let tabs = '<div class="pl-tabs">';
+  lists.forEach((p, i) => {
+    tabs += '<button type="button" class="pl-tab' + (i === activePlaylist ? ' active' : '') + '" onclick="selectPlaylist(' + i + ')">' + p.name + ' <span>' + p.items.length + '</span></button>';
   });
-  html += '</div>';
-  let foot = '';
-  if (currentGenerated) {
-    const t = OUTAGE_TEXT[currentLang] || OUTAGE_TEXT.ar;
-    let when = '';
-    try { when = new Date(currentGenerated).toLocaleString(currentLang === 'ar' ? 'ar-EG' : currentLang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) {}
-    if (when) foot = '<p style="text-align:center; color:#999; font-size:0.8rem; margin-top:15px;">' + t.updated + when + '</p>';
-  }
-  container.innerHTML = (bannerHtml || '') + html + foot;
+  tabs += '</div>';
+  const cur = lists[activePlaylist];
+  const first = cur.items[Math.min(activeIndex, cur.items.length - 1)];
+  let items = '';
+  cur.items.forEach((v, i) => {
+    const id = String(v.id).replace(/[^A-Za-z0-9_-]/g, '');
+    const title = escapeHtml(tr(v, 'title'));
+    items += '<button type="button" class="pl-item' + (v === first ? ' active' : '') + '" onclick="selectVideo(' + i + ')">' +
+      '<span class="pl-num">' + (i + 1) + '</span>' +
+      '<img src="https://i.ytimg.com/vi/' + id + '/mqdefault.jpg" alt="" loading="lazy">' +
+      '<span class="pl-title">' + title + '</span></button>';
+  });
+  const fid = String(first.id).replace(/[^A-Za-z0-9_-]/g, '');
+  const ftitle = escapeHtml(tr(first, 'title'));
+  const player =
+    '<div class="pl-main"><div class="video-frame">' +
+      '<button class="video-thumb" onclick="playVideo(this, \'' + fid + '\')" aria-label="' + ftitle + '">' +
+        '<img src="https://i.ytimg.com/vi/' + fid + '/oar2.jpg" onerror="this.onerror=null;this.src=\'https://i.ytimg.com/vi/' + fid + '/hqdefault.jpg\'" alt="' + ftitle + '">' +
+        '<span class="play-badge"><i class="fas fa-play"></i></span></button></div>' +
+      '<div class="video-info"><h3>' + ftitle + '</h3>' + shareBlock(fid, ftitle) + '</div></div>';
+  const html = tabs + '<div class="pl-layout">' + player + '<div class="pl-list">' + items + '</div></div>';
+  container.innerHTML = (bannerHtml || '') + html;
+  currentBannerHtml = bannerHtml || '';
+}
+
+/* ===== قوائم التشغيل (بأسلوب يوتيوب) ===== */
+const PLAYLIST_DEFS = [
+  { ar: 'الأسرة والأحوال الشخصية', en: 'Family & Personal Status', fr: 'Famille et statut personnel', re: /منقولات|مدرسة|نفقة|حضانة|زواج|طلاق|خلع|أسرة|الأسرة/ },
+  { ar: 'الميراث', en: 'Inheritance', fr: 'Succession', re: /ميراث|نصيب|ورث|الميراث/ },
+  { ar: 'العقود والمعاملات', en: 'Contracts & Transactions', fr: 'Contrats et transactions', re: /شقة|توكيل|إيصال|ايصال|إيجار|مشاهرة|عقد|بيع/ },
+  { ar: 'الجنائي والمحتوى الرقمي', en: 'Criminal & Digital', fr: 'Pénal et numérique', re: /اعتراف|إكراه|واتساب|صور|حساب|فيسبوك|شرطة|قبض|رسايل/ }
+];
+let activePlaylist = 0, activeIndex = 0, currentBannerHtml = '', currentLists = [];
+function buildPlaylists(vids) {
+  const all = { name: ({ ar: 'كل الفيديوهات', en: 'All videos', fr: 'Toutes les vidéos' })[currentLang] || 'كل الفيديوهات', items: vids };
+  const groups = [all];
+  const used = new Set();
+  PLAYLIST_DEFS.forEach(d => {
+    const items = vids.filter(v => d.re.test(v.title_ar || ''));
+    items.forEach(v => used.add(v));
+    if (items.length) groups.push({ name: d[currentLang] || d.ar, items: items });
+  });
+  const rest = vids.filter(v => !used.has(v));
+  if (rest.length && groups.length > 1) groups.push({ name: ({ ar: 'فيديوهات أخرى', en: 'Other videos', fr: 'Autres vidéos' })[currentLang] || 'فيديوهات أخرى', items: rest });
+  currentLists = groups;
+  return groups;
+}
+function selectPlaylist(i) { activePlaylist = i; activeIndex = 0; renderVideos(currentVideos, currentBanner); }
+function selectVideo(i) {
+  activeIndex = i;
+  renderVideos(currentVideos, currentBanner);
+  const f = document.querySelector('.pl-main .video-thumb');
+  if (f) playVideo(f, f.getAttribute('onclick').match(/'([^']+)'/)[1]);
 }
 
 function renderChannels() {

@@ -1,13 +1,28 @@
 {
   "cleanUrls": true,
   "rewrites": [
-    { "source": "/article-detail", "destination": "/api/article" }
+    {
+      "source": "/article-detail",
+      "destination": "/api/article"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    }
   ],
   "functions": {
-    "api/article.js": { "includeFiles": "article-template.html" },
-    "api/notes.js": { "includeFiles": "assets-fonts/kufi.ttf", "maxDuration": 30 }
+    "api/article.js": {
+      "includeFiles": "article-template.html"
+    },
+    "api/notes.js": {
+      "includeFiles": "assets-fonts/kufi.ttf",
+      "maxDuration": 30
+    }
   },
   "crons": [
-    { "path": "/api/cron", "schedule": "0 4 * * *" }
+    {
+      "path": "/api/cron",
+      "schedule": "0 4 * * *"
+    }
   ]
 }

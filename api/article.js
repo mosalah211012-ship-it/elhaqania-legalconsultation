@@ -26,7 +26,7 @@ module.exports = async function handler(req, res) {
     const items = await L.getAll('articles');
     const a = items.find(x => String(x.id) === id && L.isPublished(x, Date.now()));
     if (a) {
-      const title = plain(a.title_ar || a.title_en || '', 110);
+      const title = plain(String(a.title_ar || a.title_en || '').replace(/^\s*#+\s*/, ''), 110);
       const desc = plain(a.content_ar || a.content_en || '', 200);
       const img = /^https:\/\//.test(String(a.image || '')) ? a.image : CARD;
       const url = SITE + '/article-detail?id=' + encodeURIComponent(id);

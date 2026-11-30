@@ -77,11 +77,12 @@ module.exports = async function handler(req, res) {
     if (action === 'login') {
       if (!(await L.rateLimit('rl:login:' + ip, 8, 900))) return L.send(res, 429, { error: 'locked' });
       if (!L.passwordOk(String(b.password || ''))) return L.send(res, 401, { error: 'bad_password' });
-      const token = L.sign({ exp: Date.now() + 12 * 3600 * 1000, r: 'admin' });
+      const token = L.sign({ exp: Date.now() + (b.remember === true ? 365 * 24 : 12) * 3600 * 1000, r: 'admin' });
       return L.send(res, 200, { token });
     }
     if (!L.isAdmin(req)) return L.send(res, 401, { error: 'auth' });
 
+    if (action === 'ping') return L.send(res, 200, { ok: true });
     if (action === 'list') {
       const type = String(b.type || '');
       if (!EDITABLE.concat(MODERATED).includes(type)) return L.send(res, 400, { error: 'type' });

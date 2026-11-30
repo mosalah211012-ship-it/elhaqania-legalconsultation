@@ -66,7 +66,7 @@
     '.hq-bk .note{font-size:.85rem;color:#666;margin:6px 0}.hq-bk .urg{background:#fff4e0;border:1px solid #f0c36b;border-radius:10px;padding:8px 10px;font-size:.88rem;color:#7a5200;margin:6px 0}' +
     '.hq-call{position:fixed;bottom:25px;width:60px;height:60px;border-radius:50%;background:#111;color:#e8c872;display:flex;align-items:center;justify-content:center;font-size:26px;z-index:9999;text-decoration:none;box-shadow:0 4px 15px rgba(0,0,0,.35)}' +
     '.hq-addr{margin:10px 0 4px;font-size:.95rem;opacity:.9}.hq-flinks{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:8px 0;font-size:.9rem}.hq-flinks a{color:#e8c872;text-decoration:none}' +
-    '.hq-adm{position:fixed;bottom:100px;right:14px;z-index:9998;background:#0f2a47;color:#e8c872;border-radius:20px;padding:8px 14px;font:700 .85rem Cairo,Tahoma,sans-serif;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.3)}' +
+    'body>.hq-adm{position:fixed;bottom:100px;right:14px;z-index:9998;background:#0f2a47;color:#e8c872;border-radius:20px;padding:8px 14px;font:700 .85rem Cairo,Tahoma,sans-serif;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.3)}' +
     '.hq-edit{position:fixed;bottom:150px;right:14px;z-index:9998;background:#c9a64a;color:#111;border:0;border-radius:20px;padding:8px 14px;font:700 .85rem Cairo,Tahoma,sans-serif;cursor:pointer}' +
     'body.hq-editing [data-ar]:hover,body.hq-editing img:hover{outline:2px dashed #c0392b;cursor:pointer}' +
     '.hq-certs{max-width:1100px;margin:30px auto;padding:0 16px;font-family:Cairo,Tahoma,sans-serif}.hq-certs h2{text-align:center;color:#9c7e4d;margin-bottom:6px}.hq-certs p.sub{text-align:center;color:#777;font-size:.9rem;margin:0 0 16px}' +
@@ -140,13 +140,22 @@
     
   }
   function adminBtn() {
-    var on = false; try { on = localStorage.getItem('hq_adm') === '1'; } catch (e) {}
-    if (!on || document.querySelector('.hq-adm')) return;
-    var a = document.createElement('a'); a.className = 'hq-adm'; a.href = '/control-7f3k9'; a.textContent = '⚙ ' + t('admin'); document.body.appendChild(a);
-    if (sessionStorage.getItem('hq_t')) {
+    var on = false, tok = ''; try { on = localStorage.getItem('hq_adm') === '1'; tok = localStorage.getItem('hq_t') || ''; } catch (e) {}
+    if (!on || !tok || document.querySelector('.hq-adm')) return;
+    fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ action: 'ping' }) }).then(function (r) {
+      if (r.status === 401) { try { localStorage.removeItem('hq_t'); localStorage.removeItem('hq_adm'); } catch (e) {} return; }
+      if (!r.ok || document.querySelector('.hq-adm')) return;
+      var menu = document.querySelector('.nav-menu');
+      function item(cls, href, ar, en, fr) { var li = document.createElement('li'); li.className = 'hq-own'; var a = document.createElement('a'); a.className = cls; a.href = href; a.setAttribute('data-ar', ar); a.setAttribute('data-en', en); a.setAttribute('data-fr', fr); a.setAttribute('data-hqk', '__own_' + cls); a.textContent = lang() === 'en' ? en : lang() === 'fr' ? fr : ar; li.appendChild(a); return li; }
+      if (menu) {
+        menu.appendChild(item('hq-adm', '/control-7f3k9', '⚙ الإعدادات', '⚙ Settings', '⚙ Paramètres'));
+        menu.appendChild(item('hq-prev', '/inheritance#student', '👁 معاينة', '👁 Preview', '👁 Aperçu'));
+      } else {
+        var a = document.createElement('a'); a.className = 'hq-adm'; a.href = '/control-7f3k9'; a.textContent = '⚙ ' + t('admin'); document.body.appendChild(a);
+      }
       var b = document.createElement('button'); b.className = 'hq-edit'; b.textContent = '✏️ تعديل النصوص والصور'; b.onclick = function () { document.body.classList.toggle('hq-editing'); b.textContent = document.body.classList.contains('hq-editing') ? '✔ إنهاء التعديل' : '✏️ تعديل النصوص والصور'; };
       document.body.appendChild(b); wireEditor();
-    }
+    }).catch(function () {});
   }
 
   // ---------- admin overrides ----------
@@ -178,7 +187,7 @@
     }, true);
   }
   function adminApi(body) {
-    return fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sessionStorage.getItem('hq_t') }, body: JSON.stringify(body) }).then(function (r) { if (!r.ok) throw new Error('http_' + r.status); return r.json(); });
+    return fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + localStorage.getItem('hq_t') }, body: JSON.stringify(body) }).then(function (r) { if (!r.ok) throw new Error('http_' + r.status); return r.json(); });
   }
   function editText(el) {
     var key = el.getAttribute('data-hqk') || el.getAttribute('data-ar');
@@ -228,7 +237,7 @@
     window.setLang = function (l) { orig.apply(this, arguments); try { localStorage.setItem('hq_lang_set', '1'); } catch (e) {} afterLang(); };
     window.setLang.__hq = 1;
   }
-  function afterLang() { renderCerts(); fixFooter(); if (bk && bk.classList.contains('on')) renderBook(); var a = document.querySelector('.hq-adm'); if (a) a.textContent = '⚙ ' + t('admin'); }
+  function afterLang() { renderCerts(); fixFooter(); if (bk && bk.classList.contains('on')) renderBook(); var a = document.querySelector('body>.hq-adm'); if (a) a.textContent = '⚙ ' + t('admin'); }
 
   function init() {
     wrapSetLang(); addFloatCall(); fixFooter(); adminBtn(); renderCerts();

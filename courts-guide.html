@@ -97,13 +97,14 @@ footer { background: var(--dark); color: white; padding: 50px 8% 30px; text-alig
     <li><a href="courts-guide.html" class="active" data-ar="دليل المحاكم" data-en="Courts Guide" data-fr="Guide des Tribunaux">دليل المحاكم</a></li>
     <li><a href="articles.html" data-ar="المقالات" data-en="Articles" data-fr="Articles">المقالات</a></li>
     <li><a href="videos.html" data-ar="الفيديوهات" data-en="Videos" data-fr="Vidéos">الفيديوهات</a></li>
-    <li><a href="faq.html" data-ar="أسئلة شائعة" data-en="FAQ" data-fr="FAQ">أسئلة شائعة</a></li>
-    <div class="lang-switcher">
+    <li><a href="faq.html" data-ar="الأسئلة الشائعة" data-en="FAQ" data-fr="FAQ">الأسئلة الشائعة</a></li>
+  </ul>
+  <div class="lang-switcher">
       <button class="lang-btn active" onclick="setLang('ar')" id="btn-ar">عربي</button>
       <button class="lang-btn" onclick="setLang('en')" id="btn-en">EN</button>
       <button class="lang-btn" onclick="setLang('fr')" id="btn-fr">Français</button>
     </div>
-  </ul>
+  
 </header>
 
 <div class="hero-small">
@@ -114,7 +115,7 @@ footer { background: var(--dark); color: white; padding: 50px 8% 30px; text-alig
 <div class="container">
   <!-- ✅ أدوات البحث والفلترة -->
   <div class="controls-container">
-    <input type="text" id="searchInput" class="search-box" placeholder="🔍 ابحث باسم المحكمة، النيابة، أو الخدمة..." onkeyup="applyFilters()">
+    <input type="text" id="searchInput" class="search-box" placeholder="🔍 ابحث باسم المحكمة، النيابة، أو الخدمة..." data-ar="🔍 ابحث باسم المحكمة، النيابة، أو الخدمة..." data-en="🔍 Search by court, prosecution office, or service..." data-fr="🔍 Rechercher par tribunal, parquet ou service..." onkeyup="applyFilters()">
     <div class="filter-buttons" id="filterContainer">
       <button class="filter-btn active" onclick="setFilter('all')" data-txt-ar="الكل" data-txt-en="All" data-txt-fr="Tout">الكل</button>
       <button class="filter-btn" onclick="setFilter('مواقع هامة')" data-txt-ar="مواقع هامة" data-txt-en="Important Sites" data-txt-fr="Sites Importants">مواقع هامة</button>
@@ -194,7 +195,7 @@ function setLang(lang) {
   
   document.querySelectorAll('[data-ar][data-en][data-fr]').forEach(el => {
     const txt = el.getAttribute('data-'+lang);
-    if(txt) el.innerText = txt;
+    if(txt) { if(el.tagName === 'INPUT') el.placeholder = txt; else el.innerText = txt; }
   });
 
   document.querySelectorAll('.filter-btn').forEach(btn => {
@@ -241,11 +242,13 @@ async function loadGuide() {
     
     // دمج البيانات: الشيت أولاً ثم الثابت
     allData = [...sheetData, ...staticData];
+    dataLoaded = true;
     applyFilters();
 
   } catch(e) {
     console.error(e);
     allData = staticData;
+    dataLoaded = true;
     applyFilters();
   }
 }
@@ -257,7 +260,9 @@ function setFilter(category) {
   applyFilters();
 }
 
+var dataLoaded = false;
 function applyFilters() {
+  if (!dataLoaded) return;
   const grid = document.getElementById('guideGrid');
   const searchTerm = document.getElementById('searchInput').value.toLowerCase();
   
@@ -281,22 +286,22 @@ function applyFilters() {
   filteredData.forEach(item => {
     let iconClass = 'fa-building';
     let iconType = 'icon-gov';
-    let btnText = 'زيارة الموقع';
+    let btnText = currentLang === 'ar' ? 'زيارة الموقع' : currentLang === 'fr' ? 'Visiter le site' : 'Visit Website';
     let btnClass = '';
 
     if(item.category.includes('تليجرام')) {
       iconClass = 'fa-telegram-plane';
       iconType = 'icon-telegram';
-      btnText = currentLang === 'ar' ? 'انضم للقناة' : 'Join Channel';
+      btnText = currentLang === 'ar' ? 'انضم للقناة' : currentLang === 'fr' ? 'Rejoindre la chaîne' : 'Join Channel';
       btnClass = 'telegram';
     } else if(item.category.includes('أجند')) {
       iconClass = 'fa-calendar-alt';
       iconType = 'icon-agenda';
-      btnText = currentLang === 'ar' ? 'عرض الملف' : 'View File';
+      btnText = currentLang === 'ar' ? 'عرض الملف' : currentLang === 'fr' ? 'Voir le fichier' : 'View File';
     } else if(item.category.includes('توزيع')) {
       iconClass = 'fa-balance-scale';
       iconType = 'icon-file';
-      btnText = currentLang === 'ar' ? 'عرض التوزيع' : 'View Distribution';
+      btnText = currentLang === 'ar' ? 'عرض التوزيع' : currentLang === 'fr' ? 'Voir la répartition' : 'View Distribution';
     }
 
     const card = document.createElement('div');

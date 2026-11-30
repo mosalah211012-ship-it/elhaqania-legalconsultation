@@ -194,8 +194,8 @@ var VIEW={
 };
 function needName(){A.innerHTML='<div class="card"><h2>اكتب اسمك الحقيقي</h2><p class="small">الاسم الأول والأخير، ويظهر في الموقع.</p><input id="nn"><button class="btn" id="nb">حفظ</button><div id="nm"></div></div>';$('#nb').onclick=function(){api('set_name',{name:$('#nn').value.trim()}).then(function(r){if(r.ok)boot();else msg($('#nm'),'اكتب الاسم الأول والأخير','e')})}}
 function OWN(){try{return localStorage.getItem('hq_adm')==='1'}catch(e){return false}}
-function ownerTok(){try{return localStorage.getItem('hq_adm')==='1'?(sessionStorage.getItem('hq_t')||''):''}catch(e){return ''}}
-function afterToken(){api('me').then(function(m){if(m._s===401){if(OWNER){try{sessionStorage.removeItem('hq_t')}catch(e){}OWNER=false;TOKEN='';gate();return}sb.auth.signOut();gate();return}if(!m.me)return;clearBan();ME=m.me;if(ME.needName){needName();return}shell()}).catch(function(){})}
+function ownerTok(){try{return localStorage.getItem('hq_adm')==='1'?(localStorage.getItem('hq_t')||''):''}catch(e){return ''}}
+function afterToken(){api('me').then(function(m){if(m._s===401){if(OWNER){try{localStorage.removeItem('hq_t')}catch(e){}OWNER=false;TOKEN='';gate();return}sb.auth.signOut();gate();return}if(!m.me)return;clearBan();ME=m.me;if(ME.needName){needName();return}shell()}).catch(function(){})}
 function boot(){
  sb.auth.getSession().then(function(r){var s=r.data&&r.data.session;
   if(!s){var ot=ownerTok();if(ot){TOKEN=ot;OWNER=true;afterToken();return}TOKEN='';if(localStorage.getItem('hq_ban')!=='1')gate();return}
@@ -203,7 +203,7 @@ function boot(){
 sb.auth.onAuthStateChange(function(ev,s){if(s&&s.access_token&&!OWNER)TOKEN=s.access_token;if(ev==='SIGNED_IN'&&s&&!ME)boot()});
 window.HQS={gate:gate,oauth:oauth,boot:boot,owner:function(){if(ownerTok()){boot();return}
   A.innerHTML='<div class="card"><h2>معاينة المالك</h2><p class="small">اكتب كلمة مرور لوحة التحكم لتشاهد الركن كما يراه الطالب. لا يُسجَّل لك حساب طالب.</p><input id="ow_pw" type="password" autocomplete="current-password" dir="ltr"><div id="ow_msg"></div><button class="btn" id="ow_go">دخول</button><button class="btn l" onclick="HQS.gate()">رجوع</button></div>';
-  var go=function(){fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'login',password:$('#ow_pw').value})}).then(function(r){return r.json().then(function(j){return[r.ok,j]})}).then(function(x){if(!x[0]||!x[1].token){msg($('#ow_msg'),'كلمة المرور غير صحيحة','e');return}try{sessionStorage.setItem('hq_t',x[1].token);localStorage.setItem('hq_adm','1')}catch(e){}boot()}).catch(function(){msg($('#ow_msg'),'تعذّر الاتصال','e')})};
+  var go=function(){fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'login',password:$('#ow_pw').value,remember:true})}).then(function(r){return r.json().then(function(j){return[r.ok,j]})}).then(function(x){if(!x[0]||!x[1].token){msg($('#ow_msg'),'كلمة المرور غير صحيحة','e');return}try{localStorage.setItem('hq_t',x[1].token);localStorage.setItem('hq_adm','1')}catch(e){}boot()}).catch(function(){msg($('#ow_msg'),'تعذّر الاتصال','e')})};
   $('#ow_go').onclick=go;$('#ow_pw').onkeydown=function(e){if(e.key==='Enter')go()}}};
 boot();
 

@@ -100,13 +100,14 @@ footer { background: var(--dark); color: white; padding: 50px 8% 30px; text-alig
     <li><a href="courts-guide.html" data-ar="دليل المحاكم" data-en="Courts Guide" data-fr="Guide des Tribunaux">دليل المحاكم</a></li>
     <li><a href="articles.html" data-ar="المقالات" data-en="Articles" data-fr="Articles">المقالات</a></li>
     <li><a href="videos.html" data-ar="الفيديوهات" data-en="Videos" data-fr="Vidéos">الفيديوهات</a></li>
-    <li><a href="faq.html" data-ar="أسئلة شائعة" data-en="FAQ" data-fr="FAQ">أسئلة شائعة</a></li>
-    <div class="lang-switcher">
+    <li><a href="faq.html" data-ar="الأسئلة الشائعة" data-en="FAQ" data-fr="FAQ">الأسئلة الشائعة</a></li>
+  </ul>
+  <div class="lang-switcher">
       <button class="lang-btn active" onclick="setLang('ar')" id="btn-ar">عربي</button>
       <button class="lang-btn" onclick="setLang('en')" id="btn-en">EN</button>
       <button class="lang-btn" onclick="setLang('fr')" id="btn-fr">Français</button>
     </div>
-  </ul>
+  
 </header>
 
 <div class="hero-small">
@@ -214,7 +215,8 @@ async function loadArticle() {
     
     currentArticleData = article;
     
-    const title = currentLang === 'ar' ? (article.title_ar||article.title) : currentLang === 'en' ? (article.title_en||article.title) : (article.title_fr||article.title);
+    const cleanTitle = x => String(x || '').replace(/^\s*(Title|Titre)\s*:\s*/i, '').replace(/^\s*#+\s*/, '');
+    const title = cleanTitle(currentLang === 'ar' ? (article.title_ar||article.title) : currentLang === 'en' ? (article.title_en||article.title) : (article.title_fr||article.title));
     const content = currentLang === 'ar' ? (article.content_ar||article.content) : currentLang === 'en' ? (article.content_en||article.content) : (article.content_fr||article.content);
     const date = article.date || '';
     const image = article.image || '';

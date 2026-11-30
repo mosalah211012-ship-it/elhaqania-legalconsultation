@@ -91,13 +91,14 @@ footer { background: var(--dark); color: white; padding: 50px 8% 30px; text-alig
     <li><a href="courts-guide.html" data-ar="دليل المحاكم" data-en="Courts Guide" data-fr="Guide des Tribunaux">دليل المحاكم</a></li>
     <li><a href="articles.html" data-ar="المقالات" data-en="Articles" data-fr="Articles">المقالات</a></li>
     <li><a href="videos.html" data-ar="الفيديوهات" data-en="Videos" data-fr="Vidéos">الفيديوهات</a></li>
-    <li><a href="faq.html" data-ar="أسئلة شائعة" data-en="FAQ" data-fr="FAQ">أسئلة شائعة</a></li>
-    <div class="lang-switcher">
+    <li><a href="faq.html" data-ar="الأسئلة الشائعة" data-en="FAQ" data-fr="FAQ">الأسئلة الشائعة</a></li>
+  </ul>
+  <div class="lang-switcher">
       <button class="lang-btn active" onclick="setLang('ar')" id="btn-ar">عربي</button>
       <button class="lang-btn" onclick="setLang('en')" id="btn-en">EN</button>
       <button class="lang-btn" onclick="setLang('fr')" id="btn-fr">Français</button>
     </div>
-  </ul>
+  
 </header>
 
 <div class="hero-small">
@@ -108,7 +109,7 @@ footer { background: var(--dark); color: white; padding: 50px 8% 30px; text-alig
 <div class="container">
   <!-- ✅ أدوات البحث والفلترة -->
   <div class="controls-container">
-    <input type="text" id="searchInput" class="search-box" placeholder="🔍 ابحث باسم الكتاب، الموضوع، أو رقم الحكم..." onkeyup="applyFilters()">
+    <input type="text" id="searchInput" class="search-box" placeholder="🔍 ابحث باسم الكتاب، الموضوع، أو رقم الحكم..." data-ar="🔍 ابحث باسم الكتاب، الموضوع، أو رقم الحكم..." data-en="🔍 Search by book title, topic, or ruling number..." data-fr="🔍 Rechercher par titre, sujet ou numéro de jugement..." onkeyup="applyFilters()">
     <div class="filter-buttons" id="filterContainer">
       <button class="filter-btn active" onclick="setFilter('all')" data-txt-ar="الكل" data-txt-en="All" data-txt-fr="Tout">الكل</button>
       <button class="filter-btn" onclick="setFilter('قوانين جديدة')" data-txt-ar="قوانين جديدة" data-txt-en="New Laws" data-txt-fr="Nouvelles Lois">قوانين جديدة</button>
@@ -189,7 +190,7 @@ function setLang(lang) {
   
   document.querySelectorAll('[data-ar][data-en][data-fr]').forEach(el => {
     const txt = el.getAttribute('data-'+lang);
-    if(txt) el.innerText = txt;
+    if(txt) { if(el.tagName === 'INPUT') el.placeholder = txt; else el.innerText = txt; }
   });
 
   // تحديث نصوص أزرار الفلتر
@@ -239,11 +240,13 @@ async function loadLibrary() {
     // لتجنب التكرار، يمكن فحص العناوين، لكن للتبسيط سنضمهم كلهم
     allData = [...sheetData, ...staticBooks];
     
+    dataLoaded = true;
     applyFilters();
 
   } catch(e) {
     console.error(e);
     allData = staticBooks; // في حالة الخطأ، اعرض البيانات الثابتة فقط
+    dataLoaded = true;
     applyFilters();
   }
 }
@@ -255,7 +258,9 @@ function setFilter(category) {
   applyFilters();
 }
 
+var dataLoaded = false;
 function applyFilters() {
+  if (!dataLoaded) return;
   const grid = document.getElementById('libraryGrid');
   const searchTerm = document.getElementById('searchInput').value.toLowerCase();
   

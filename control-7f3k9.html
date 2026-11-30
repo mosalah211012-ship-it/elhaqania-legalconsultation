@@ -52,7 +52,7 @@ textarea{min-height:130px}label{font-size:.85rem;font-weight:600;color:#435166}
 <div id="msg"></div>
 <script>
 const API='/api/admin';
-let TOKEN=sessionStorage.getItem('hq_t')||'';
+let TOKEN=localStorage.getItem('hq_t')||'';
 let tab='stats', editing=null, cache={};
 const TYPES={
  articles:{label:'المقالات',fields:[['title_ar','العنوان (عربي)'],['title_en','العنوان (English)'],['title_fr','Titre (Français)'],['content_ar','المحتوى (عربي) يقبل HTML','ta'],['content_en','Content (English)','ta'],['content_fr','Contenu (Français)','ta'],['image','رابط الصورة'],['category','التصنيف'],['Tags','الكلمات المفتاحية'],['publish_at','تاريخ ووقت النشر','dt'],['status','الحالة','st']],title:'title_ar'},
@@ -71,10 +71,10 @@ async function api(body){
   if(!r.ok)throw new Error(j.error||('http_'+r.status));
   return j;
 }
-function logout(){localStorage.removeItem('hq_adm');TOKEN='';sessionStorage.removeItem('hq_t');localStorage.setItem('hq_noc','1');$('#app').classList.add('hide');$('#login').classList.remove('hide')}
+function logout(){localStorage.removeItem('hq_adm');TOKEN='';localStorage.removeItem('hq_t');localStorage.setItem('hq_noc','1');$('#app').classList.add('hide');$('#login').classList.remove('hide')}
 async function login(){
   $('#lmsg').textContent='';
-  try{const j=await api({action:'login',password:$('#pw').value});TOKEN=j.token;sessionStorage.setItem('hq_t',TOKEN);localStorage.setItem('hq_noc','1');$('#pw').value='';start()}
+  try{const j=await api({action:'login',password:$('#pw').value,remember:true});TOKEN=j.token;localStorage.setItem('hq_t',TOKEN);localStorage.setItem('hq_noc','1');$('#pw').value='';start()}
   catch(e){$('#lmsg').textContent=e.message==='locked'?'محاولات كتير، استنى 15 دقيقة':'كلمة المرور غلط'}
 }
 $('#loginBtn').onclick=login;$('#pw').onkeydown=e=>{if(e.key==='Enter')login()};$('#logout').onclick=logout;

@@ -1,18 +1,19 @@
 const L = require('./_lib');
 const SITE = 'https://elhaqania-legalconsultation.vercel.app';
-// Real last content change of the static pages (last commit touching them: 2026-12-01).
-// Bump this date when the static HTML pages change, so lastmod stays truthful.
-const STATIC_LASTMOD = '2026-12-01';
+// Real last content change of each static page (from git). Update the date of a page
+// when its HTML actually changes, so lastmod stays truthful instead of always "today".
 const PAGES = [
-  ['', '1.0', 'weekly'], ['about', '0.8', 'monthly'], ['services', '0.9', 'monthly'], ['library', '0.8', 'weekly'],
-  ['family', '0.8', 'weekly'], ['foreigners-services', '0.8', 'monthly'], ['courts-guide', '0.7', 'monthly'],
-  ['inheritance', '0.8', 'monthly'], ['inheritance-rules', '0.6', 'monthly'], ['inheritance-templates', '0.6', 'monthly'],
-  ['calculator', '0.8', 'monthly'], ['articles', '0.9', 'daily'], ['videos', '0.8', 'weekly'], ['faq', '0.7', 'monthly'],
-  ['reviews', '0.5', 'weekly'], ['extras', '0.5', 'monthly'], ['refund-policy', '0.4', 'yearly'], ['privacy', '0.3', 'yearly'], ['terms', '0.3', 'yearly']
+  ['', '1.0', 'weekly', '2026-12-01'], ['about', '0.8', 'monthly', '2026-12-01'], ['services', '0.9', 'monthly', '2026-12-01'],
+  ['library', '0.8', 'weekly', '2026-12-01'], ['family', '0.8', 'weekly', '2026-12-01'], ['foreigners-services', '0.8', 'monthly', '2026-12-06'],
+  ['courts-guide', '0.7', 'monthly', '2026-12-06'], ['inheritance', '0.8', 'monthly', '2026-12-01'],
+  ['inheritance-rules', '0.6', 'monthly', '2026-12-01'], ['inheritance-templates', '0.6', 'monthly', '2026-12-01'],
+  ['calculator', '0.8', 'monthly', '2026-12-01'], ['articles', '0.9', 'daily', '2026-12-01'], ['videos', '0.8', 'weekly', '2026-12-01'],
+  ['faq', '0.7', 'monthly', '2026-12-01'], ['reviews', '0.5', 'weekly', '2026-12-01'], ['extras', '0.5', 'monthly', '2026-12-01'],
+  ['refund-policy', '0.4', 'yearly', '2026-12-01'], ['privacy', '0.3', 'yearly', '2026-12-06'], ['terms', '0.3', 'yearly', '2026-12-06']
 ];
 // Sitemap built on the fly: static pages plus every article that is published right now.
 module.exports = async function handler(req, res) {
-  let urls = PAGES.map(p => '  <url><loc>' + SITE + '/' + p[0] + '</loc><lastmod>' + STATIC_LASTMOD + '</lastmod><changefreq>' + p[2] + '</changefreq><priority>' + p[1] + '</priority></url>');
+  let urls = PAGES.map(p => '  <url><loc>' + SITE + '/' + p[0] + '</loc><lastmod>' + p[3] + '</lastmod><changefreq>' + p[2] + '</changefreq><priority>' + p[1] + '</priority></url>');
   try {
     const items = await L.getAll('articles');
     const now = Date.now();

@@ -10,6 +10,14 @@
       "destination": "/api/sitemap"
     }
   ],
+  "headers": [
+    {
+      "source": "/article-template",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+      ]
+    }
+  ],
   "functions": {
     "api/article.js": {
       "includeFiles": "article-template.html"

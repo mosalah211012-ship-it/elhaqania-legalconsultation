@@ -1,5 +1,8 @@
 const L = require('./_lib');
 const SITE = 'https://elhaqania-legalconsultation.vercel.app';
+// Real last content change of the static pages (last commit touching them: 2026-12-01).
+// Bump this date when the static HTML pages change, so lastmod stays truthful.
+const STATIC_LASTMOD = '2026-12-01';
 const PAGES = [
   ['', '1.0', 'weekly'], ['about', '0.8', 'monthly'], ['services', '0.9', 'monthly'], ['library', '0.8', 'weekly'],
   ['family', '0.8', 'weekly'], ['foreigners-services', '0.8', 'monthly'], ['courts-guide', '0.7', 'monthly'],
@@ -9,8 +12,7 @@ const PAGES = [
 ];
 // Sitemap built on the fly: static pages plus every article that is published right now.
 module.exports = async function handler(req, res) {
-  const day = new Date().toISOString().slice(0, 10);
-  let urls = PAGES.map(p => '  <url><loc>' + SITE + '/' + p[0] + '</loc><lastmod>' + day + '</lastmod><changefreq>' + p[2] + '</changefreq><priority>' + p[1] + '</priority></url>');
+  let urls = PAGES.map(p => '  <url><loc>' + SITE + '/' + p[0] + '</loc><lastmod>' + STATIC_LASTMOD + '</lastmod><changefreq>' + p[2] + '</changefreq><priority>' + p[1] + '</priority></url>');
   try {
     const items = await L.getAll('articles');
     const now = Date.now();

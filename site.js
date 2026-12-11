@@ -71,6 +71,7 @@
     '.nav-menu a.active{color:#b59461!important;background:#f1f2f4!important;border-radius:8px}'+
     /* HQ_HEADER_FIX: same header metrics everywhere */
     'header .nav-menu{margin:0!important;padding:0!important}'+
+    '@media(min-width:769px){header{min-height:163px}}'+
     '.cross-link-section a{color:#b59461!important;text-decoration:none!important;font-weight:700;border-bottom:1px solid rgba(181,148,97,.45)}'+
     '.cross-link-section a:hover{color:#0f2a47!important}'+
     '@media(max-width:768px){body{padding-bottom:104px}.container{padding-bottom:26px}.hq-edit,.hq-adm{display:none!important}}'+

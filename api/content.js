@@ -8,5 +8,6 @@ module.exports = async function handler(req, res) {
   if (s.__c) return require('../lib/handlers/chat')(req, res);
   if (s.__v) return require('../lib/handlers/videos')(req, res);
   if (s.__s) return require('../lib/handlers/sitemap')(req, res);
+  if (s.__k) return require('../lib/handlers/corner')(req, res);
   return require('../lib/handlers/content')(req, res);
 };

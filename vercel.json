@@ -28,6 +28,10 @@
     {
       "source": "/api/interact",
       "destination": "/api/site?__int=1"
+    },
+    {
+      "source": "/api/corner",
+      "destination": "/api/content?__k=1"
     }
   ],
   "headers": [

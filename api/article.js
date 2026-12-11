@@ -63,8 +63,8 @@ function bodyExtra(a, url) {
   let h = '<section style="max-width:900px;margin:26px auto;padding:0 16px;font-family:Cairo,Tahoma,sans-serif" dir="rtl">';
   if (vid) {
     h += '<div style="background:#fff;border:1px solid #e3dccb;border-radius:14px;padding:16px 18px;margin-bottom:14px">' +
-      '<b style="color:#9c7e4d">شاهد الفيديو</b>' +
-      '<p style="margin:8px 0 0"><a href="https://www.youtube.com/shorts/' + vid + '" target="_blank" rel="noopener" style="color:#0f2a47;font-weight:700">▶ نفس الموضوع في فيديو قصير على يوتيوب</a></p></div>';
+      '<b style="color:#9c7e4d">شاهد الفيديو يوتيوب</b>' +
+      '<p style="margin:8px 0 0"><a href="https://www.youtube.com/shorts/' + vid + '" target="_blank" rel="noopener" style="color:#0f2a47;font-weight:700">▶ شاهد على يوتيوب</a></p></div>';
   }
   h += '<div style="background:#0f2a47;color:#fff;border-radius:14px;padding:18px 20px">' +
     '<b style="font-size:1.05rem">محتاج استشارة في نفس الموضوع؟</b>' +

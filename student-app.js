@@ -176,7 +176,7 @@ var VIEW={
   else if(aw.winner&&aw.claimed){ban='<div class="msg ok"><b>جائزة أسبوع '+esc(aw.week)+' محفوظة باسمك</b>'+(aw.order&&aw.order.subject?' ('+esc(aw.order.subject)+')':'')+'. افتح تبويب مذكراتي وحمّلها.</div>'}
   else if(aw.top>0&&aw.winnerName){ban='<div class="msg">الفايز بأسبوع '+esc(aw.week)+': <b>'+esc(aw.winnerName)+'</b> — مذكرة مادة واحدة مجانًا.</div>'}
   p.innerHTML='<div class="card"><h2>لوحة الشرف</h2><p class="small">صاحب أفضل أداء في الأسبوع (يبدأ السبت) بياخد مذكرة مادة واحدة مجانًا، يختارها بنفسه. الاسم الكامل للطالب يظهر في اللوحة.</p>'+ban+'<h3>هذا الأسبوع (من '+esc(h.weekStart)+')</h3>'+t(h.week)+'<h3>الإجمالي</h3>'+t(h.all)+'</div>';
-  var b=$('#awb');if(b)b.onclick=function(){b.disabled=true;api('award_claim',{subject:$('#aws').value}).then(function(r){if(r.ok)VIEW.honor(p);else{b.disabled=false;msg($('#awm'),r.error==='already'?'الجائزة مستلمة بالفعل':r.error==='not_winner'?'الجائزة مش من حق حسابك':'تعذّر الاستلام، حاول تاني','e')}})}})},
+  var b=$('#awb');if(b)b.onclick=function(){b.disabled=true;api('award_claim',{subject:$('#aws').value}).then(function(r){if(r.ok)show('honor');else{b.disabled=false;msg($('#awm'),r.error==='already'?'الجائزة مستلمة بالفعل':r.error==='not_winner'?'الجائزة مش من حق حسابك':'تعذّر الاستلام، حاول تاني','e')}})}})},
  q:function(p){api('q_list').then(function(r){p.innerHTML='<div class="card"><h2>مساحة الأسئلة</h2><textarea id="qt" placeholder="اكتب سؤالك عن أي مسألة"></textarea><button class="btn" id="qa">أرسل السؤال</button><div id="qm"></div></div><div class="card">'+(r.items.length?r.items.map(function(q){return'<div class="post"><div class="meta">'+esc(q.name)+(q.mine?' (سؤالك)':'')+'</div><div>'+esc(q.text)+'</div>'+(q.answer?'<div class="msg ok"><b>الرد:</b> '+esc(q.answer)+'</div>':'<div class="small">بانتظار الرد</div>')+'</div>'}).join(''):'<p class="small">لا أسئلة بعد</p>')+'</div>';
   $('#qa').onclick=function(){api('q_ask',{text:$('#qt').value}).then(function(x){if(x.ok)VIEW.q(p);else msg($('#qm'),'اكتب سؤالًا أوضح (8 أحرف على الأقل)','e')})}})},
  comm:function(p){api('post_list').then(function(r){function cms(pid,par){return r.comments.filter(function(c){return c.post===pid&&c.parent===par}).map(function(c){return'<div class="cm"><div class="meta"><b>'+esc(c.name)+'</b> <a href="#" data-l="'+c.id+'">👍 '+c.likes+'</a> <a href="#" data-r="'+c.id+'" data-rp="'+pid+'">رد</a> <a href="#" data-x="'+c.id+'" data-k="comment">إبلاغ</a></div>'+esc(c.text)+cms(pid,c.id)+'</div>'}).join('')}
@@ -277,6 +277,7 @@ function memoState(o){
  if(o.status==='rejected')return ['b-wait','اترفض'];
  if(o.delivery==='paper')return ['b-paper','استلم ورقي'];
  if(o.delivery==='pdf')return ['b-pdf','حمّلت PDF'];
+ if(o.free)return ['b-paid','جائزة مجانية'];
  return ['b-paid','مدفوع ولسه مستلمش'];
 }
 function memosView(p){
@@ -291,7 +292,7 @@ function memosView(p){
     var st=memoState(o);
     h+='<div class="memo"><div><span class="badge '+st[0]+'">'+st[1]+'</span></div>';
     if(o.code)h+='<p>الكود: <span class="code">'+esc(o.code)+'</span> <button class="btn l" data-copy="'+esc(o.code)+'">انسخ الكود</button></p>';
-    h+='<p class="small">'+(o.status==='awaiting'?'المبلغ: '+esc(o.amount)+' جنيه — لسه محتاج تحوّل وتأكّد الدفع.':'المبلغ: '+esc(o.amount)+' جنيه')+'</p>';
+    h+='<p class="small">'+(o.free?'مجانًا — جائزة لوحة الشرف':'المبلغ: '+esc(o.amount)+' جنيه'+(o.status==='awaiting'?' — لسه محتاج تحوّل وتأكّد الدفع.':''))+'</p>';
     if(o.status==='awaiting')h+='<button class="btn g" onclick="HQS.tab(\'notes\')">كمّل الدفع</button>';
     else if(o.delivery!=='paper')h+='<button class="btn g" data-dl="'+esc(o.id)+'"'+(o.dl_left>0?'':' disabled')+'>'+(o.delivery==='pdf'?'حمّل تاني':'حمّل PDF')+'</button>'+(o.dl_left>0?'':' <span class="small">خلصت روابط التحميل، كلّم المكتب</span>');
     h+='</div>';

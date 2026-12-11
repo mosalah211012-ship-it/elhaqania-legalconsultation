@@ -342,6 +342,7 @@
 (function () {
   function mark() {
     var path = location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+    if (path === '/memo') path = '/students'; /* the memo lives inside ركن الطلبة */
     var links = document.querySelectorAll('header .nav-menu a, .nav-menu a');
     for (var i = 0; i < links.length; i++) {
       var h = (links[i].getAttribute('href') || '').replace(/\.html$/, '').replace(/\/$/, '') || '/';

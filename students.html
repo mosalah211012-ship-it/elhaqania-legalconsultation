@@ -440,12 +440,11 @@ function HQSubject(show){
 var HQ_CORNER = window.HQ_SEED || {years:[],subjects:[]};
 var HQ_YEAR = 0;
 
-function HQCard(name, blurb, doctor, action, label){
+function HQCard(name, blurb, doctor, href, label){
   var d=document.createElement('div'); d.className='inheritance-card';
   var h=document.createElement('h3'); h.textContent=name; d.appendChild(h);
   var b=document.createElement('p'); b.textContent=blurb; d.appendChild(b);
-  if(action){ var a=document.createElement('a'); a.className='btn'; a.href='#'; a.textContent = label || 'افتح المادة';
-    a.onclick=function(){ action(); return false; }; d.appendChild(a); }
+  if(href){ var a=document.createElement('a'); a.className='btn'; a.href=href; a.textContent = label || 'افتح المادة'; d.appendChild(a); }
   return d;
 }
 
@@ -470,7 +469,7 @@ function renderYear(n){
     var g=document.createElement('div'); g.className='inheritance-grid';
     var list=mine.filter(function(x){return x.term===t;});
     if(!list.length){ var e=document.createElement('p'); e.style.cssText='text-align:center;color:#8a94a0;grid-column:1/-1'; e.textContent='المواد هتتضاف قريب.'; g.appendChild(e); }
-    list.forEach(function(x){ g.appendChild(HQCard(x.name, x.blurb, x.doctor, function(){location.href='/subject?id='+encodeURIComponent(x.id||'');})); });
+    list.forEach(function(x){ g.appendChild(HQCard(x.name, x.blurb, x.doctor, '/subject?id='+encodeURIComponent(x.id||''))); });
     box.appendChild(g);
   });
   return true;
@@ -480,7 +479,7 @@ function HQRenderYears(){
   var grid=document.getElementById('yearsGrid'); if(!grid) return;
   grid.innerHTML='';
   HQ_CORNER.years.forEach(function(y){
-    grid.appendChild(HQCard(y.ar, 'كل مواد ' + y.ar + ' في تيرم أول وتيرم تاني، ولكل مادة مذكراتها.', '', function(){HQYear(y.n);}, 'تصفح المواد'));
+    grid.appendChild(HQCard(y.ar, 'كل مواد ' + y.ar + ' في تيرم أول وتيرم تاني، ولكل مادة مذكراتها.', '', '/students?year=' + y.n, 'تصفح المواد'));
   });
   grid.appendChild(HQCard('الدراسات العليا', 'هتتضاف قريب إن شاء الله.', '', null));
 }

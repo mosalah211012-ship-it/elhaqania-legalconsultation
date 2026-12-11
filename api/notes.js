@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
-const L = require('./_lib');
-const AR = require('./_ar');
+const L = require('../lib/_lib');
+const AR = require('../lib/_ar');
 
 // One-time download of the inheritance memo with the buyer's name + code stamped
 // on it. Arabic is drawn with Noto Naskh Arabic (presentation forms via _ar.js);

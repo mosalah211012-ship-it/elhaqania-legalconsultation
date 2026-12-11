@@ -1,7 +1,7 @@
 const crypto = require('crypto');
-const L = require('./_lib');
-const G = require('./_gen');
-const E = require('./_engine');
+const L = require('../lib/_lib');
+const G = require('../lib/_gen');
+const E = require('../lib/_engine');
 
 const CAIRO = 'Africa/Cairo';
 function cairoParts(ms) {

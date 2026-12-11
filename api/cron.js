@@ -1,6 +1,6 @@
 // Daily job: keep Supabase + Redis awake, and send the office a digest of new
 // student questions and payments waiting for review.
-const L = require('./_lib');
+const L = require('../lib/_lib');
 
 const TO = 'legalelhaqania@gmail.com';
 

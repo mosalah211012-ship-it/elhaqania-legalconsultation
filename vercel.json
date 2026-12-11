@@ -7,7 +7,27 @@
     },
     {
       "source": "/sitemap.xml",
-      "destination": "/api/sitemap"
+      "destination": "/api/content?__s=1"
+    },
+    {
+      "source": "/api/sitemap",
+      "destination": "/api/content?__s=1"
+    },
+    {
+      "source": "/api/chat",
+      "destination": "/api/content?__c=1"
+    },
+    {
+      "source": "/api/videos",
+      "destination": "/api/content?__v=1"
+    },
+    {
+      "source": "/api/hit",
+      "destination": "/api/site?__hit=1"
+    },
+    {
+      "source": "/api/interact",
+      "destination": "/api/site?__int=1"
     }
   ],
   "headers": [

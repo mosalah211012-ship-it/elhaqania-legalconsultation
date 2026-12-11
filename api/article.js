@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const L = require('./_lib');
+const L = require('../lib/_lib');
 
 const SITE = 'https://elhaqania-legalconsultation.vercel.app';
 const CARD = 'https://jfa9qoskskljefrl.public.blob.vercel-storage.com/og-card-0Sh3IiYikRb9yjJDLLfGx3NOMcn2ln.jpg';

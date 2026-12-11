@@ -1,5 +1,5 @@
 const { handleUpload } = require('@vercel/blob/client');
-const L = require('./_lib');
+const L = require('../lib/_lib');
 
 // Admin-only file upload (images, PDFs, documents) straight to Vercel Blob.
 module.exports = async function handler(req, res) {

@@ -1,4 +1,4 @@
-const L = require('./_lib');
+const L = require('../lib/_lib');
 
 const LEGACY = 'https://script.google.com/macros/s/AKfycbwyCWHX5yhkM4Knyt_55Ad0MzWXT3t2DUngCq_8zhgUCTPZ7qGHFdnEKiJwyvBH-dwE/exec';
 const EDITABLE = ['articles', 'library', 'products', 'judgments', 'extras'];
@@ -333,7 +333,7 @@ module.exports = async function handler(req, res) {
       const raw = await L.cmd('HGET', 'd:problems', String(b.ref || ''));
       if (!raw) return L.send(res, 404, { error: 'not_found' });
       const it = JSON.parse(raw);
-      const E = require('./_engine');
+      const E = require('../lib/_engine');
       const inp = {}; Object.keys(b.inp || {}).forEach(k => { if (E.NAMES[k] && +b.inp[k] > 0) inp[k] = Math.min(30, Math.floor(+b.inp[k])); });
       it.log = (it.log || []).concat([{ at: new Date().toISOString(), by: 'admin', before: it.inp, after: inp, note: L.clean(b.note, 200) }]).slice(-50);
       it.inp = inp;
@@ -342,7 +342,7 @@ module.exports = async function handler(req, res) {
       return L.send(res, 200, { ok: true, item: it });
     }
     if (action === 'daily_set') {
-      const E = require('./_engine'); const day = L.clean(b.day, 12);
+      const E = require('../lib/_engine'); const day = L.clean(b.day, 12);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return L.send(res, 400, { error: 'day' });
       const inp = {}; Object.keys(b.inp || {}).forEach(k => { if (E.NAMES[k] && +b.inp[k] > 0) inp[k] = Math.min(30, Math.floor(+b.inp[k])); });
       const r = E.solve(inp, {}); if (!r.rows.length || !E.NAMES[b.ask]) return L.send(res, 400, { error: 'bad_problem' });

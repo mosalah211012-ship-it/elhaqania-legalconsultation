@@ -26,24 +26,46 @@ async function stamp(bytes, order) {
   // subset:false on purpose - pdf-lib's subsetter drops most Arabic glyphs
   const font = await doc.embedFont(fs.readFileSync(reg), { subset: false });
   const bold = boldFile ? await doc.embedFont(fs.readFileSync(boldFile), { subset: false }) : font;
+  // the office typeface, for the cover stamp only
+  const cairoReg = fontPath('Cairo-Regular.ttf');
+  const cairoBoldFile = fontPath('Cairo-Bold.ttf');
+  const cairo = cairoReg ? await doc.embedFont(fs.readFileSync(cairoReg), { subset: false }) : font;
+  const cairoB = cairoBoldFile ? await doc.embedFont(fs.readFileSync(cairoBoldFile), { subset: false }) : cairo;
 
   const name = String(order.name || '').slice(0, 60);
   const code = String(order.code || order.id || '').slice(0, 24);
   const pages = doc.getPages();
 
-  // ---- cover page: one printed line in the empty band above the author line ----
+  // ---- cover: the buyer's own stamp, set in the office typeface (Cairo) ----
+  // A slim gold frame in the empty band between the author line and the contact
+  // footer: gold caption, the student's name in white, and the download code.
   const cover = pages[0];
   if (cover) {
     const W = cover.getWidth();
-    const label = 'مذكرة خاصة بالطالب — ' + name;
-    const wAr = font.widthOfTextAtSize(AR.shape(label), 10);
-    const wCode = font.widthOfTextAtSize(code, 10);
-    const gap = 9;
-    const total = wAr + gap + wCode;
-    const x0 = (W - total) / 2;
-    const y = cover.getHeight() * 0.248;
-    cover.drawText(code, { x: x0, y: y, size: 10, font: font, color: rgb(0.85, 0.78, 0.6) });
-    cover.drawText(AR.shape(label), { x: x0 + wCode + gap, y: y, size: 10, font: font, color: rgb(1, 1, 1), opacity: 0.92 });
+    const H = cover.getHeight();
+    const gold = rgb(0.710, 0.580, 0.380);   // #b59461
+    const cx = W / 2;
+    const cy = H * 0.157;                    // empty band between the author line and the contact footer
+
+    // measure first, so the frame hugs the text instead of floating around it
+    const cap = 'مذكرة خاصة بالطالب';
+    const capSize = 8.5;
+    const capW = cairoB.widthOfTextAtSize(AR.shape(cap), capSize);
+    let nameSize = 15;
+    while (nameSize > 9 && cairoB.widthOfTextAtSize(AR.shape(name), nameSize) > W * 0.42) nameSize -= 0.5;
+    const nameW = cairoB.widthOfTextAtSize(AR.shape(name), nameSize);
+    const codeSize = 10;
+    const codeW = code ? cairoB.widthOfTextAtSize(code, codeSize) : 0;
+    const inner = Math.max(capW, nameW, codeW);
+    const frameW = Math.min(W * 0.74, Math.max(210, inner + 64));
+    const frameH = 56;
+    const y0 = cy - frameH / 2;
+
+    cover.drawRectangle({ x: cx - frameW / 2, y: y0, width: frameW, height: frameH, color: rgb(1, 1, 1), opacity: 0.045, borderColor: gold, borderWidth: 0.7, borderOpacity: 0.7 });
+
+    cover.drawText(AR.shape(cap), { x: cx - capW / 2, y: cy + 17, size: capSize, font: cairoB, color: gold, opacity: 0.9 });
+    cover.drawText(AR.shape(name), { x: cx - nameW / 2, y: cy - 1, size: nameSize, font: cairoB, color: rgb(1, 1, 1), opacity: 0.97 });
+    if (code) cover.drawText(code, { x: cx - codeW / 2, y: cy - 17, size: codeSize, font: cairoB, color: gold, opacity: 0.95 });
   }
 
   // ---- inner pages: light footer (name + code) and a faint watermark ----

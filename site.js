@@ -293,6 +293,12 @@
 
   function init() {
     wrapSetLang(); addFloatCall(); fixFooter(); adminBtn(); renderCerts(); accountMenu();
+    // site assistant (free, browser-side): loaded on every page
+    try {
+      if (!document.querySelector('script[data-hq-chat]')) {
+        var cs = document.createElement('script'); cs.src = '/chat.js'; cs.defer = true; cs.setAttribute('data-hq-chat', '1'); document.head.appendChild(cs);
+      }
+    } catch (e) {}
     // buttons that open the booking window
     document.addEventListener('click', function (e) {
       var b = e.target.closest('[data-hq-book]'); if (b) { e.preventDefault(); openBook(b.getAttribute('data-hq-book')); }

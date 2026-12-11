@@ -7,10 +7,15 @@ const AR = require('../lib/_ar');
 // on it. Arabic is drawn with Noto Naskh Arabic (presentation forms via _ar.js);
 // pdf-lib cannot shape Arabic on its own.
 function fontPath(name) {
+  // the function bundle can place included files at the project root or beside
+  // the handler depending on how Vercel traced them, so try every layout
   return [
     path.join(process.cwd(), 'assets-fonts', name),
-    path.join(__dirname, '..', 'assets-fonts', name)
-  ].find(p => fs.existsSync(p));
+    path.join(__dirname, '..', 'assets-fonts', name),
+    path.join(__dirname, 'assets-fonts', name),
+    path.join(process.cwd(), 'api', 'assets-fonts', name),
+    path.join(process.cwd(), '..', 'assets-fonts', name)
+  ].find(p => { try { return fs.existsSync(p); } catch (e) { return false; } });
 }
 
 // bytes: the source PDF, order: { name, code }. Returns the stamped PDF bytes.

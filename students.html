@@ -216,6 +216,7 @@ footer { background: var(--dark); color: white; padding: 50px 8% 30px; text-alig
       <p id="yearSub" style="text-align:center; color:#666; margin-bottom:8px; max-width:760px; margin-inline:auto; line-height:1.9;"></p>
     </div>
     <div id="yearTerms"></div>
+  </div>
   <div id="viewSubject" style="display:none">
   <div class="calculator-section" style="margin-top:0;">
     <p style="text-align:center;margin:0 0 4px"><a href="#" onclick="HQSubject(false);return false" style="color:var(--gold,#b59461);font-weight:700;text-decoration:none" data-ar="→ رجوع للمواد والفرق" data-en="→ Back to the subjects" data-fr="→ Retour aux matières">→ رجوع للمواد والفرق</a></p>
@@ -468,7 +469,7 @@ function HQYear(n){
       var g=document.createElement('div'); g.className='inheritance-grid';
       var list=mine.filter(function(x){return x.term===t;});
       if(!list.length){ var e=document.createElement('p'); e.style.cssText='text-align:center;color:#8a94a0;grid-column:1/-1'; e.textContent='المواد هتتضاف قريب.'; g.appendChild(e); }
-      list.forEach(function(x){ g.appendChild(HQCard(x.name, x.blurb, x.doctor, x.id==='warith'?function(){HQSubject(true);}:function(){location.href='/subject?id='+encodeURIComponent(x.id||'');})); });
+      list.forEach(function(x){ g.appendChild(HQCard(x.name, x.blurb, x.doctor, function(){location.href='/subject?id='+encodeURIComponent(x.id||'');})); });
       box.appendChild(g);
     });
     try{ history.replaceState(null,'','#year'+n); }catch(e){}

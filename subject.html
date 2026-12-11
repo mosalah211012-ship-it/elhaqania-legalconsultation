@@ -210,8 +210,20 @@ footer { background: var(--dark); color: white; padding: 50px 8% 30px; text-alig
       <div class="inheritance-card">
         <i class="fas fa-calculator"></i>
         <h3>حاسبة المواريث للطلبة</h3>
-        <p>حاسبة تعليمية بمولد المسائل ولوحة الشرف والمسائل المحلولة.</p>
-        <a href="/students#subject" class="btn">افتح الركن</a>
+        <p>حاسبة تعليمية مفتوحة، بمسائل محلولة وحل خطوة بخطوة.</p>
+        <a href="/calculator" class="btn">افتح الحاسبة</a>
+      </div>
+      <div class="inheritance-card">
+        <i class="fas fa-dice"></i>
+        <h3>مولّد المسائل</h3>
+        <p>مسائل متدرجة من المستوى الأول للسادس. كل مسألة بخطواتها.</p>
+        <a href="/students#student/gen" class="btn">افتح المولّد</a>
+      </div>
+      <div class="inheritance-card">
+        <i class="fas fa-trophy"></i>
+        <h3>لوحة الشرف</h3>
+        <p>أفضل الطلبة أسبوعيًا، وصاحب المركز الأول بياخد المذكرة مجانًا.</p>
+        <a href="/students#student/honor" class="btn">شوف اللوحة</a>
       </div>
     </div>
   </div>
@@ -230,8 +242,8 @@ footer { background: var(--dark); color: white; padding: 50px 8% 30px; text-alig
   var seed=(window.HQ_SEED||{subjects:[],years:[]});
   var YN={1:'الفرقة الأولى',2:'الفرقة الثانية',3:'الفرقة الثالثة',4:'الفرقة الرابعة',5:'الدراسات العليا'};
   function paint(list){
-    var s=list.filter(function(x){return String(x.id)===String(id);})[0] || list[0];
-    if(!s) return;
+    var s = id ? list.filter(function(x){return String(x.id)===String(id);})[0] : list[0];
+    if(!s) return; // an unknown id never falls back to some other subject
     document.title='الحقانية | '+s.name;
     document.getElementById('sName').textContent=s.name;
     document.getElementById('sBlurb').textContent=s.blurb||'';

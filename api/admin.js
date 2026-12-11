@@ -142,6 +142,7 @@ module.exports = async function handler(req, res) {
       for (let i = 13; i >= 0; i--) days.push(new Date(Date.now() - i * 86400000).toISOString().slice(0, 10));
       const cmds = [['GET', 'st:views'], ['PFCOUNT', 'st:uv'], ['HGETALL', 'st:pages'], ['GET', 'st:wa'], ['HGETALL', 'st:wapages']];
       days.forEach(d => { cmds.push(['GET', 'st:views:' + d]); cmds.push(['PFCOUNT', 'st:uv:' + d]); cmds.push(['GET', 'st:wa:' + d]); });
+      cmds.push(['HGETALL', 'st:src']); cmds.push(['HGETALL', 'st:geo']); cmds.push(['HGETALL', 'st:dev']); cmds.push(['GET', 'st:views_int']);
       const r = await L.pipeline(cmds);
       const pagesFlat = r[2] || [], pages = [];
       for (let i = 0; i < pagesFlat.length; i += 2) pages.push({ path: pagesFlat[i], views: Number(pagesFlat[i + 1]) });
@@ -150,6 +151,9 @@ module.exports = async function handler(req, res) {
       const waFlat = r[4] || [], wapages = [];
       for (let i = 0; i < waFlat.length; i += 2) wapages.push({ path: waFlat[i], clicks: Number(waFlat[i + 1]) });
       wapages.sort((a, b2) => b2.clicks - a.clicks);
+      const base = 5 + days.length * 3;
+      const flat = a => { const o = []; for (let i = 0; i < (a || []).length; i += 2) o.push({ k: a[i], v: Number(a[i + 1]) }); o.sort((x, y) => y.v - x.v); return o; };
+      const sources = flat(r[base]), countries = flat(r[base + 1]), devices = flat(r[base + 2]), internal_views = Number(r[base + 3] || 0);
       const comments = await L.getAll('comments'), reviews = await L.getAll('reviews'), articles = await L.getAll('articles');
       const likeCounts = await L.pipeline(articles.map(a => ['SCARD', 'likes:' + a.id]));
       return L.send(res, 200, {
@@ -157,7 +161,8 @@ module.exports = async function handler(req, res) {
         pending_comments: comments.filter(c => c.status === 'pending').length,
         pending_reviews: reviews.filter(c => c.status === 'pending').length,
         total_likes: likeCounts.reduce((a, b2) => a + (b2 || 0), 0),
-        articles: articles.length
+        articles: articles.length,
+        sources: sources.slice(0, 10), countries: countries.slice(0, 10), devices: devices.slice(0, 5), internal_views
       });
     }
 

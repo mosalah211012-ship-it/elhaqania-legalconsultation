@@ -25,7 +25,8 @@
 
   // ---- visitor counter ----
   var noc = false; try { noc = localStorage.getItem('hq_noc') === '1'; } catch (e) {}
-  if (!noc) { try { post('/api/hit', { path: path }); } catch (e) {} }
+  var intFlag = '0'; try { intFlag = localStorage.getItem('hq_int') === '1' ? '1' : '0'; } catch (e) {}
+  if (!noc) { try { post('/api/hit', { path: path, ref: document.referrer || '', int: intFlag }); } catch (e) {} }
   // ---- WhatsApp click counter ----
   document.addEventListener('click', function (e) {
     if (noc) return;

@@ -19,15 +19,39 @@ module.exports = async function handler(req, res) {
     let path = L.clean(b.path, 80).split('?')[0].replace(/\.html$/, '') || '/';
     if (!path.startsWith('/')) path = '/' + path;
     const d = L.today();
+    const ref = String(b.ref || req.headers.referer || '');
+    let src = 'direct';
+    try {
+      if (ref) {
+        const h = new URL(ref).hostname.replace(/^www\./, '');
+        if (/google\./.test(h)) src = 'google';
+        else if (/bing\./.test(h)) src = 'bing';
+        else if (/facebook\.|^fb\./.test(h)) src = 'facebook';
+        else if (/instagram\./.test(h)) src = 'instagram';
+        else if (/youtube\.|youtu\.be$/.test(h)) src = 'youtube';
+        else if (/tiktok\./.test(h)) src = 'tiktok';
+        else if (/whatsapp\.|^wa\.me$/.test(h)) src = 'whatsapp';
+        else if (/elhaqania-legalconsultation\.vercel\.app$/.test(h)) src = 'internal';
+        else src = 'other:' + h.slice(0, 40);
+      }
+    } catch (e) { src = 'direct'; }
+    const country = String(req.headers['x-vercel-ip-country'] || '').slice(0, 2).toUpperCase() || '??';
+    const device = /ipad|tablet/i.test(ua) ? 'tablet' : /mobile|android|iphone/i.test(ua) ? 'mobile' : 'desktop';
+    const internal = String(b.int) === '1' || b.int === 1;
     if (b.ev === 'wa') {
       await L.pipeline([['INCR', 'st:wa'], ['INCR', 'st:wa:' + d], ['EXPIRE', 'st:wa:' + d, 60 * 86400, 'NX'], ['HINCRBY', 'st:wapages', path, 1]]);
       return L.send(res, 200, { ok: true });
+    }
+    const meta = [['HINCRBY', 'st:src', src, 1], ['HINCRBY', 'st:geo', country, 1], ['HINCRBY', 'st:dev', device, 1]];
+    if (internal) {
+      await L.pipeline([['INCR', 'st:views_int']].concat(meta));
+      return L.send(res, 200, { ok: true, internal: true });
     }
     await L.pipeline([
       ['INCR', 'st:views'], ['INCR', 'st:views:' + d], ['EXPIRE', 'st:views:' + d, 60 * 86400, 'NX'],
       ['PFADD', 'st:uv', b.vid], ['PFADD', 'st:uv:' + d, b.vid], ['EXPIRE', 'st:uv:' + d, 60 * 86400, 'NX'],
       ['HINCRBY', 'st:pages', path, 1]
-    ]);
+    ].concat(meta));
     L.send(res, 200, { ok: true });
   } catch (e) {
     L.send(res, 200, { ok: false });

@@ -452,11 +452,11 @@ function HQSubject(show){
 
 /* ---------- years and subjects of ركن الطلبة (first draft, editable) ---------- */
 var HQ_CORNER = window.HQ_SEED || {years:[],subjects:[]};
-function HQCard(name, blurb, doctor, action){
+function HQCard(name, blurb, doctor, action, label){
   var d=document.createElement('div'); d.className='inheritance-card';
   var h=document.createElement('h3'); h.textContent=name; d.appendChild(h);
   var b=document.createElement('p'); b.textContent=blurb; d.appendChild(b);
-  if(action){ var a=document.createElement('a'); a.className='btn'; a.href='#'; a.textContent='تصفح المواد';
+  if(action){ var a=document.createElement('a'); a.className='btn'; a.href='#'; a.textContent = label || 'افتح المادة';
     a.onclick=function(){ action(); return false; }; d.appendChild(a); }
   return d;
 }
@@ -492,7 +492,7 @@ function HQRenderYears(){
   var grid=document.getElementById('yearsGrid'); if(!grid) return;
   grid.innerHTML='';
   HQ_CORNER.years.forEach(function(y){
-    grid.appendChild(HQCard(y.ar, 'كل مواد ' + y.ar + ' في تيرم أول وتيرم تاني، ولكل مادة مذكراتها.', '', function(){HQYear(y.n);}));
+    grid.appendChild(HQCard(y.ar, 'كل مواد ' + y.ar + ' في تيرم أول وتيرم تاني، ولكل مادة مذكراتها.', '', function(){HQYear(y.n);}, 'تصفح المواد'));
   });
   grid.appendChild(HQCard('الدراسات العليا', 'هتتضاف قريب إن شاء الله.', '', null));
 }

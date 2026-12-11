@@ -20,7 +20,8 @@
     '.hq-box input,.hq-box textarea,.hq-box select{width:100%;padding:10px;margin:5px 0 10px;border:1px solid #cbd5e0;border-radius:8px;font:inherit;box-sizing:border-box}.hq-box textarea{min-height:90px}' +
     '.hq-send{background:#0f2a47;color:#fff;border:0;border-radius:8px;padding:10px 22px;font:inherit;font-weight:700;cursor:pointer}.hq-item{border-top:1px solid #eef1f5;padding:11px 0}.hq-item small{color:#6b7a8c}' +
     '.hq-reply{background:#f5f0dc;border-radius:8px;padding:7px 10px;margin-top:6px;font-size:.9rem}.hq-msg{margin:6px 0;font-weight:600;color:#14663f}.hq-star{color:#e0a800;letter-spacing:2px}' +
-    '.hq-foot{text-align:center;padding:10px;font-family:Cairo,Tahoma,sans-serif;font-size:.9rem;color:#6b7a8c}.hq-foot a{color:#0f2a47;font-weight:700}';
+    '.hq-foot{text-align:center;padding:10px;font-family:Cairo,Tahoma,sans-serif;font-size:.9rem;color:#6b7a8c}.hq-foot a{color:#0f2a47;font-weight:700}'+
+    '.hq-topbar{background:#0f2a47;color:#f4efe6;text-align:center;padding:6px 12px;font-family:Cairo,Tahoma,sans-serif;font-size:.85rem;letter-spacing:.2px}.hq-topbar a{color:#e2c894;font-weight:700;text-decoration:none;margin-inline-start:10px}.hq-topbar a:hover{text-decoration:underline}.hq-topbar b{color:#fff}';
   document.head.appendChild(css);
 
   // ---- visitor counter ----
@@ -39,9 +40,9 @@
       var n = (j.visitors || 0).toLocaleString('en-US');
       var el = document.getElementById('visitorCounter');
       if (el) el.textContent = n;
-      var f = document.createElement('div'); f.className = 'hq-foot';
-      f.innerHTML = (j.hidden ? '' : '👁 ' + esc(t('visitors')) + ': <b>' + n + '</b> &nbsp;|&nbsp; ') + '<a href="/reviews">⭐ ' + esc(t('rateus')) + '</a>';
-      document.body.appendChild(f);
+      var f = document.createElement('div'); f.className = 'hq-topbar';
+      f.innerHTML = (j.hidden ? '' : '👁 ' + esc(t('visitors')) + ': <b>' + n + '</b>') + '<a href="/reviews">⭐ ' + esc(t('rateus')) + '</a>';
+      if (!document.querySelector('.hq-topbar')) document.body.insertBefore(f, document.body.firstChild);
     }).catch(function () {});
   }
   function stars(n) { n = Math.max(1, Math.min(5, n | 0)); return '★'.repeat(n) + '☆'.repeat(5 - n); }

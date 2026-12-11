@@ -382,6 +382,7 @@ module.exports = async function handler(req, res) {
     }
     L.send(res, 400, { error: 'action' });
   } catch (e) {
+    console.error('student_error', e && e.message);
     L.send(res, 500, { error: 'server_error' });
   }
 };

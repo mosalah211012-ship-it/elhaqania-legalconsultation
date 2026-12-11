@@ -298,7 +298,8 @@ module.exports = async function handler(req, res) {
       if (!SUBJECTS.includes(subj)) return L.send(res, 400, { error: 'subject' });
       if (!(await L.rateLimit('rl:aw:' + uid, 6, 3600))) return L.send(res, 429, { error: 'slow_down' });
       // same granted-order shape as the office's grant_notes, so the stamped download flow is identical
-      const o = { id: 'o' + Date.now().toString(36) + 'w', uid, name: me.name, email: me.email, amount: '0.00', status: 'approved', free: true, award: aw.week, subject: subj, created: new Date(now).toISOString(), approved_at: new Date(now).toISOString(), dl_left: 3, txn: '', shot: '', delivery: '', note: 'جائزة أفضل أداء أسبوعي' };
+      const takenCodes = new Set((await L.getAll('orders')).map(x => x.code).filter(Boolean));
+      const o = { id: 'o' + Date.now().toString(36) + 'w', uid, name: me.name, email: me.email, amount: '0.00', status: 'approved', free: true, award: aw.week, subject: subj, code: newCode(takenCodes), created: new Date(now).toISOString(), approved_at: new Date(now).toISOString(), dl_left: 3, txn: '', shot: '', delivery: '', note: 'جائزة أفضل أداء أسبوعي' };
       await putItem('orders', o);
       await L.cmd('SET', 'award:' + aw.week + ':' + uid, o.id);
       return L.send(res, 200, { ok: true, order: pubOrder(o), subject: subj });

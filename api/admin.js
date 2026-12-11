@@ -321,6 +321,14 @@ module.exports = async function handler(req, res) {
       await L.cmd('HSET', 'd:orders', o.id, JSON.stringify(o));
       return L.send(res, 200, { ok: true, order: o });
     }
+    if (action === 'hb_set') {
+      const ur = await L.cmd('HGET', 'd:students', String(b.uid || ''));
+      if (!ur) return L.send(res, 404, { error: 'not_found' });
+      const wk = L.clean(b.week, 12); const key = wk ? 'hb:' + wk : 'hb:all';
+      const n = Math.max(0, Math.floor(+b.n) || 0);
+      if (n === 0) await L.cmd('HDEL', key, String(b.uid)); else await L.cmd('HSET', key, String(b.uid), n);
+      return L.send(res, 200, { ok: true, key: key, n: n });
+    }
     if (action === 'grant_notes') {
       const ur = await L.cmd('HGET', 'd:students', String(b.uid || ''));
       if (!ur) return L.send(res, 404, { error: 'not_found' });

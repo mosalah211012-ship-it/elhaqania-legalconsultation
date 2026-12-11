@@ -78,7 +78,7 @@ header { background: var(--white); border-bottom: 3px solid var(--gold); padding
 .dynamic-card .meta { font-size: 0.8rem; color: var(--gold); margin-top: 15px; font-weight: bold; }
 
 footer { background: var(--dark); color: white; padding: 40px 8% 25px; text-align: center; border-top: 5px solid var(--gold); }
-.footer-logo { height: 90px; width: 90px; border-radius: 50%; border: 3px solid var(--gold); margin-bottom: 20px; object-fit: cover; }
+.footer-logo { display:block; width:90px; height:90px; margin:0 auto 18px; padding:3px; box-sizing:border-box; border-radius:50%; border:3px solid var(--gold); background:#0b1f33; object-fit:contain; }
 .footer-links { margin-top: 20px; display: flex; justify-content: center; gap: 25px; flex-wrap: wrap; }
 .footer-links a { color: #ccc; text-decoration: none; font-size: 1.5rem; transition: all 0.3s; display: flex; align-items: center; gap: 8px; }
 .footer-links a:hover { color: var(--gold); transform: translateY(-3px); }
@@ -119,6 +119,7 @@ footer { background: var(--dark); color: white; padding: 40px 8% 25px; text-alig
     <li><a href="/courts-guide" data-ar="دليل المحاكم" data-en="Courts Guide" data-fr="Guide des Tribunaux">دليل المحاكم</a></li>
     <li><a href="/articles" data-ar="المقالات" data-en="Articles" data-fr="Articles">المقالات</a></li>
     <li><a href="/videos" data-ar="الفيديوهات" data-en="Videos" data-fr="Vidéos">الفيديوهات</a></li>
+    <li><a href="/reviews" data-ar="⭐ التقييمات" data-en="⭐ Reviews" data-fr="⭐ Avis">⭐ التقييمات</a></li>
     <li><a href="/faq" data-ar="الأسئلة الشائعة" data-en="FAQ" data-fr="FAQ">الأسئلة الشائعة</a></li>
   </ul>
   <div class="lang-switcher">
@@ -220,16 +221,6 @@ footer { background: var(--dark); color: white; padding: 40px 8% 25px; text-alig
   </div>
 </div>
 
-<section class="hq-related" style="max-width:1100px;margin:30px auto;padding:0 16px">
-  <div style="background:#fff;border:1px solid #e3dccb;border-radius:14px;padding:16px 18px">
-    <h3 style="margin:0 0 10px;color:#9c7e4d;font-size:1.05rem;font-family:Cairo,sans-serif" data-ar="اقرأ كمان" data-en="Read also" data-fr="A lire aussi">اقرأ كمان</h3>
-    <ul style="list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:10px">
-      <li><a href="/reviews" style="display:inline-block;padding:8px 14px;border:1px solid #cdbf9f;border-radius:20px;color:#0f2a47;text-decoration:none;font-weight:700;background:#fffdf7" data-ar="تقييمات العملاء" data-en="Client reviews" data-fr="Avis des clients">تقييمات العملاء</a></li>
-      <li><a href="/extras" style="display:inline-block;padding:8px 14px;border:1px solid #cdbf9f;border-radius:20px;color:#0f2a47;text-decoration:none;font-weight:700;background:#fffdf7" data-ar="خدمات إضافية" data-en="Extra services" data-fr="Services additionnels">خدمات إضافية</a></li>
-      <li><a href="/inheritance-templates" style="display:inline-block;padding:8px 14px;border:1px solid #cdbf9f;border-radius:20px;color:#0f2a47;text-decoration:none;font-weight:700;background:#fffdf7" data-ar="نماذج قسمة التركة" data-en="Estate division templates" data-fr="Modeles de partage">نماذج قسمة التركة</a></li>
-    </ul>
-  </div>
-</section>
 <footer>
   <img src="https://jfa9qoskskljefrl.public.blob.vercel-storage.com/logo-256-tEnQxVzMtiqKb5NA53vDpz8hV6bTvu.webp" alt="الحقانية" class="footer-logo" loading="lazy">
   <p style="display:none;">مكتب الحقانية للإستشارات القانونية</p>

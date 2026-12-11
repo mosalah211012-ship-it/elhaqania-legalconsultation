@@ -231,7 +231,7 @@ header { background: var(--white); border-bottom: 3px solid var(--gold); padding
 .cta-box .btn { background: white; color: var(--gold); padding: 14px 35px; border-radius: 30px; text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; gap: 10px; }
 .cta-box .btn:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.2); }
 footer { background: var(--dark); color: white; padding: 50px 8% 30px; text-align: center; border-top: 5px solid var(--gold); margin-top: 50px; }
-.footer-logo { height: 90px; width: 90px; border-radius: 50%; border: 3px solid var(--gold); margin-bottom: 20px; object-fit: cover; }
+.footer-logo { display:block; width:90px; height:90px; margin:0 auto 18px; padding:3px; box-sizing:border-box; border-radius:50%; border:3px solid var(--gold); background:#0b1f33; object-fit:contain; }
 .footer-links { margin-top: 25px; display: flex; justify-content: center; gap: 25px; flex-wrap: wrap; }
 .footer-links a { color: #ccc; text-decoration: none; font-size: 1.5rem; transition: all 0.3s; display: flex; align-items: center; gap: 8px; }
 .footer-links a:hover { color: var(--gold); transform: translateY(-3px); }
@@ -269,6 +269,7 @@ footer { background: var(--dark); color: white; padding: 50px 8% 30px; text-alig
     <li><a href="/courts-guide" data-ar="دليل المحاكم" data-en="Courts Guide" data-fr="Guide des Tribunaux">دليل المحاكم</a></li>
     <li><a href="/articles" data-ar="المقالات" data-en="Articles" data-fr="Articles">المقالات</a></li>
     <li><a href="/videos" data-ar="الفيديوهات" data-en="Videos" data-fr="Vidéos">الفيديوهات</a></li>
+    <li><a href="/reviews" data-ar="⭐ التقييمات" data-en="⭐ Reviews" data-fr="⭐ Avis">⭐ التقييمات</a></li>
     <li><a href="/faq" data-ar="الأسئلة الشائعة" data-en="FAQ" data-fr="FAQ">الأسئلة الشائعة</a></li>
   </ul>
   <div class="lang-switcher">
@@ -630,7 +631,6 @@ footer { background: var(--dark); color: white; padding: 50px 8% 30px; text-alig
   <div style="background:#fff;border:1px solid #e3dccb;border-radius:14px;padding:16px 18px">
     <h3 style="margin:0 0 10px;color:#9c7e4d;font-size:1.05rem;font-family:Cairo,sans-serif" data-ar="اقرأ كمان" data-en="Read also" data-fr="A lire aussi">اقرأ كمان</h3>
     <ul style="list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:10px">
-      <li><a href="/reviews" style="display:inline-block;padding:8px 14px;border:1px solid #cdbf9f;border-radius:20px;color:#0f2a47;text-decoration:none;font-weight:700;background:#fffdf7" data-ar="تقييمات العملاء" data-en="Client reviews" data-fr="Avis des clients">تقييمات العملاء</a></li>
       <li><a href="/library" style="display:inline-block;padding:8px 14px;border:1px solid #cdbf9f;border-radius:20px;color:#0f2a47;text-decoration:none;font-weight:700;background:#fffdf7" data-ar="المكتبة القانونية" data-en="Legal library" data-fr="Bibliotheque juridique">المكتبة القانونية</a></li>
       <li><a href="/faq" style="display:inline-block;padding:8px 14px;border:1px solid #cdbf9f;border-radius:20px;color:#0f2a47;text-decoration:none;font-weight:700;background:#fffdf7" data-ar="الأسئلة الشائعة" data-en="FAQ" data-fr="FAQ">الأسئلة الشائعة</a></li>
     </ul>

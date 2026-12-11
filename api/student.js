@@ -282,7 +282,26 @@ module.exports = async function handler(req, res) {
       const raw = ids.length ? await L.pipeline(ids.map(i => ['HGET', 'd:students', i])) : [];
       const nm = {}; ids.forEach((i, k) => { try { const u = JSON.parse(raw[k]); nm[i] = u.banned ? null : u.name; } catch (e) { nm[i] = null; } });
       const fin = l => l.filter(x => nm[x.uid]).map(x => ({ name: nm[x.uid], n: x.n, me: x.uid === uid }));
-      return L.send(res, 200, { weekStart: wk, week: fin(W), all: fin(A) });
+      const aw = await awardState(uid, now);
+      return L.send(res, 200, { weekStart: wk, week: fin(W), all: fin(A), award: aw });
+    }
+    // ---------- weekly winner: one free memo, self-service ----------
+    if (action === 'award') {
+      return L.send(res, 200, await awardState(uid, now));
+    }
+    if (action === 'award_claim') {
+      const aw = await awardState(uid, now);
+      if (!aw.winner) return L.send(res, 403, { error: 'not_winner' });
+      if (aw.claimed) return L.send(res, 400, { error: 'already' });
+      if (aw.order) return L.send(res, 400, { error: 'already' });
+      const subj = clean(b.subject, 40);
+      if (!SUBJECTS.includes(subj)) return L.send(res, 400, { error: 'subject' });
+      if (!(await L.rateLimit('rl:aw:' + uid, 6, 3600))) return L.send(res, 429, { error: 'slow_down' });
+      // same granted-order shape as the office's grant_notes, so the stamped download flow is identical
+      const o = { id: 'o' + Date.now().toString(36) + 'w', uid, name: me.name, email: me.email, amount: '0.00', status: 'approved', free: true, award: aw.week, subject: subj, created: new Date(now).toISOString(), approved_at: new Date(now).toISOString(), dl_left: 3, txn: '', shot: '', delivery: '', note: 'جائزة أفضل أداء أسبوعي' };
+      await putItem('orders', o);
+      await L.cmd('SET', 'award:' + aw.week + ':' + uid, o.id);
+      return L.send(res, 200, { ok: true, order: pubOrder(o), subject: subj });
     }
     // ---------- questions space ----------
     if (action === 'q_list') {
@@ -389,7 +408,27 @@ module.exports = async function handler(req, res) {
   }
 };
 
-function pubOrder(o) { return { id: o.id, code: o.code || '', amount: o.amount, status: o.status, dl_left: o.dl_left, delivery: o.delivery || '' }; }
+function pubOrder(o) { return { id: o.id, code: o.code || '', amount: o.amount, status: o.status, dl_left: o.dl_left, delivery: o.delivery || '', free: !!o.free, award: o.award || '', subject: o.subject || '' }; }
+
+// winner of the last completed week (week runs Saturday -> Friday, Cairo)
+async function awardState(uid, now) {
+  const prev = addDays(weekKey(now), -7);
+  const flat = await L.cmd('HGETALL', 'hb:' + prev);
+  const sc = {};
+  for (let i = 0; i < (flat || []).length; i += 2) sc[flat[i]] = Number(flat[i + 1]) || 0;
+  const top = Object.keys(sc).reduce((m, k) => Math.max(m, sc[k]), 0);
+  const winners = top > 0 ? Object.keys(sc).filter(k => sc[k] === top) : [];
+  let winnerName = '';
+  if (winners.length) {
+    const r = await L.cmd('HGET', 'd:students', winners[0]);
+    try { const u = JSON.parse(r); winnerName = u && !u.banned ? u.name : ''; } catch (e) {}
+  }
+  const mine = sc[uid] || 0;
+  const claimedId = winners.indexOf(uid) >= 0 ? await L.cmd('GET', 'award:' + prev + ':' + uid) : null;
+  const orders = await L.getAll('orders');
+  const ord = orders.filter(o => o.uid === uid && o.award === prev).sort((a, c) => String(c.created).localeCompare(String(a.created)))[0] || null;
+  return { week: prev, top, mine, winner: winners.indexOf(uid) >= 0, winnerName, winners: winners.length, claimed: !!claimedId || !!ord, order: ord ? pubOrder(ord) : null, subjects: SUBJECTS };
+}
 
 async function alertPayment(o) {
   try {

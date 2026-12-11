@@ -77,7 +77,7 @@
     /* HQ_FLOAT_ONE: on phones a single small WhatsApp button floats; call and
        chat live in the footer, so nothing sits on top of the text */
     '.hq-mobile-actions{display:none}'+
-    '@media(max-width:768px){body{padding-bottom:34px}.container{padding-bottom:26px}.hq-edit,.hq-adm{display:none!important}'+
+    '@media(max-width:768px){body{padding-bottom:96px!important}.container{padding-bottom:88px!important}.hero-small,.hero{padding-bottom:26px}.hq-edit,.hq-adm{display:none!important}'+
     '.hq-call{display:none!important}'+
     '#hqChatBtn,.hq-chat-btn{display:none!important}'+
     '.whatsapp-float{width:44px!important;height:44px!important;font-size:21px!important;bottom:12px!important;left:12px!important;right:auto!important}'+
@@ -452,7 +452,6 @@
     var path = location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
     if (path === '/memo') path = '/students'; /* the memo lives inside ركن الطلبة */
     if (path === '/article-detail') path = '/articles';
-    if (path === '/refund-policy') path = '/services';
     if (path === '/subject') path = '/students';
     var links = document.querySelectorAll('header .nav-menu a, .nav-menu a');
     for (var i = 0; i < links.length; i++) {

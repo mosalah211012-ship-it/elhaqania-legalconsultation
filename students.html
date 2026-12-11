@@ -209,16 +209,16 @@ footer { background: var(--dark); color: white; padding: 50px 8% 30px; text-alig
     <h2 data-ar="إيه اللي جوه الركن؟" data-en="What is inside?" data-fr="Qu\'y a-t-il à l\'intérieur ?">إيه اللي جوه الركن؟</h2>
     <p style="text-align:center; color:#666; margin-bottom:8px; max-width:760px; margin-inline:auto; line-height:1.9;" data-ar="مذكرات لجميع المواد وجميع الفرق الدراسية والدراسات العليا، وتقديم كافة المساعدات لجميع الطلاب في كلية الحقوق" data-en="Study notes for every subject, every year and for postgraduate students, plus every kind of help for law faculty students." data-fr="Des supports pour toutes les matieres, toutes les annees et le troisieme cycle, et toute l aide possible aux etudiants de la faculte de droit.">مذكرات لجميع المواد وجميع الفرق الدراسية والدراسات العليا، وتقديم كافة المساعدات لجميع الطلاب في كلية الحقوق</p>
   </div>
-  <div class="inheritance-grid" id="subjectsGrid">
-    <div class="inheritance-card">
-      <i class="fas fa-scale-balanced"></i>
-      <h3 data-ar="المواريث — الفرقة الثالثة" data-en="Inheritance — third year" data-fr="Successions — troisième année">المواريث — الفرقة الثالثة</h3>
-      <p data-ar="مسألة اليوم، مولّد المسائل، مسائل محلولة، حل خطوة بخطوة، لوحة الشرف، الأسئلة والمجتمع، مذكرة المواريث، وحاسبة المواريث للطلبة — كله في مادة واحدة." data-en="The daily problem, generator, solved problems, step by step, honour board, questions, the memo and the calculator - all in one subject." data-fr="Tout dans une seule matière.">مسألة اليوم، مولّد المسائل، مسائل محلولة، حل بخطوة، لوحة الشرف، الأسئلة والمجتمع، مذكرة المواريث، وحاسبة المواريث للطلبة — كله في مادة واحدة.</p>
-      <a href="#subject" class="btn" onclick="HQSubject(true);return false" data-ar="افتح المادة" data-en="Open the subject" data-fr="Ouvrir la matière">افتح المادة</a>
-    </div>
-  </div>
+  <div class="inheritance-grid" id="yearsGrid"></div>
   </div>
 
+  <div id="viewYear" style="display:none">
+    <div class="calculator-section" style="margin-top:0;">
+      <p style="text-align:center;margin:0 0 4px"><a href="#" onclick="HQYear(0);return false" style="color:var(--gold,#b59461);font-weight:700;text-decoration:none" data-ar="→ رجوع للفرق" data-en="→ Back to the years" data-fr="→ Retour aux années">→ رجوع للفرق</a></p>
+      <h2 id="yearTitle">الفرقة</h2>
+      <p id="yearSub" style="text-align:center; color:#666; margin-bottom:8px; max-width:760px; margin-inline:auto; line-height:1.9;"></p>
+    </div>
+    <div id="yearTerms"></div>
   <div id="viewSubject" style="display:none">
   <div class="calculator-section" style="margin-top:0;">
     <p style="text-align:center;margin:0 0 4px"><a href="#" onclick="HQSubject(false);return false" style="color:var(--gold,#b59461);font-weight:700;text-decoration:none" data-ar="→ رجوع للمواد والفرق" data-en="→ Back to the subjects" data-fr="→ Retour aux matières">→ رجوع للمواد والفرق</a></p>
@@ -448,6 +448,75 @@ function HQSubject(show){
   return false;
 }
 (function(){ var h=location.hash; if(h==='#subject'||h==='#warith'||h==='#memo') HQSubject(true); })();
+
+/* ---------- years and subjects of ركن الطلبة (first draft, editable) ---------- */
+var HQ_CORNER = {
+  years: [
+    {n:1, ar:'الفرقة الأولى', en:'First year'},
+    {n:2, ar:'الفرقة الثانية', en:'Second year'},
+    {n:3, ar:'الفرقة الثالثة', en:'Third year'},
+    {n:4, ar:'الفرقة الرابعة', en:'Fourth year'}
+  ],
+  subjects: [
+    {year:1, term:1, name:'مدني', blurb:'مدخل للعلوم القانونية ونظرية الحق.', doctor:''},
+    {year:1, term:1, name:'دستوري', blurb:'مبادئ القانون الدستوري والنظم السياسية.', doctor:''},
+    {year:2, term:1, name:'جنائي', blurb:'الجريمة والعقوبة والمسؤولية الجنائية.', doctor:''},
+    {year:2, term:2, name:'إداري', blurb:'القرار الإداري والعقود الإدارية.', doctor:''},
+    {year:2, term:2, name:'قانون شغل', blurb:'علاقات العمل والحماية القانونية للعامل.', doctor:''},
+    {year:3, term:1, name:'المواريث', blurb:'علم الفرائض، حساب الأنصبة، وتصحيح المسألة.', doctor:'', subject:'warith'},
+    {year:3, term:2, name:'الأحوال الشخصية', blurb:'الزواج والطلاق والنفقات والولاية.', doctor:''},
+    {year:3, term:2, name:'عقارات', blurb:'الملكية والحقوق العينية والتسجيل العقاري.', doctor:''},
+    {year:4, term:1, name:'تجاري', blurb:'الأوراق التجارية والشركات.', doctor:''},
+    {year:4, term:2, name:'تنفيذ', blurb:'إجراءات التنفيذ الجبري والحجز.', doctor:''}
+  ]
+};
+function HQCard(name, blurb, doctor, action){
+  var d=document.createElement('div'); d.className='inheritance-card';
+  var h=document.createElement('h3'); h.textContent=name; d.appendChild(h);
+  var b=document.createElement('p'); b.textContent=blurb; d.appendChild(b);
+  var doc=document.createElement('p'); doc.style.cssText='color:#8a6d3b;font-size:.9rem;margin-top:-4px';
+  doc.textContent = doctor ? 'د. ' + doctor : 'اسم الدكتور هيضاف';
+  d.appendChild(doc);
+  if(action){ var a=document.createElement('a'); a.className='btn'; a.href='#'; a.textContent='افتح المادة';
+    a.onclick=function(){ action(); return false; }; d.appendChild(a); }
+  return d;
+}
+function HQYear(n){
+  var corner=document.getElementById('viewCorner'), year=document.getElementById('viewYear'),
+      subj=document.getElementById('viewSubject');
+  if(!corner||!year) return false;
+  corner.style.display = n ? 'none' : '';
+  year.style.display = n ? '' : 'none';
+  if(subj) subj.style.display='none';
+  if(n){
+    var y=HQ_CORNER.years.filter(function(x){return x.n===n;})[0];
+    document.getElementById('yearTitle').textContent = y ? y.ar : 'الفرقة';
+    var mine=HQ_CORNER.subjects.filter(function(x){return x.year===n;});
+    document.getElementById('yearSub').textContent = 'كل مواد ' + (y?y.ar:'') + '، تيرم أول وتيرم تاني، والمذكرات اللي نزّلناها لكل مادة.';
+    var box=document.getElementById('yearTerms'); box.innerHTML='';
+    [1,2].forEach(function(t){
+      var h=document.createElement('h3');
+      h.style.cssText='text-align:center;color:var(--navy,#0f2a47);margin:22px 0 12px;font-size:1.15rem';
+      h.textContent = t===1 ? 'تيرم أول' : 'تيرم تاني'; box.appendChild(h);
+      var g=document.createElement('div'); g.className='inheritance-grid';
+      var list=mine.filter(function(x){return x.term===t;});
+      if(!list.length){ var e=document.createElement('p'); e.style.cssText='text-align:center;color:#8a94a0;grid-column:1/-1'; e.textContent='المواد هتتضاف قريب.'; g.appendChild(e); }
+      list.forEach(function(x){ g.appendChild(HQCard(x.name, x.blurb, x.doctor, x.subject==='warith'?function(){HQSubject(true);}:null)); });
+      box.appendChild(g);
+    });
+    try{ history.replaceState(null,'','#year'+n); }catch(e){}
+  } else { try{ history.replaceState(null,'','/students'); }catch(e){} }
+  window.scrollTo({top:0,behavior:'smooth'});
+  return false;
+}
+(function(){
+  var grid=document.getElementById('yearsGrid'); if(!grid) return;
+  HQ_CORNER.years.forEach(function(y){
+    grid.appendChild(HQCard(y.ar, 'كل مواد ' + y.ar + ' في تيرم أول وتيرم تاني، ولكل مادة مذكراتها.', '', function(){HQYear(y.n);}));
+  });
+  grid.appendChild(HQCard('الدراسات العليا', 'هتتضاف قريب إن شاء الله.', '', null));
+})();
+
 </script>
 <script src="/student-app.js"></script>
 <script src="/track.js"></script>

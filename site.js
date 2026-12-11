@@ -97,7 +97,7 @@
     '.logo-text{font-size:.95rem!important;line-height:1.2}'+
     '.logo-sub{font-size:.72rem!important}'+
     '.hq-burger{display:flex}'+
-    '.nav-menu{display:none!important;position:absolute;top:100%;left:0;right:0;background:#fff;flex-direction:column;align-items:stretch;gap:0;padding:10px 14px 14px;border-bottom:2px solid #b59461;box-shadow:0 16px 30px rgba(0,0,0,.14);max-height:calc(100vh - 84px);overflow-y:auto;z-index:1002;flex-wrap:nowrap}'+
+    '.nav-menu{display:none!important;position:absolute;top:100%;left:0;right:0;background:#fff;flex-direction:column;align-items:stretch;gap:0;padding:10px 14px 14px;border-bottom:2px solid #b59461;box-shadow:0 16px 30px rgba(0,0,0,.14);max-height:calc(100vh - 118px);overflow-y:auto;z-index:1002;flex-wrap:nowrap;padding-bottom:18px}'+
     'header.hq-nav-open .nav-menu{display:flex!important}'+
     '.nav-menu li{width:100%}'+
     '.nav-menu a{display:block;padding:12px 10px!important;font-size:.95rem;border-bottom:1px solid #f1eee6;border-radius:0!important}'+

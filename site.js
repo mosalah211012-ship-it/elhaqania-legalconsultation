@@ -74,7 +74,11 @@
     '@media(min-width:769px){header{min-height:163px}}'+
     '.cross-link-section a{color:#b59461!important;text-decoration:none!important;font-weight:700;border-bottom:1px solid rgba(181,148,97,.45)}'+
     '.cross-link-section a:hover{color:#0f2a47!important}'+
-    '@media(max-width:768px){body{padding-bottom:104px}.container{padding-bottom:26px}.hq-edit,.hq-adm{display:none!important}}'+
+    /* HQ_FLOAT_SMALL: smaller floating buttons on phones so they cover less */
+    '@media(max-width:768px){body{padding-bottom:104px}.container{padding-bottom:26px}.hq-edit,.hq-adm{display:none!important}'+
+    '.hq-call{width:46px!important;height:46px!important;font-size:20px!important;bottom:18px!important}'+
+    '.whatsapp-float{width:46px!important;height:46px!important;font-size:22px!important;bottom:18px!important}'+
+    '#hqChatBtn,.hq-chat-btn{bottom:18px!important}}'+
     '.hq-edit{position:fixed;bottom:150px;right:14px;z-index:9998;background:#c9a64a;color:#111;border:0;border-radius:20px;padding:8px 14px;font:700 .85rem Cairo,Tahoma,sans-serif;cursor:pointer}' +
     'body.hq-editing [data-ar]:hover,body.hq-editing img:hover{outline:2px dashed #c0392b;cursor:pointer}' +
     '.hq-certs{max-width:1100px;margin:30px auto;padding:0 16px;font-family:Cairo,Tahoma,sans-serif}.hq-certs h2{text-align:center;color:#9c7e4d;margin-bottom:6px}.hq-certs p.sub{text-align:center;color:#777;font-size:.9rem;margin:0 0 16px}' +

@@ -74,11 +74,17 @@
     '@media(min-width:769px){header{min-height:163px}}'+
     '.cross-link-section a{color:#b59461!important;text-decoration:none!important;font-weight:700;border-bottom:1px solid rgba(181,148,97,.45)}'+
     '.cross-link-section a:hover{color:#0f2a47!important}'+
-    /* HQ_FLOAT_SMALL: smaller floating buttons on phones so they cover less */
-    '@media(max-width:768px){body{padding-bottom:104px}.container{padding-bottom:26px}.hq-edit,.hq-adm{display:none!important}'+
-    '.hq-call{width:46px!important;height:46px!important;font-size:20px!important;bottom:18px!important}'+
-    '.whatsapp-float{width:46px!important;height:46px!important;font-size:22px!important;bottom:18px!important}'+
-    '#hqChatBtn,.hq-chat-btn{bottom:18px!important}}'+
+    /* HQ_FLOAT_ONE: on phones a single small WhatsApp button floats; call and
+       chat live in the footer, so nothing sits on top of the text */
+    '.hq-mobile-actions{display:none}'+
+    '@media(max-width:768px){body{padding-bottom:34px}.container{padding-bottom:26px}.hq-edit,.hq-adm{display:none!important}'+
+    '.hq-call{display:none!important}'+
+    '#hqChatBtn,.hq-chat-btn{display:none!important}'+
+    '.whatsapp-float{width:44px!important;height:44px!important;font-size:21px!important;bottom:12px!important;left:12px!important;right:auto!important}'+
+    '#hqChat{bottom:10px!important;left:8px!important;right:8px!important;width:auto!important;max-width:none!important}'+
+    '.hq-mobile-actions{display:flex!important;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}'+
+    '.hq-mobile-actions a,.hq-mobile-actions button{display:inline-flex;align-items:center;gap:8px;background:#0f2a47;color:#fff!important;border:0;border-radius:10px;padding:11px 16px;font:700 .9rem Cairo,Tahoma,sans-serif;text-decoration:none;cursor:pointer}'+
+    '.hq-mobile-actions .hq-ma-wa{background:#25d366}}'+
     '.hq-edit{position:fixed;bottom:150px;right:14px;z-index:9998;background:#c9a64a;color:#111;border:0;border-radius:20px;padding:8px 14px;font:700 .85rem Cairo,Tahoma,sans-serif;cursor:pointer}' +
     'body.hq-editing [data-ar]:hover,body.hq-editing img:hover{outline:2px dashed #c0392b;cursor:pointer}' +
     '.hq-certs{max-width:1100px;margin:30px auto;padding:0 16px;font-family:Cairo,Tahoma,sans-serif}.hq-certs h2{text-align:center;color:#9c7e4d;margin-bottom:6px}.hq-certs p.sub{text-align:center;color:#777;font-size:.9rem;margin:0 0 16px}' +
@@ -147,6 +153,20 @@
     var old = f.querySelector('.hq-extra'); if (old) old.remove();
     var d = document.createElement('div'); d.className = 'hq-extra';
     d.innerHTML = '<div class="hq-addr"><i class="fas fa-location-dot"></i> ' + esc(t('addr')) + '</div><div class="hq-flinks"><a href="/privacy">' + esc(t('privacy')) + '</a><a href="/terms">' + esc(t('terms')) + '</a></div>';
+    if (!f.querySelector('.hq-mobile-actions')) {
+      var ar = (typeof lang === 'function' && lang() === 'en');
+      var ma = document.createElement('div');
+      ma.className = 'hq-mobile-actions';
+      ma.innerHTML = '<a href="tel:' + TEL + '"><i class="fas fa-phone-alt"></i> ' + (ar ? 'Call us' : 'اتصل بينا') + '</a>' +
+        '<button type="button" class="hq-ma-chat"><i class="fas fa-comment-dots"></i> ' + (ar ? 'Ask the assistant' : 'اسأل المساعد') + '</button>' +
+        '<a class="hq-ma-wa" href="https://wa.me/' + String(TEL).replace(/\D/g, '') + '" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> ' + (ar ? 'WhatsApp' : 'واتساب') + '</a>';
+      var chatBtn = ma.querySelector('.hq-ma-chat');
+      chatBtn.addEventListener('click', function () {
+        var b = document.getElementById('hqChatBtn');
+        if (b) b.click();
+      });
+      f.appendChild(ma);
+    }
     var prot = f.querySelector('.protection-notice');
     if (prot) f.insertBefore(d, prot); else f.appendChild(d);
     

@@ -197,7 +197,6 @@ footer { background: var(--dark); color: white; padding: 50px 8% 30px; text-alig
   <div class="calculator-section" style="margin-top:0;">
     <p style="text-align:center;margin:0 0 4px"><a id="sBack" href="/students" style="color:var(--gold,#b59461);font-weight:700;text-decoration:none">→ رجوع للفرقة</a></p>
     <h2 id="sTitle">المادة</h2>
-    <p id="sDoctor" style="text-align:center;color:#8a6d3b;margin:0 0 6px;font-size:.95rem"></p>
   </div>
 
   <div id="sSpecial" style="display:none">
@@ -237,7 +236,6 @@ footer { background: var(--dark); color: white; padding: 50px 8% 30px; text-alig
     document.getElementById('sName').textContent=s.name;
     document.getElementById('sBlurb').textContent=s.blurb||'';
     document.getElementById('sTitle').textContent=s.name;
-    document.getElementById('sDoctor').textContent = s.doctor ? 'د. '+s.doctor : '';
     var back=document.getElementById('sBack');
     back.href='/students#year'+(s.year||3);
     back.textContent='→ رجوع لـ'+(YN[s.year]||'الفرقة');

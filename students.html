@@ -211,7 +211,7 @@ footer { background: var(--dark); color: white; padding: 50px 8% 30px; text-alig
 
   <div id="viewYear" style="display:none">
     <div class="calculator-section" style="margin-top:0;">
-      <p style="text-align:center;margin:0 0 4px"><a href="#" onclick="HQYear(0);return false" style="color:var(--gold,#b59461);font-weight:700;text-decoration:none" data-ar="→ رجوع للفرق" data-en="→ Back to the years" data-fr="→ Retour aux années">→ رجوع للفرق</a></p>
+      <p style="text-align:center;margin:0 0 4px"><a href="/students" style="color:var(--gold,#b59461);font-weight:700;text-decoration:none" data-ar="→ رجوع للفرق" data-en="→ Back to the years" data-fr="→ Retour aux années">→ رجوع للفرق</a></p>
       <h2 id="yearTitle">الفرقة</h2>
       <p id="yearSub" style="text-align:center; color:#666; margin-bottom:8px; max-width:760px; margin-inline:auto; line-height:1.9;"></p>
     </div>
@@ -428,19 +428,18 @@ function buildPageShare(wrap, panel) {
 
 <script>
 function HQSubject(show){
-  var c=document.getElementById('viewCorner'), s=document.getElementById('viewSubject');
-  if(!c||!s) return false;
-  c.style.display = show ? 'none' : '';
-  s.style.display = show ? '' : 'none';
-  try{ history.replaceState(null,'', show ? '#subject' : '/students'); }catch(e){}
-  window.scrollTo({top:0,behavior:'smooth'});
+  // legacy deep links (#subject) now land on the third-year listing
+  location.href = show ? '/students?year=3' : '/students';
   return false;
 }
-(function(){ var h=location.hash; if(h==='#subject'||h==='#warith'||h==='#memo') HQSubject(true);
-  else if(h.indexOf('#year')===0){ var n=parseInt(h.slice(5),10); if(n>=1&&n<=4) HQYear(n); } })();
 
-/* ---------- years and subjects of ركن الطلبة (first draft, editable) ---------- */
+/* ---------- years and subjects of ركن الطلبة ----------
+   Every level is a real URL: /students (years), /students?year=N (that year's
+   subjects by term), /subject?id=X (one subject). Nothing is kept in client
+   state, so opening a link cold or pressing back re-renders the right view. */
 var HQ_CORNER = window.HQ_SEED || {years:[],subjects:[]};
+var HQ_YEAR = 0;
+
 function HQCard(name, blurb, doctor, action, label){
   var d=document.createElement('div'); d.className='inheritance-card';
   var h=document.createElement('h3'); h.textContent=name; d.appendChild(h);
@@ -449,34 +448,34 @@ function HQCard(name, blurb, doctor, action, label){
     a.onclick=function(){ action(); return false; }; d.appendChild(a); }
   return d;
 }
+
 function HQYear(n){
-  var corner=document.getElementById('viewCorner'), year=document.getElementById('viewYear'),
-      subj=document.getElementById('viewSubject');
-  if(!corner||!year) return false;
-  corner.style.display = n ? 'none' : '';
-  year.style.display = n ? '' : 'none';
-  if(subj) subj.style.display='none';
-  if(n){
-    var y=HQ_CORNER.years.filter(function(x){return x.n===n;})[0];
-    document.getElementById('yearTitle').textContent = y ? y.ar : 'الفرقة';
-    var mine=HQ_CORNER.subjects.filter(function(x){return x.year===n;});
-    document.getElementById('yearSub').textContent = 'كل مواد ' + (y?y.ar:'') + '، تيرم أول وتيرم تاني، والمذكرات اللي نزّلناها لكل مادة.';
-    var box=document.getElementById('yearTerms'); box.innerHTML='';
-    [1,2].forEach(function(t){
-      var h=document.createElement('h3');
-      h.style.cssText='text-align:center;color:var(--navy,#0f2a47);margin:22px 0 12px;font-size:1.15rem';
-      h.textContent = t===1 ? 'تيرم أول' : 'تيرم تاني'; box.appendChild(h);
-      var g=document.createElement('div'); g.className='inheritance-grid';
-      var list=mine.filter(function(x){return x.term===t;});
-      if(!list.length){ var e=document.createElement('p'); e.style.cssText='text-align:center;color:#8a94a0;grid-column:1/-1'; e.textContent='المواد هتتضاف قريب.'; g.appendChild(e); }
-      list.forEach(function(x){ g.appendChild(HQCard(x.name, x.blurb, x.doctor, function(){location.href='/subject?id='+encodeURIComponent(x.id||'');})); });
-      box.appendChild(g);
-    });
-    try{ history.replaceState(null,'','#year'+n); }catch(e){}
-  } else { try{ history.replaceState(null,'','/students'); }catch(e){} }
-  window.scrollTo({top:0,behavior:'smooth'});
+  location.href = n ? '/students?year=' + n : '/students';
   return false;
 }
+
+function renderYear(n){
+  var corner=document.getElementById('viewCorner'), year=document.getElementById('viewYear');
+  if(!corner||!year) return false;
+  corner.style.display='none'; year.style.display='';
+  var y=HQ_CORNER.years.filter(function(x){return x.n===n;})[0];
+  document.getElementById('yearTitle').textContent = y ? y.ar : 'الفرقة';
+  var mine=HQ_CORNER.subjects.filter(function(x){return x.year===n;});
+  document.getElementById('yearSub').textContent = 'كل مواد ' + (y?y.ar:'') + '، تيرم أول وتيرم تاني، والمذكرات اللي نزّلناها لكل مادة.';
+  var box=document.getElementById('yearTerms'); box.innerHTML='';
+  [1,2].forEach(function(t){
+    var h=document.createElement('h3');
+    h.style.cssText='text-align:center;color:var(--navy,#0f2a47);margin:22px 0 12px;font-size:1.15rem';
+    h.textContent = t===1 ? 'تيرم أول' : 'تيرم تاني'; box.appendChild(h);
+    var g=document.createElement('div'); g.className='inheritance-grid';
+    var list=mine.filter(function(x){return x.term===t;});
+    if(!list.length){ var e=document.createElement('p'); e.style.cssText='text-align:center;color:#8a94a0;grid-column:1/-1'; e.textContent='المواد هتتضاف قريب.'; g.appendChild(e); }
+    list.forEach(function(x){ g.appendChild(HQCard(x.name, x.blurb, x.doctor, function(){location.href='/subject?id='+encodeURIComponent(x.id||'');})); });
+    box.appendChild(g);
+  });
+  return true;
+}
+
 function HQRenderYears(){
   var grid=document.getElementById('yearsGrid'); if(!grid) return;
   grid.innerHTML='';
@@ -485,15 +484,22 @@ function HQRenderYears(){
   });
   grid.appendChild(HQCard('الدراسات العليا', 'هتتضاف قريب إن شاء الله.', '', null));
 }
+
 HQRenderYears();
+(function bootRoute(){
+  var q=new URLSearchParams(location.search), y=parseInt(q.get('year'),10);
+  if(y>=1&&y<=4){ HQ_YEAR=y; renderYear(y); return; }
+  var h=location.hash||'';
+  if(h.indexOf('#year')===0){ var n=parseInt(h.slice(5),10); if(n>=1&&n<=4){ location.replace('/students?year='+n); return; } }
+  if(h==='#subject'||h==='#warith'||h==='#memo'){ location.replace('/students?year=3'); }
+})();
 fetch('/api/corner').then(function(r){return r.json();}).then(function(j){
   if(!j || !j.subjects || !j.subjects.length) return;
   HQ_CORNER.subjects = j.subjects;
   HQRenderYears();
-  if(location.hash.indexOf('#year')===0) HQYear(parseInt(location.hash.slice(5),10)||0);
+  if(HQ_YEAR) renderYear(HQ_YEAR);
 }).catch(function(){});
 
-</script>
 <script src="/student-app.js"></script>
 <script src="/track.js"></script>
 <script src="/engage.js" defer></script>

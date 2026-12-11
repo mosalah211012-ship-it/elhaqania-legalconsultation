@@ -249,7 +249,7 @@ footer { background: var(--dark); color: white; padding: 50px 8% 30px; text-alig
     document.getElementById('sBlurb').textContent=s.blurb||'';
     document.getElementById('sTitle').textContent=s.name;
     var back=document.getElementById('sBack');
-    back.href='/students#year'+(s.year||3);
+    back.href='/students?year='+(s.year||3);
     back.textContent='→ رجوع لـ'+(YN[s.year]||'الفرقة');
     if(s.id==='warith') document.getElementById('sSpecial').style.display='';
   }

@@ -142,7 +142,8 @@ module.exports = async function handler(req, res) {
     res.setHeader('Content-Length', out.length);
     res.end(out);
   } catch (e) {
-    res.statusCode = 500; res.end('error:' + stage + ':' + String((e && e.message) || e).slice(0, 140));
+    console.error('notes_failed', stage, (e && e.message) || String(e));
+    res.statusCode = 500; res.end('error');
   }
 };
 

@@ -69,8 +69,7 @@ function bodyExtra(a, url) {
   h += '<div style="background:#0f2a47;color:#fff;border-radius:14px;padding:18px 20px">' +
     '<b style="font-size:1.05rem">محتاج استشارة في نفس الموضوع؟</b>' +
     '<p style="margin:8px 0 14px;color:#dfe7ef">ابعتلنا على واتساب، والمكتب يرد عليك بموعد وتكلفة الاستشارة.</p>' +
-    '<a href="' + wa + '" target="_blank" rel="noopener" style="display:inline-block;background:#25d366;color:#fff;text-decoration:none;font-weight:700;padding:11px 24px;border-radius:24px">اطلب استشارة على واتساب</a>' +
-    '<a href="/extras" style="display:inline-block;margin-inline-start:10px;color:#e8c872;text-decoration:none;font-weight:700;padding:11px 4px">النماذج والملفات الجاهزة ←</a></div>' +
+    '<a href="' + wa + '" target="_blank" rel="noopener" style="display:inline-block;background:#25d366;color:#fff;text-decoration:none;font-weight:700;padding:11px 24px;border-radius:24px">اطلب استشارة على واتساب</a></div>' +
     '<p style="color:#6b7a8c;font-size:.85rem;margin:12px 0 0">المحتوى ده شرح عام ومش بديل عن رأي قانوني في واقعة معينة.</p></section>';
   return h;
 }

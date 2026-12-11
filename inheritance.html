@@ -175,7 +175,7 @@ footer { background: var(--dark); color: white; padding: 50px 8% 30px; text-alig
     <p style="text-align:center; color:#666; margin-bottom:25px;" data-ar="احسب أنصبة الورثة بدقة حسب الشريعة الإسلامية والقانون المصري" data-en="Calculate heirs' shares accurately according to Islamic Sharia and Egyptian law" data-fr="Calculez les parts des héritiers avec précision selon la charia islamique et la loi égyptienne">احسب أنصبة الورثة بدقة حسب الشريعة الإسلامية والقانون المصري</p>
     <div style="text-align:center;">
       <a href="/calculator" class="btn btn-gold" data-ar="استخدام الحاسبة الشاملة" data-en="Use Comprehensive Calculator" data-fr="Utiliser le Calculateur Complet">استخدام الحاسبة الشاملة</a>
-      <a href="#student" class="btn btn-gold" style="margin-inline-start:10px" data-ar="🎓 ركن الطلبة" data-en="🎓 Student &amp; Learning Corner" data-fr="🎓 Espace Étudiants">🎓 ركن الطلبة</a>
+      <a href="/students" class="btn btn-gold" style="margin-inline-start:10px" data-ar="🎓 ركن الطلبة" data-en="🎓 Student &amp; Learning Corner" data-fr="🎓 Espace Étudiants">🎓 ركن الطلبة</a>
     </div>
   </div>
   
@@ -206,15 +206,14 @@ footer { background: var(--dark); color: white; padding: 50px 8% 30px; text-alig
     </div>
   </div>
   <div class="calculator-section" id="refTrackSec"><div id="refTrack"></div></div>
-  <div class="calculator-section" id="student">
+  <div class="calculator-section" id="student-teaser">
     <h2 data-ar="🎓 ركن الطلبة" data-en="🎓 Students' Corner" data-fr="🎓 Espace Étudiants">🎓 ركن الطلبة</h2>
-    <p style="text-align:center; color:#666; margin-bottom:25px;" data-ar="مسألة اليوم ومسائل متدرجة ولوحة شرف ومذكرة المواريث، بعد تسجيل الدخول" data-en="Daily problem, graded problems, honor board and study notes, after sign-in" data-fr="Problème du jour, problèmes progressifs, classement et notes, après connexion">مسألة اليوم ومسائل متدرجة ولوحة شرف ومذكرة المواريث، بعد تسجيل الدخول</p>
-    <div style="text-align:center;" id="stuEnter">
-      <a href="#student" class="btn btn-gold" onclick="HQStudentToggle();var e=document.getElementById('stuEnter');if(e)e.style.display='none';return false" data-ar="دخول الركن التعليمي" data-en="Enter the Learning Corner" data-fr="Entrer dans l'espace pédagogique">دخول الركن التعليمي</a>
+    <p style="text-align:center; color:#666; margin-bottom:25px;" data-ar="مسألة اليوم، مولّد مسائل، مسائل محلولة، لوحة شرف، ومذكرة المواريث — في صفحة مستقلة" data-en="Daily problem, problem generator, solved problems, honour board and the study memo - on its own page" data-fr="Problème du jour, générateur, problèmes résolus, classement et mémo - sur une page dédiée">مسألة اليوم، مولّد مسائل، مسائل محلولة، لوحة شرف، ومذكرة المواريث — في صفحة مستقلة</p>
+    <div style="text-align:center;">
+      <a href="/students" class="btn btn-gold" data-ar="افتح ركن الطلبة" data-en="Open the Students' Corner" data-fr="Ouvrir l'espace étudiants">افتح ركن الطلبة</a>
     </div>
-    <div id="stuApp"><div class="card">جاري التحميل...</div></div>
   </div>
-  
+
   <div style="background:linear-gradient(135deg, var(--gold), var(--gold-dark)); color:white; padding:35px; border-radius:16px; text-align:center; margin-top:40px;">
     <h3 data-ar="📞 تحتاج مساعدة في حساب ميراثك؟" data-en="📞 Need Help Calculating Your Inheritance?" data-fr="📞 Besoin d'Aide pour Calculer Votre Héritage?">📞 تحتاج مساعدة في حساب ميراثك؟</h3>
     <p style="margin-bottom:20px; opacity:0.95;" data-ar="تواصل معنا الآن لاستشارة قانونية متخصصة في قضايا الميراث وقسمة التركات" data-en="Contact us now for a specialized legal consultation on inheritance cases and estate division" data-fr="Contactez-nous maintenant pour une consultation juridique spécialisée sur les cas d'héritage et le partage de succession">تواصل معنا الآن لاستشارة قانونية متخصصة في قضايا الميراث وقسمة التركات</p>
@@ -415,7 +414,6 @@ function buildPageShare(wrap, panel) {
 })();
 </script>
 
-<script src="/student-app.js"></script>
 <script src="/track.js"></script>
 <script src="/engage.js" defer></script>
 <script src="/site.js" defer></script>

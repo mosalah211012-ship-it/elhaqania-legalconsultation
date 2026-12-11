@@ -51,7 +51,7 @@ function oerr(){var u=(location.hash||'')+'&'+(location.search||'');var m=/error
  if(/email/i.test(d))return'فيسبوك لم يرسل لنا بريدًا إلكترونيًا لحسابك، فلم يكتمل الدخول. سجّل بحساب جوجل أو بالبريد الإلكتروني.';return'تعذّر الدخول: '+d}
 function gate(mode){
  mode=mode||'login';var OE=oerr();
- A.innerHTML=(OE?'<div class="msg e">'+esc(OE)+'</div>':'')+'<div class="card"><h1>قسم الطلاب: مكانك لتذاكر المواريث صح</h1><p>سجّل مجانًا بحسابك (جوجل أو بريدك)، وهتلاقي جوه:</p><ul class="i"><li><b>مسألة اليوم:</b> مسألة جديدة كل يوم تتحدى بيها نفسك.</li><li><b>مولّد مسائل:</b> مسائل متدرجة الصعوبة من السهل للصعب، تتدرب عليها براحتك.</li><li><b>مسائل محلولة ومتدرجة</b> تقارن بيها حلك.</li><li><b>حل خطوة بخطوة:</b> تعرف غلطت فين وليه، مش بس الإجابة الصح.</li><li><b>لوحة الشرف:</b> ترتيب الطلاب حسب مجهودهم، وصاحب أفضل أداء في الأسبوع بياخد مذكرة المواريث مجانًا.</li><li><b>فصل تجريبي مجاني</b> من المذكرة تبدأ بيه.</li><li><b>مساحة للأسئلة:</b> لو عندك سؤال في أي مسألة، اسأل وهنشرحهولك.</li><li><b>مساحتك الخاصة:</b> مسائلك ونتايجك محفوظة عندك.</li></ul><p><b>ابدأ دلوقتي، وخلي كل يوم مسألة.</b></p><p class="small">حاسبة المواريث العامة مفتوحة للجميع بدون تسجيل: <a href="/calculator">افتح الحاسبة</a></p></div>'+
+ A.innerHTML=(OE?'<div class="msg e">'+esc(OE)+'</div>':'')+'<div class="card"><h1>حسابك في الركن</h1><p>سجّل دخولك (جوجل أو بريدك) وهتلاقي جوه: مسألة اليوم، مولّد المسائل، المسائل المحلولة، الحل خطوة بخطوة، لوحة الشرف، الأسئلة والمجتمع، والمذكرة.</p><p class="small">التسجيل مجاني. اسمك الحقيقي بيظهر في لوحة الشرف والمنشورات. حاسبة المواريث العامة مفتوحة للجميع من غير تسجيل: <a href="/calculator">افتح الحاسبة</a></p></div>'+
  '<div class="card"><div class="tabs"><button class="'+(mode==='login'?'on':'')+'" onclick="HQS.gate(\'login\')">تسجيل الدخول</button><button class="'+(mode==='signup'?'on':'')+'" onclick="HQS.gate(\'signup\')">حساب جديد</button></div>'+
  '<button class="btn g" onclick="HQS.oauth(\'google\')">الدخول بحساب جوجل</button>'+(OWN()?'<button class="btn l" onclick="HQS.owner()">👁 معاينة المالك</button>':'')+'<div class="sep">أو بالبريد</div>'+
  (mode==='signup'?'الاسم الحقيقي (الاسم الأول والأخير على الأقل)<input id="g_name" autocomplete="name">':'')+
@@ -63,10 +63,10 @@ function gate(mode){
   if(!m||p.length<8){msg(box,'اكتب البريد وكلمة مرور من 8 أحرف على الأقل','e');return}
   var cap=tsTok?{captchaToken:tsTok}:{};
   if(mode==='signup'){var n=$('#g_name').value.trim().replace(/\s+/g,' ');if(n.split(' ').length<2||n.length<5){msg(box,'اكتب اسمك الحقيقي: الاسم الأول والأخير','e');return}
-   sb.auth.signUp({email:m,password:p,options:Object.assign({data:{full_name:n},emailRedirectTo:location.origin+'/inheritance'},cap)}).then(function(r){if(r.error){msg(box,r.error.message,'e');ts($('#g_ts'));return}msg(box,'تم إنشاء الحساب. افتح بريدك واضغط رابط التفعيل ثم ارجع هنا وسجّل الدخول.','ok')})}
+   sb.auth.signUp({email:m,password:p,options:Object.assign({data:{full_name:n},emailRedirectTo:location.origin+'/students'},cap)}).then(function(r){if(r.error){msg(box,r.error.message,'e');ts($('#g_ts'));return}msg(box,'تم إنشاء الحساب. افتح بريدك واضغط رابط التفعيل ثم ارجع هنا وسجّل الدخول.','ok')})}
   else sb.auth.signInWithPassword({email:m,password:p,options:cap}).then(function(r){if(r.error){msg(box,'البريد أو كلمة المرور غير صحيحة، أو لم تفعّل بريدك بعد','e');ts($('#g_ts'));return}boot()})};
- var fp=$('#g_fp');if(fp)fp.onclick=function(){var m=$('#g_mail').value.trim();if(!m){msg($('#g_msg'),'اكتب بريدك أولًا','e');return}sb.auth.resetPasswordForEmail(m,{redirectTo:location.origin+'/inheritance'}).then(function(){msg($('#g_msg'),'لو البريد مسجل هتوصلك رسالة لاستعادة كلمة المرور','ok')})}}
-function oauth(p){sb.auth.signInWithOAuth({provider:p,options:{redirectTo:location.origin+'/inheritance'}})}
+ var fp=$('#g_fp');if(fp)fp.onclick=function(){var m=$('#g_mail').value.trim();if(!m){msg($('#g_msg'),'اكتب بريدك أولًا','e');return}sb.auth.resetPasswordForEmail(m,{redirectTo:location.origin+'/students'}).then(function(){msg($('#g_msg'),'لو البريد مسجل هتوصلك رسالة لاستعادة كلمة المرور','ok')})}}
+function oauth(p){sb.auth.signInWithOAuth({provider:p,options:{redirectTo:location.origin+'/students'}})}
 /* ---------- main ---------- */
 var TABS=[['daily','مسألة اليوم'],['gen','مولّد المسائل'],['lib','مسائل محلولة'],['honor','لوحة الشرف'],['q','الأسئلة'],['comm','المجتمع'],['notes','المذكرة'],['profile','البروفايل'],['memos','مذكراتي']];
 function shell(){A.innerHTML='<div class="tabs" id="tabs">'+TABS.map(function(t){return'<button data-t="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div><div id="pane"></div>';
@@ -197,35 +197,34 @@ var VIEW={
 function needName(){profileForm(1)}
 /* ================= profile + memos (Dec 11) ================= */
 var PCC=[['+20','مصر'],['+966','السعودية'],['+971','الإمارات'],['+965','الكويت'],['+974','قطر'],['+973','البحرين'],['+968','عمان'],['+962','الأردن'],['+961','لبنان'],['+963','سوريا'],['+964','العراق'],['+967','اليمن'],['+218','ليبيا'],['+249','السودان'],['+212','المغرب'],['+213','الجزائر'],['+216','تونس'],['+222','موريتانيا'],['+90','تركيا'],['+1','أمريكا/كندا'],['+44','بريطانيا'],['+49','ألمانيا'],['+33','فرنسا']];
-var PYRS=[['first','الفرقة الأولى'],['second','الفرقة الثانية'],['third','الفرقة الثالثة'],['fourth','الفرقة الرابعة'],['grad','دراسات عليا']];
+var PYRS=[['first','الفرقة الأولى'],['second','الفرقة الثانية'],['third','الفرقة الثالثة'],['fourth','الفرقة الرابعة'],['grad','الدراسات العليا']];
 var PSUBS=['مواريث','أحوال شخصية','جنائي','مدني','عقارات','تجاري','إداري','دستوري','قانون شغل','تنفيذ'];
 var PCSS='#stuApp .pfav{display:flex;align-items:center;gap:14px;margin:6px 0 16px}#stuApp .pfav img,#stuApp .pfav .ph{width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:700;color:#fff;background:var(--gold)}#stuApp .req{color:#c0392b;font-weight:700}#stuApp .bar{height:10px;border-radius:6px;background:#e8e2d6;overflow:hidden;margin:8px 0 4px}#stuApp .bar i{display:block;height:100%;background:var(--gold)}#stuApp .chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}#stuApp .chips button{border:2px solid var(--gold);background:#fff;color:var(--gold-dark);border-radius:18px;padding:6px 14px;font:inherit;font-weight:700;cursor:pointer}#stuApp .chips button.on{background:var(--gold);color:#fff}#stuApp .memo{border:1px solid #e3dccb;border-radius:12px;padding:14px;margin:10px 0;background:#fff}#stuApp .memo .code{font-weight:700;direction:ltr;display:inline-block;letter-spacing:1px}#stuApp .badge{display:inline-block;padding:3px 12px;border-radius:14px;font-size:.82rem;font-weight:700;color:#fff}#stuApp .b-wait{background:#8a8a8a}#stuApp .b-paid{background:#2f8f4e}#stuApp .b-pdf{background:#1f6feb}#stuApp .b-paper{background:#b59461}#stuApp .savehint{font-size:.82rem;color:#2f8f4e;min-height:18px}';
 (function(){try{var st=document.createElement('style');st.textContent=PCSS;document.head.appendChild(st)}catch(e){}})();
 function avHtml(){if(ME&&ME.photo)return '<img src="'+esc(ME.photo)+'" alt="">';var n=(ME&&ME.name||'').trim();return '<div class="ph">'+esc(n?n.charAt(0):'؟')+'</div>'}
 function splitMobile(v){v=String(v||'');for(var i=0;i<PCC.length;i++){if(v.indexOf(PCC[i][0])===0)return[PCC[i][0],v.slice(PCC[i][0].length)]}return['+20',v.replace(/^\+/,'')]}
-function profileDone(){var p=ME||{};return[!!p.name,!!p.mobile,!!p.year,(p.subjects||[]).length>0,!!p.photo].filter(Boolean).length}
+function profileDone(){var p=ME||{};return[!!p.name,!!p.mobile,!!p.year,!!(p.other||(p.subjects||[]).length),!!p.photo].filter(Boolean).length}
 function profileForm(force){
- var p=ME||{},done=profileDone(),mb=splitMobile(p.mobile),subs=p.subjects||[],y=p.year||'';
+ var p=ME||{},done=profileDone(),mb=splitMobile(p.mobile),wmb=splitMobile(p.whatsapp_no||p.mobile),subs=p.subjects||[],y=p.year||'';
  var h='<div class="card"><h1>'+(force?'كمّل بياناتك الأول':'بروفايلي')+'</h1>'+
   (force?'<p class="small">الحقول اللي عليها <span class="req">*</span> مطلوبة، وباقيها اختياري. بياناتك بتتحفظ لوحدها.</p>':'')+
   '<div class="pfav">'+avHtml()+'<div><input id="pf_photo" type="file" accept="image/*" style="display:none"><button class="btn l" id="pf_phb">'+(p.photo?'تغيير الصورة':'ارفع صورة')+'</button><div class="small">صورة شخصية، أقصى ٢ ميجا.</div></div></div>'+
   '<div class="bar"><i style="width:'+(done*20)+'%"></i></div><div class="small">'+done+' من 5 مكتمل</div>'+
   '<label>الاسم الثلاثي <span class="req">*</span></label><input id="pf_name" autocomplete="name" value="'+esc(p.name||'')+'" placeholder="الاسم الأول واسم الأب واللقب">'+
   '<label>الموبايل <span class="req">*</span></label><div class="row" style="grid-template-columns:130px 1fr"><select id="pf_cc">'+PCC.map(function(c){return '<option value="'+c[0]+'"'+(c[0]===mb[0]?' selected':'')+'>'+c[0]+' '+c[1]+'</option>'}).join('')+'</select><input id="pf_mob" dir="ltr" inputmode="tel" value="'+esc(mb[1])+'" placeholder="1012345678"></div>'+
-  '<label style="display:block"><input id="pf_wa" type="checkbox" style="width:auto;margin-inline-end:8px"'+(p.whatsapp!==false?' checked':'')+'> الرقم عليه واتساب</label>'+
+  '<label>رقم الواتساب <span class="req">*</span></label><div class="row" style="grid-template-columns:130px 1fr"><select id="pf_wcc">'+PCC.map(function(c){return '<option value="'+c[0]+'"'+(c[0]===wmb[0]?' selected':'')+'>'+c[0]+' '+c[1]+'</option>'}).join('')+'</select><input id="pf_wan" dir="ltr" inputmode="tel" value="'+esc(wmb[1])+'" placeholder="1012345678"></div>'+
   '<label>البريد الإلكتروني</label><input id="pf_mail" dir="ltr" value="'+esc(p.email||'')+'" disabled>'+
   '<label>العنوان (اختياري)</label><input id="pf_addr" value="'+esc(p.address||'')+'">'+
   '<label>الفرقة الدراسية <span class="req">*</span></label><select id="pf_year"><option value="">اختر</option>'+PYRS.map(function(v){return '<option value="'+v[0]+'"'+(v[0]===y?' selected':'')+'>'+v[1]+'</option>'}).join('')+'</select>'+
   '<div id="pf_dipwrap"'+(y==='grad'?'':' style="display:none"')+'><label>اسم الدبلومة <span class="req">*</span></label><input id="pf_dip" value="'+esc(p.diploma||'')+'" placeholder="مثال: دبلومة القانون الجنائي"></div>'+
-  '<label>المواد اللي تهمك <span class="req">*</span></label><div class="chips" id="pf_subs">'+PSUBS.map(function(s){return '<button type="button" data-s="'+esc(s)+'" class="'+(subs.indexOf(s)>=0?'on':'')+'">'+esc(s)+'</button>'}).join('')+'</div>'+
-  '<label>مواد تانية (اكتبها بنفسك)</label><input id="pf_other" value="'+esc(p.other||'')+'" placeholder="مثال: قانون دولي خاص">'+
+  '<label>المواد اللي تهمك <span class="req">*</span></label><input id="pf_other" value="'+esc(p.other||'')+'" placeholder="اكتب المواد اللي تهمك، مثال: مواريث، أحوال شخصية، قانون دولي خاص">'+
   '<label style="display:block"><input id="pf_consent" type="checkbox" style="width:auto;margin-inline-end:8px"'+(p.consent?' checked':'')+'> ابعتلي المذكرات الجديدة على واتساب</label>'+
   '<div class="savehint" id="pf_hint"></div>'+
   '<button class="btn g" id="pf_save">حفظ البيانات</button> <a class="btn l" href="https://wa.me/201554797398" target="_blank" rel="noopener">كلّمنا على واتساب</a>'+
   '<div id="pf_msg"></div></div>';
  A.innerHTML=h;
  var pick=function(id){var e=$(id);return e?e.value:''};
- var gather=function(){return {name:pick('#pf_name'),mobile:(pick('#pf_cc')+pick('#pf_mob').replace(/[^0-9]/g,'')),whatsapp:$('#pf_wa').checked,address:pick('#pf_addr'),year:pick('#pf_year'),diploma:pick('#pf_dip'),subjects:[].slice.call(document.querySelectorAll('#pf_subs button.on')).map(function(b){return b.dataset.s}),other:pick('#pf_other'),consent:$('#pf_consent').checked}};
+ var gather=function(){return {name:pick('#pf_name'),mobile:(pick('#pf_cc')+pick('#pf_mob').replace(/[^0-9]/g,'')),whatsapp_no:(pick('#pf_wcc')+pick('#pf_wan').replace(/[^0-9]/g,'')),whatsapp:true,address:pick('#pf_addr'),year:pick('#pf_year'),diploma:pick('#pf_dip'),other:pick('#pf_other'),consent:$('#pf_consent').checked}};
  var saving=false,queued=false,timer=null;
  var save=function(then){
   if(saving){queued=true;return}
@@ -238,12 +237,12 @@ function profileForm(force){
   }).catch(function(){saving=false;$('#pf_hint').textContent='';msg($('#pf_msg'),'تعذّر الاتصال','e');if(then)then(false)});
  };
  var later=function(){clearTimeout(timer);timer=setTimeout(function(){save()},900)};
- ['pf_name','pf_mob','pf_addr','pf_other','pf_dip'].forEach(function(id){var e=$('#'+id);if(e)e.oninput=later});
- ['pf_wa','pf_consent'].forEach(function(id){var e=$('#'+id);if(e)e.onchange=later});
+ ['pf_name','pf_mob','pf_wan','pf_addr','pf_other','pf_dip'].forEach(function(id){var e=$('#'+id);if(e)e.oninput=later});
+ ['pf_consent'].forEach(function(id){var e=$('#'+id);if(e)e.onchange=later});
+ $('#pf_wcc').onchange=later;
  $('#pf_cc').onchange=later;
  $('#pf_year').onchange=function(){$('#pf_dipwrap').style.display=this.value==='grad'?'':'none';later()};
- document.querySelectorAll('#pf_subs button').forEach(function(b){b.onclick=function(){b.classList.toggle('on');later()}});
- $('#pf_save').onclick=function(){save(function(ok){if(ok&&force&&ME.name&&ME.mobile){ME.needProfile=false;shell()}})};
+  $('#pf_save').onclick=function(){save(function(ok){if(ok&&force&&ME.name&&ME.mobile){ME.needProfile=false;shell()}})};
  $('#pf_phb').onclick=function(){$('#pf_photo').click()};
  $('#pf_photo').onchange=function(){
   var f=this.files&&this.files[0];if(!f)return;

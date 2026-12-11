@@ -137,7 +137,7 @@ module.exports = async function handler(req, res) {
     const profileOk = !!(me.name && me.mobile);
     const done = {
       name: !!me.name, mobile: !!me.mobile, year: !!me.year,
-      subjects: Array.isArray(me.subjects) && me.subjects.length > 0, photo: !!me.photo
+      subjects: !!((Array.isArray(me.subjects) && me.subjects.length) || me.other), photo: !!me.photo
     };
     const doneCount = Object.keys(done).filter(k => done[k]).length;
 
@@ -148,7 +148,7 @@ module.exports = async function handler(req, res) {
         me: {
           id: uid, name: me.name || '', email: me.email || '', role: me.role,
           needName: !nameOk, needProfile: !profileOk,
-          mobile: me.mobile || '', whatsapp: me.whatsapp !== false, address: me.address || '',
+          mobile: me.mobile || '', whatsapp_no: me.whatsapp_no || '', whatsapp: me.whatsapp !== false, address: me.address || '',
           year: me.year || '', diploma: me.diploma || '',
           subjects: Array.isArray(me.subjects) ? me.subjects : [], other: me.other || '',
           consent: !!me.consent, photo: me.photo || '',
@@ -164,7 +164,8 @@ module.exports = async function handler(req, res) {
       const next = {
         name: 'name' in p ? clean(p.name, 80).replace(/\s+/g, ' ') : me.name,
         mobile: 'mobile' in p ? String(clean(p.mobile, 24)).replace(/[^0-9+]/g, '') : me.mobile,
-        whatsapp: 'whatsapp' in p ? !!p.whatsapp : me.whatsapp !== false,
+        whatsapp_no: 'whatsapp_no' in p ? String(clean(p.whatsapp_no, 24)).replace(/[^0-9+]/g, '') : me.whatsapp_no,
+        whatsapp: 'whatsapp_no' in p ? !!String(p.whatsapp_no || '').replace(/[^0-9]/g, '') : me.whatsapp !== false,
         address: 'address' in p ? clean(p.address, 160) : me.address,
         year: 'year' in p ? clean(p.year, 12) : me.year,
         diploma: 'diploma' in p ? clean(p.diploma, 120) : me.diploma,
@@ -174,13 +175,14 @@ module.exports = async function handler(req, res) {
       };
       if (next.name && next.name.split(' ').length < 2) return L.send(res, 400, { error: 'name_short' });
       if (next.mobile && !/^\+?[0-9]{8,15}$/.test(next.mobile)) return L.send(res, 400, { error: 'mobile_bad' });
+      if (next.whatsapp_no && !/^\+?[0-9]{8,15}$/.test(next.whatsapp_no)) return L.send(res, 400, { error: 'whatsapp_bad' });
       if (next.year && !YEARS.includes(next.year)) next.year = '';
       if (!ownerPrev) {
         Object.keys(next).forEach(k => { me[k] = next[k]; });
         me.profile_at = new Date(now).toISOString();
         await putUser(me);
       }
-      return L.send(res, 200, { ok: true, me: { name: next.name || '', mobile: next.mobile || '', year: next.year || '', subjects: next.subjects || [], whatsapp: next.whatsapp, consent: next.consent } });
+      return L.send(res, 200, { ok: true, me: { name: next.name || '', mobile: next.mobile || '', whatsapp_no: next.whatsapp_no || '', year: next.year || '', other: next.other || '', subjects: next.subjects || [], whatsapp: next.whatsapp, consent: next.consent } });
     }
     if (action === 'photo_set') {
       const url = clean(b.url, 400);

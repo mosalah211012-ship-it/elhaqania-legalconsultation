@@ -3,7 +3,7 @@
   'use strict';
   // رجوع تسجيل الدخول (فيسبوك/جوجل): لو رجع لأي صفحة غير صفحة المواريث، حوّله لها مع بيانات الدخول
   try { var _h = location.hash || '', _q = location.search || '', _p = location.pathname.replace(/\.html$/, '');
-    if (_p !== '/inheritance' && _p !== '/calculator' && (/access_token=|error_description=|error_code=/.test(_h) || /[?&](code|error_description)=/.test(_q)) && !/control-7f3k9/.test(_p)) location.replace('/inheritance' + _q + _h); } catch (e) {}
+    if (_p !== '/inheritance' && _p !== '/calculator' && _p !== '/students' && (/access_token=|error_description=|error_code=/.test(_h) || /[?&](code|error_description)=/.test(_q)) && !/control-7f3k9/.test(_p)) location.replace('/inheritance' + _q + _h); } catch (e) {}
   var WA = '201554797398', TEL = '+201554797398', MAIL = 'legalelhaqania@gmail.com';
   var GA_ID = 'G-RZW8N3VJGM';
   var CFG = null;
@@ -149,7 +149,7 @@
       function item(cls, href, ar, en, fr) { var li = document.createElement('li'); li.className = 'hq-own'; var a = document.createElement('a'); a.className = cls; a.href = href; a.setAttribute('data-ar', ar); a.setAttribute('data-en', en); a.setAttribute('data-fr', fr); a.setAttribute('data-hqk', '__own_' + cls); a.textContent = lang() === 'en' ? en : lang() === 'fr' ? fr : ar; li.appendChild(a); return li; }
       if (menu) {
         menu.appendChild(item('hq-adm', '/control-7f3k9', '⚙ الإعدادات', '⚙ Settings', '⚙ Paramètres'));
-        menu.appendChild(item('hq-prev', '/inheritance#student', '👁 معاينة', '👁 Preview', '👁 Aperçu'));
+        menu.appendChild(item('hq-prev', '/students', '👁 معاينة', '👁 Preview', '👁 Aperçu'));
       } else {
         var a = document.createElement('a'); a.className = 'hq-adm'; a.href = '/control-7f3k9'; a.textContent = '⚙ ' + t('admin'); document.body.appendChild(a);
       }
@@ -314,4 +314,26 @@
     // admin pages: mark this device as owner device
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(init, 0); }); else setTimeout(init, 0);
+})();
+
+/* ---------- «ركن الطلبة» in the header menu on every page ---------- */
+(function () {
+  function addTab() {
+    var menu = document.querySelector('header .nav-menu') || document.querySelector('.nav-menu');
+    if (!menu || menu.querySelector('a[href="/students"]')) return;
+    var li = document.createElement('li');
+    var a = document.createElement('a');
+    a.href = '/students';
+    a.setAttribute('data-ar', '🎓 ركن الطلبة');
+    a.setAttribute('data-en', "🎓 Students' Corner");
+    a.setAttribute('data-fr', '🎓 Espace Étudiants');
+    if (location.pathname.replace(/\.html$/, '') === '/students') a.className = 'active';
+    var lg = 'ar'; try { lg = localStorage.getItem('siteLang') || 'ar'; } catch (e) {}
+    a.textContent = lg === 'en' ? "🎓 Students' Corner" : lg === 'fr' ? '🎓 Espace Étudiants' : '🎓 ركن الطلبة';
+    li.appendChild(a);
+    var anchor = menu.querySelector('a[href="/inheritance"]');
+    if (anchor && anchor.parentNode) anchor.parentNode.parentNode.insertBefore(li, anchor.parentNode.nextSibling);
+    else menu.appendChild(li);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addTab); else addTab();
 })();

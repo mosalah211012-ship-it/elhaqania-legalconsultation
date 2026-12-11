@@ -47,13 +47,16 @@ async function stamp(bytes, order) {
     const cx = W / 2;
     const cy = H * 0.157;                    // empty band between the author line and the contact footer
 
-    // measure first, so the frame hugs the text instead of floating around it
+    // measure first, so the frame hugs the text instead of floating around it.
+    // Arabic here is drawn with Noto Naskh Bold: the bundled Cairo files have no
+    // glyph for the isolated alef-with-hamza (أ) or teh-marbuta (ة) presentation
+    // forms, so Cairo printed empty boxes in the name and the caption.
     const cap = 'مذكرة خاصة بالطالب';
     const capSize = 8.5;
-    const capW = cairoB.widthOfTextAtSize(AR.shape(cap), capSize);
+    const capW = bold.widthOfTextAtSize(AR.shape(cap), capSize);
     let nameSize = 15;
-    while (nameSize > 9 && cairoB.widthOfTextAtSize(AR.shape(name), nameSize) > W * 0.42) nameSize -= 0.5;
-    const nameW = cairoB.widthOfTextAtSize(AR.shape(name), nameSize);
+    while (nameSize > 9 && bold.widthOfTextAtSize(AR.shape(name), nameSize) > W * 0.42) nameSize -= 0.5;
+    const nameW = bold.widthOfTextAtSize(AR.shape(name), nameSize);
     const codeSize = 10;
     const codeW = code ? cairoB.widthOfTextAtSize(code, codeSize) : 0;
     const inner = Math.max(capW, nameW, codeW);
@@ -63,22 +66,24 @@ async function stamp(bytes, order) {
 
     cover.drawRectangle({ x: cx - frameW / 2, y: y0, width: frameW, height: frameH, color: rgb(1, 1, 1), opacity: 0.045, borderColor: gold, borderWidth: 0.7, borderOpacity: 0.7 });
 
-    cover.drawText(AR.shape(cap), { x: cx - capW / 2, y: cy + 17, size: capSize, font: cairoB, color: gold, opacity: 0.9 });
-    cover.drawText(AR.shape(name), { x: cx - nameW / 2, y: cy - 1, size: nameSize, font: cairoB, color: rgb(1, 1, 1), opacity: 0.97 });
+    cover.drawText(AR.shape(cap), { x: cx - capW / 2, y: cy + 17, size: capSize, font: bold, color: gold, opacity: 0.9 });
+    cover.drawText(AR.shape(name), { x: cx - nameW / 2, y: cy - 1, size: nameSize, font: bold, color: rgb(1, 1, 1), opacity: 0.97 });
     if (code) cover.drawText(code, { x: cx - codeW / 2, y: cy - 17, size: codeSize, font: cairoB, color: gold, opacity: 0.95 });
   }
 
   // ---- inner pages: light footer (name + code) and a faint watermark ----
   pages.forEach((p, i) => {
+    // the cover keeps its own stamp only: no footer line bleeding into the trim
+    if (i === 0) return;
     const { width, height } = p.getSize();
     const size = 7;
+    const gap = 3;
     const wName = font.widthOfTextAtSize(AR.shape(name), size);
     const wCode = font.widthOfTextAtSize(' | ' + code, size);
-    const total = wName + wCode;
+    const total = wName + wCode + gap;
     const x0 = Math.max(10, (width - total) / 2);
     p.drawText(' | ' + code, { x: x0, y: 6, size: size, font: font, color: rgb(0.45, 0.45, 0.45), opacity: 0.8 });
-    p.drawText(AR.shape(name), { x: x0 + wCode, y: 6, size: size, font: font, color: rgb(0.45, 0.45, 0.45), opacity: 0.8 });
-    if (i === 0) return; // the cover stays clean: no watermark over the title and logo
+    p.drawText(AR.shape(name), { x: x0 + wCode + gap, y: 6, size: size, font: font, color: rgb(0.45, 0.45, 0.45), opacity: 0.8 });
     const wm = AR.shape(name);
     const wmw = font.widthOfTextAtSize(wm, 34);
     p.drawText(wm, { x: width / 2 - wmw * 0.35, y: height / 2 - wmw * 0.25, size: 34, font: font, color: rgb(0.45, 0.45, 0.45), opacity: 0.10, rotate: degrees(32) });

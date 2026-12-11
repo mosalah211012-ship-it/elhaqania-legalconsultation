@@ -18,6 +18,63 @@ function readTemplate() {
 
 // Serves the article page with per-article title, description and image in the HTML head,
 // so Facebook, WhatsApp and other crawlers (which do not run JS) show a proper preview.
+
+const VIDEOS = {
+  '19': 'cDqdRJjiaGA', '20': 'vIFAP-zM0hc', '21': '2VrQAMBys7I', '22': 'cV-Phhn3pzk',
+  '23': '5XHDHNt1YWo', '24': 'r1bBHaZ2tzI', '25': 'IviveblVQpw'
+};
+function faqPairs(a) {
+  const lines = String(a.content_ar || '').split(/\n+/).map(x => x.trim()).filter(Boolean);
+  const out = [];
+  for (let i = 0; i < lines.length && out.length < 6; i++) {
+    const q = lines[i];
+    if (!/[؟?]\s*$/.test(q) || q.length < 8 || q.length > 120) continue;
+    const ans = lines[i + 1] || '';
+    if (!ans || /[؟?]\s*$/.test(ans)) continue;
+    out.push({ q: plain(q, 120), a: plain(ans, 320) });
+  }
+  return out;
+}
+function extraHead(a, url) {
+  const pairs = faqPairs(a);
+  let out = '';
+  if (pairs.length >= 2) {
+    const ld = {
+      '@context': 'https://schema.org', '@type': 'FAQPage',
+      mainEntity: pairs.map(p => ({ '@type': 'Question', name: p.q, acceptedAnswer: { '@type': 'Answer', text: p.a } }))
+    };
+    out += '<script type="application/ld+json">' + JSON.stringify(ld) + '</script>\n';
+  }
+  const vid = VIDEOS[String(a.id)];
+  const arts = {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: plain(String(a.title_ar || ''), 110), inLanguage: 'ar',
+    datePublished: a.publish_at || a.date || '', url,
+    author: { '@type': 'Person', name: 'محمد صلاح' },
+    publisher: { '@type': 'Organization', name: 'الحقانية للاستشارات القانونية والأبحاث العلمية' }
+  };
+  if (vid) arts.video = { '@type': 'VideoObject', name: plain(String(a.title_ar || ''), 110), embedUrl: 'https://www.youtube.com/shorts/' + vid, contentUrl: 'https://www.youtube.com/shorts/' + vid };
+  out += '<script type="application/ld+json">' + JSON.stringify(arts) + '</script>\n';
+  return out;
+}
+function bodyExtra(a, url) {
+  const vid = VIDEOS[String(a.id)];
+  const wa = 'https://wa.me/201554797398?text=' + encodeURIComponent('عايز أستشير بخصوص: ' + plain(String(a.title_ar || ''), 80));
+  let h = '<section style="max-width:900px;margin:26px auto;padding:0 16px;font-family:Cairo,Tahoma,sans-serif" dir="rtl">';
+  if (vid) {
+    h += '<div style="background:#fff;border:1px solid #e3dccb;border-radius:14px;padding:16px 18px;margin-bottom:14px">' +
+      '<b style="color:#9c7e4d">شاهد الفيديو</b>' +
+      '<p style="margin:8px 0 0"><a href="https://www.youtube.com/shorts/' + vid + '" target="_blank" rel="noopener" style="color:#0f2a47;font-weight:700">▶ نفس الموضوع في فيديو قصير على يوتيوب</a></p></div>';
+  }
+  h += '<div style="background:#0f2a47;color:#fff;border-radius:14px;padding:18px 20px">' +
+    '<b style="font-size:1.05rem">محتاج استشارة في نفس الموضوع؟</b>' +
+    '<p style="margin:8px 0 14px;color:#dfe7ef">ابعتلنا على واتساب، والمكتب يرد عليك بموعد وتكلفة الاستشارة.</p>' +
+    '<a href="' + wa + '" target="_blank" rel="noopener" style="display:inline-block;background:#25d366;color:#fff;text-decoration:none;font-weight:700;padding:11px 24px;border-radius:24px">اطلب استشارة على واتساب</a>' +
+    '<a href="/extras" style="display:inline-block;margin-inline-start:10px;color:#e8c872;text-decoration:none;font-weight:700;padding:11px 4px">النماذج والملفات الجاهزة ←</a></div>' +
+    '<p style="color:#6b7a8c;font-size:.85rem;margin:12px 0 0">المحتوى ده شرح عام ومش بديل عن رأي قانوني في واقعة معينة.</p></section>';
+  return h;
+}
+
 module.exports = async function handler(req, res) {
   let html;
   try { html = readTemplate(); } catch (e) { res.statusCode = 500; return res.end('error'); }
@@ -47,7 +104,8 @@ module.exports = async function handler(req, res) {
         '<meta name="twitter:description" content="' + d + '">',
         '<meta name="twitter:image" content="' + i + '">'
       ].join('\n');
-      html = html.replace('</head>', tags + '\n</head>');
+      html = html.replace('</head>', tags + '\n' + extraHead(a, url) + '</head>');
+      html = html.replace('</body>', bodyExtra(a, url) + '</body>');
     }
   } catch (e) { /* fall back to the plain template */ }
   res.statusCode = 200;

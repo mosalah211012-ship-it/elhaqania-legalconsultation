@@ -202,8 +202,9 @@ footer { background: var(--dark); color: white; padding: 50px 8% 30px; text-alig
 
   <div class="card">
     <div><b class="price">١٥٠ جنيه</b></div>
-    <div class="small" style="margin:0 0 14px">نسخة PDF باسمك</div>
-    <a class="btn" href="https://wa.me/201554797398?text=%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B4%D8%AA%D8%B1%D9%8A%20%D9%85%D8%B0%D9%83%D8%B1%D8%A9%20%D8%A7%D9%84%D9%85%D9%88%D8%A7%D8%B1%D9%8A%D8%AB" target="_blank" rel="noopener">اطلب المذكرة على واتساب</a>
+    <div class="small" style="margin:0 0 6px">نسخة PDF باسمك — ويُضاف لطلبك مبلغ بسيط بالقروش</div>
+    <div class="small" style="margin:0 0 14px">المبلغ بالظبط بالقروش بيظهرلك بعد ما تسجّل دخولك، وبيبقى مربوط بطلبك انت لوحدك، فبيبان مين اللي حوّل.</div>
+    <a class="btn" href="/students#student">اطلب المذكرة</a>
   </div>
 
   <div class="card">
@@ -220,10 +221,19 @@ footer { background: var(--dark); color: white; padding: 50px 8% 30px; text-alig
   <div class="card">
     <h3 style="margin-top:0;color:var(--navy)">عيّنة من المذكرة</h3>
     <div class="samples">
-      <img src="/img/memo-sample-1.jpg" alt="غلاف مذكرة المواريث">
-      <img src="/img/memo-sample-2.jpg" alt="صفحة من مذكرة المواريث">
+      <a href="/img/memo-sample-1.jpg" target="_blank" rel="noopener" class="zoomable"><img src="/img/memo-sample-1.jpg" alt="غلاف مذكرة المواريث"></a>
+      <a href="/img/memo-sample-2.jpg" target="_blank" rel="noopener" class="zoomable"><img src="/img/memo-sample-2.jpg" alt="صفحة من مذكرة المواريث"></a>
     </div>
-    <p class="small">العيّنة صفحتان من نفس المذكرة اللي هتوصلك.</p>
+    <p class="small">العيّنة صفحتان من نفس المذكرة اللي هتوصلك. اضغط على الصورة تكبر وتقدر تقراها، أو افتحها في تاب جديد بالحجم الكامل.</p>
+    <div id="zoomBox" style="display:none;position:fixed;inset:0;background:rgba(10,18,28,.94);z-index:9999;overflow:auto;text-align:center;padding:24px 12px;cursor:zoom-out">
+      <img id="zoomImg" alt="" style="max-width:none;width:min(1400px,180%);border-radius:8px;box-shadow:0 18px 50px rgba(0,0,0,.5)">
+      <div style="position:fixed;top:12px;left:12px;color:#fff;font:700 15px/1.4 Cairo,sans-serif;background:rgba(255,255,255,.14);padding:8px 14px;border-radius:20px">اضغط في أي مكان للخروج · اضغط على الصورة تزوّم أكتر</div>
+    </div>
+    <style>
+      #memo .samples a.zoomable{display:block;line-height:0;border-radius:10px;overflow:hidden;border:1px solid #e3dccb;cursor:zoom-in}
+      #memo .samples a.zoomable img{transition:transform .3s;width:100%;max-width:260px}
+      #memo .samples a.zoomable:hover img{transform:scale(1.04)}
+    </style>
   </div>
 
   <div class="card">
@@ -238,7 +248,7 @@ footer { background: var(--dark); color: white; padding: 50px 8% 30px; text-alig
     <ol class="steps">
       <li>حوّل ١٥٠ جنيه على 01278683280 (أورنج كاش أو إنستاباي).</li>
       <li>ابعت صورة التحويل على واتساب <a href="https://wa.me/201554797398" target="_blank" rel="noopener">01554797398</a> مع اسمك الثلاثي.</li>
-      <li>هيوصلك كود طلب متسلسل، واسمك بيتطبع على غلاف المذكرة.</li>
+      <li>هيوصلك كود طلب متسلسل، وبيه نعرف طلبك.</li>
       <li>تستلم المذكرة PDF على واتساب في نفس اليوم.</li>
     </ol>
   </div>
@@ -425,5 +435,18 @@ function HQSubject(show){
 <script src="/track.js"></script>
 <script src="/engage.js" defer></script>
 <script src="/site.js" defer></script>
+<script>
+(function(){
+  var box=document.getElementById('zoomBox'), img=document.getElementById('zoomImg'), zoomed=false;
+  function open(src,alt){ img.src=src; img.alt=alt||''; box.style.display='block'; zoomed=false; img.style.width='min(1400px,180%)'; document.body.style.overflow='hidden'; }
+  function close(){ box.style.display='none'; document.body.style.overflow=''; }
+  document.querySelectorAll('#memo .samples a.zoomable').forEach(function(a){
+    a.addEventListener('click',function(e){ e.preventDefault(); open(a.getAttribute('href'), a.querySelector('img')?a.querySelector('img').alt:''); });
+  });
+  img.addEventListener('click',function(e){ e.stopPropagation(); zoomed=!zoomed; img.style.width = zoomed ? 'min(2600px,320%)' : 'min(1400px,180%)'; });
+  box.addEventListener('click',close);
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&box.style.display==='block') close(); });
+})();
+</script>
 </body>
 </html>

@@ -1,30 +1,138 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>سياسة الخصوصية | الحقانية</title><meta name="robots" content="index,follow"><link rel="canonical" href="https://elhaqania-legalconsultation.vercel.app/privacy">
+<html lang="ar" dir="rtl" id="mainHtml">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-ar="من نحن - الحقانية للإستشارات القانونية" data-en="About Us - Haqania Legal Consultations" data-fr="À Propos - Haqania Consultations Juridiques">من نحن - الحقانية للإستشارات القانونية</title> 
+
+<!-- SEO & Meta -->
+<meta name="description" content="تعرف على مكتب الحقانية والأستاذ محمد صلاح: محامٍ مصري متخصص في القضايا الجنائية، عضو اتحاد المحامين العرب، حاصل على ماجستير في القانون وشهادات دولية في حقوق الإنسان ومكافحة الفساد.">
+<meta name="keywords" content="من نحن، محمد صلاح، محامي مصر، الحقانية، محامي جنائي، اتحاد المحامين العرب، خبرة قانونية، مؤهلات قانونية، حقوق الإنسان، مكافحة الفساد">
+<meta name="author" content="الأستاذ محمد صلاح - الحقانية للإستشارات القانونية">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://elhaqania-legalconsultation.vercel.app/privacy">
+<meta name="google-site-verification" content="TOLjNwob98CBhRQ2ur97bJXgKzth6vSdwB4pQCmJcio" />
+
+<!-- Styles -->
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
-<style>body{margin:0;background:#111;color:#eee;font-family:Cairo,sans-serif;line-height:1.9}
-header{background:#000;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #b59461;flex-wrap:wrap;gap:10px}
-header a{color:#b59461;text-decoration:none;font-weight:700}.lb button{background:none;border:1px solid #b59461;color:#b59461;border-radius:16px;padding:3px 12px;margin:0 3px;cursor:pointer;font-family:inherit}.lb button.on{background:#b59461;color:#111}
-main{max-width:820px;margin:0 auto;padding:26px 18px 60px}h1{color:#b59461}h2{color:#b59461;font-size:1.15rem;margin-top:26px}ul{padding-inline-start:22px}li{margin:6px 0}b{color:#fff}
-.L{display:none}.L.on{display:block}footer{text-align:center;padding:20px;color:#999;font-size:.9rem;border-top:1px solid #333}footer a{color:#b59461;margin:0 8px}.site-nav{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:10px 16px;background:#000;border-bottom:1px solid #333}
-.site-nav a{color:#ddd;text-decoration:none;font-size:.85rem;font-weight:600;padding:6px 10px;border-radius:6px}
-.site-nav a:hover{color:#b59461;background:#1a1a1a}
-</style></head><body>
-<header><a href="/">الحقانية | Elhaqania</a><span class="lb"><button data-l="ar">العربية</button><button data-l="en">English</button><button data-l="fr">Français</button></span></header>
-<nav class="site-nav" aria-label="site">
-<a href="/" data-ar="الرئيسية" data-en="Home" data-fr="Accueil">الرئيسية</a>
-<a href="/about" data-ar="من نحن" data-en="About Us" data-fr="À Propos">من نحن</a>
-<a href="/services" data-ar="خدماتنا" data-en="Services" data-fr="Services">خدماتنا</a>
-<a href="/library" data-ar="المكتبة القانونية" data-en="Legal Library" data-fr="Bibliothèque Juridique">المكتبة القانونية</a>
-<a href="/foreigners-services" data-ar="خدمات الأجانب" data-en="Foreigners Services" data-fr="Services Étrangers">خدمات الأجانب</a>
-<a href="/family" data-ar="الأحوال الشخصية" data-en="Family Law" data-fr="Droit de la Famille">الأحوال الشخصية</a>
-<a href="/inheritance" data-ar="المواريث" data-en="Inheritance" data-fr="Héritage">المواريث</a>
-<a href="/courts-guide" data-ar="دليل المحاكم" data-en="Courts Guide" data-fr="Guide des Tribunaux">دليل المحاكم</a>
-<a href="/articles" data-ar="المقالات" data-en="Articles" data-fr="Articles">المقالات</a>
-<a href="/videos" data-ar="الفيديوهات" data-en="Videos" data-fr="Vidéos">الفيديوهات</a>
-<a href="/faq" data-ar="الأسئلة الشائعة" data-en="FAQ" data-fr="FAQ">الأسئلة الشائعة</a>
-</nav>
-<main>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<style>
+:root { --gold: #b59461; --gold-dark: #9c7e4d; --dark: #111; --white: #fff; --grey: #f8f9fa; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Cairo', sans-serif; background: var(--white); color: #333; line-height: 1.7; 
+    /* ✅ حماية متقدمة: منع تحديد النص */
+    -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; 
+}
+input, textarea { user-select: text; -webkit-user-select: text; }
+
+header { background: var(--white); border-bottom: 3px solid var(--gold); padding: 12px 5%; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+.logo-box { display: flex; align-items: center; gap: 12px; }
+.logo-box img { height: 70px; width: 70px; border-radius: 50%; border: 2px solid var(--gold); object-fit: cover; }
+.logo-text { font-weight: 700; font-size: 1.1rem; }
+.logo-sub { font-size: 0.85rem; color: var(--gold); }
+.nav-menu { display: flex; gap: 8px; list-style: none; padding: 0; align-items: center; flex-wrap: wrap; }
+.nav-menu a { text-decoration: none; color: var(--dark); font-weight: 600; font-size: 0.85rem; padding: 8px 12px; border-radius: 6px; transition: all 0.3s; }
+.nav-menu a:hover, .nav-menu a.active { color: var(--gold); background: var(--grey); }
+.lang-switcher { display: flex; gap: 5px; margin-right: 10px; }
+.lang-btn { background: var(--gold); color: white; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; font-weight: 600; font-size: 0.8rem; }
+.lang-btn.active { background: var(--dark); }
+.hero-small { background: linear-gradient(135deg, var(--dark), var(--gold)); color: white; padding: 60px 5%; text-align: center; }
+.hero-small h1 { font-size: 2rem; margin-bottom: 10px; }
+.container { padding: 50px 8%; }
+.about-section { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; align-items: center; margin-bottom: 50px; }
+.about-image { text-align: center; }
+.about-image img { width: 100%; max-width: 350px; border-radius: 16px; border: 3px solid var(--gold); box-shadow: 0 8px 25px rgba(0,0,0,0.15); }
+.about-content h2 { color: var(--gold); font-size: 1.8rem; margin-bottom: 20px; }
+.about-content p { color: #555; line-height: 1.9; margin-bottom: 20px; }
+.about-features { list-style: none; margin: 25px 0; }
+.about-features li { padding: 10px 0; display: flex; align-items: center; gap: 12px; color: #333; }
+.about-features li i { color: var(--gold); font-size: 1.1rem; }
+.qualifications-section { background: var(--grey); padding: 40px; border-radius: 16px; margin-bottom: 40px; }
+.qualifications-section h2 { color: var(--gold); text-align: center; margin-bottom: 30px; }
+.qualifications-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+.qualification-card { background: var(--white); padding: 25px; border-radius: 12px; text-align: center; border-right: 4px solid var(--gold); transition: transform 0.3s; }
+.qualification-card:hover { transform: translateY(-5px); }
+.qualification-card i { font-size: 2.5rem; color: var(--gold); margin-bottom: 15px; }
+.qualification-card h3 { color: var(--dark); margin-bottom: 10px; font-size: 1.1rem; min-height: 50px; display:flex; align-items:center; justify-content:center;}
+.qualification-card p { color: #666; font-size: 0.9rem; line-height: 1.6; }
+.values-section { margin-bottom: 40px; }
+.values-section h2 { color: var(--gold); text-align: center; margin-bottom: 30px; }
+.values-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 25px; }
+.value-card { text-align: center; padding: 30px; border: 2px solid #eee; border-radius: 16px; transition: all 0.3s; }
+.value-card:hover { transform: translateY(-5px); box-shadow: 0 12px 30px rgba(0,0,0,0.15); border-color: var(--gold); }
+.value-card i { font-size: 3rem; color: var(--gold); margin-bottom: 20px; }
+.value-card h3 { color: var(--dark); margin-bottom: 15px; font-size: 1.3rem; }
+.value-card p { color: #666; line-height: 1.8; }
+.cta-box { background: linear-gradient(135deg, var(--gold), var(--gold-dark)); color: white; padding: 40px; border-radius: 16px; text-align: center; }
+.cta-box h3 { font-size: 1.5rem; margin-bottom: 15px; }
+.cta-box p { margin-bottom: 25px; opacity: 0.95; }
+.cta-box .btn { background: white; color: var(--gold); padding: 14px 40px; border-radius: 30px; text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; gap: 10px; }
+.cta-box .btn:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.2); }
+footer { background: var(--dark); color: white; padding: 50px 8% 30px; text-align: center; border-top: 5px solid var(--gold); margin-top: 50px; }
+.footer-logo { display:block; width:90px; height:90px; margin:0 auto 18px; padding:3px; box-sizing:border-box; border-radius:50%; border:3px solid var(--gold); background:#0b1f33; object-fit:contain; }
+.footer-links { margin-top: 25px; display: flex; justify-content: center; gap: 25px; flex-wrap: wrap; }
+.footer-links a { color: #ccc; text-decoration: none; font-size: 1.5rem; transition: all 0.3s; display: flex; align-items: center; gap: 8px; }
+.footer-links a:hover { color: var(--gold); transform: translateY(-3px); }
+.protection-notice { font-size: 0.85rem; color: #aaa; margin-top: 25px; padding-top: 20px; border-top: 1px solid #444; }
+.whatsapp-float { position: fixed; bottom: 25px; left: 25px; background: #25d366; color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; z-index: 9999; text-decoration: none; box-shadow: 0 4px 15px rgba(37,211,102,0.4); }
+.whatsapp-float:hover { transform: scale(1.1); }
+@media (max-width: 768px) { header { flex-direction: column; gap: 15px; } .nav-menu { justify-content: center; } .hero-small h1 { font-size: 1.5rem; } .container { padding: 30px 5%; } .about-section { grid-template-columns: 1fr; } }
+</style>
+<meta property="og:image" content="https://jfa9qoskskljefrl.public.blob.vercel-storage.com/og-card-0Sh3IiYikRb9yjJDLLfGx3NOMcn2ln.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://jfa9qoskskljefrl.public.blob.vercel-storage.com/og-card-0Sh3IiYikRb9yjJDLLfGx3NOMcn2ln.jpg">
+<style>
+  .L{display:none}.L.on{display:block}
+  .legal-wrap{max-width:900px;margin:0 auto;padding:34px 5% 70px;line-height:2}
+  .legal-wrap h1{color:var(--navy,#0f2a47);margin:0 0 6px;font-size:1.7rem}
+  .legal-wrap h2{color:var(--navy,#0f2a47);font-size:1.15rem;margin:26px 0 8px}
+  .legal-wrap ul{padding-inline-start:24px}
+  .legal-wrap li{margin:8px 0}
+  .legal-wrap a{color:var(--gold,#b59461);font-weight:700}
+</style>
+</head>
+<body oncontextmenu="return true"> <!-- ✅ سمحنا بالرايت كليك -->
+
+<a href="https://wa.me/201554797398" class="whatsapp-float" target="_blank"><i class="fab fa-whatsapp"></i></a>
+
+<header>
+  <div class="logo-box">
+    <img src="https://jfa9qoskskljefrl.public.blob.vercel-storage.com/logo-256-tEnQxVzMtiqKb5NA53vDpz8hV6bTvu.webp" alt="الحقانية" loading="lazy">
+    <div>
+      <div class="logo-text" data-ar="الحقانية للإستشارات القانونية" data-en="Haqania Legal Consultations" data-fr="Haqania Consultations Juridiques">الحقانية للإستشارات القانونية</div>
+      <div class="logo-sub" data-ar="الأستاذ محمد صلاح" data-en="Mr. Mohamed Salah" data-fr="M. Mohamed Salah">الأستاذ محمد صلاح</div>
+    </div>
+  </div>
+  <ul class="nav-menu">
+    <li><a href="/" data-ar="الرئيسية" data-en="Home" data-fr="Accueil">الرئيسية</a></li>
+    <li><a href="/about" class="active" data-ar="من نحن" data-en="About Us" data-fr="À Propos">من نحن</a></li>
+    <li><a href="/services" data-ar="خدماتنا" data-en="Services" data-fr="Services">خدماتنا</a></li>
+    <li><a href="/library" data-ar="المكتبة القانونية" data-en="Legal Library" data-fr="Bibliothèque Juridique">المكتبة القانونية</a></li>
+    <li><a href="/foreigners-services" data-ar="خدمات الأجانب" data-en="Foreigners Services" data-fr="Services Étrangers">خدمات الأجانب</a></li>
+    <li><a href="/family" data-ar="الأحوال الشخصية" data-en="Family Law" data-fr="Droit de la Famille">الأحوال الشخصية</a></li>
+    <li><a href="/inheritance" data-ar="المواريث" data-en="Inheritance" data-fr="Héritage">المواريث</a></li>
+    <li><a href="/students" data-ar="🎓 ركن الطلبة" data-en="🎓 Students' Corner" data-fr="🎓 Espace Étudiants">🎓 ركن الطلبة</a></li>
+    <li><a href="/courts-guide" data-ar="دليل المحاكم" data-en="Courts Guide" data-fr="Guide des Tribunaux">دليل المحاكم</a></li>
+    <li><a href="/articles" data-ar="المقالات" data-en="Articles" data-fr="Articles">المقالات</a></li>
+    <li><a href="/videos" data-ar="الفيديوهات" data-en="Videos" data-fr="Vidéos">الفيديوهات</a></li>
+    <li><a href="/reviews" data-ar="⭐ التقييمات" data-en="⭐ Reviews" data-fr="⭐ Avis">⭐ التقييمات</a></li>
+    <li><a href="/faq" data-ar="الأسئلة الشائعة" data-en="FAQ" data-fr="FAQ">الأسئلة الشائعة</a></li>
+  </ul>
+  <div class="lang-switcher">
+      <button class="lang-btn active" onclick="setLang('ar')" id="btn-ar">عربي</button>
+      <button class="lang-btn" onclick="setLang('en')" id="btn-en">EN</button>
+      <button class="lang-btn" onclick="setLang('fr')" id="btn-fr">Français</button>
+    </div>
+  
+</header>
+<div class="hero-small">
+  <h1>سياسة الخصوصية</h1>
+</div>
+
+<div class="legal-wrap">
+
 <div class="L" data-l="ar" dir="rtl"><h1>سياسة الخصوصية</h1>
 <p>آخر تحديث: ٢٨ نوفمبر ٢٠٢٦</p>
 <p>هذه السياسة تشرح ما هي البيانات التي يجمعها موقع «الحقانية للاستشارات القانونية» (مكتب المحامي محمد صلاح، الإسكندرية)، ولماذا نجمعها، وكيف نحميها، وكيف تطلب حذفها.</p>
@@ -128,8 +236,146 @@ main{max-width:820px;margin:0 auto;padding:26px 18px 60px}h1{color:#b59461}h2{co
 <p>Nous pouvons modifier cette politique. La date de dernière mise à jour ci-dessus fait foi.</p>
 </div>
 
-</main>
-<footer><a href="/privacy">الخصوصية | Privacy</a><a href="/terms">الشروط | Terms</a></footer>
-<script>(function(){var l=localStorage.getItem('siteLang')||'ar';function s(x){l=x;try{localStorage.setItem('siteLang',x)}catch(e){}document.documentElement.lang=x;document.documentElement.dir=x==='ar'?'rtl':'ltr';document.querySelectorAll('.L').forEach(function(e){e.classList.toggle('on',e.dataset.l===x)});document.querySelectorAll('.lb button').forEach(function(b){b.classList.toggle('on',b.dataset.l===x)});document.querySelectorAll('.site-nav a').forEach(function(a){var t=a.getAttribute('data-'+x);if(t)a.textContent=t});document.title=document.querySelector('.L.on h1').textContent+' | Elhaqania'}
-document.querySelectorAll('.lb button').forEach(function(b){b.onclick=function(){s(b.dataset.l)}});s(l)})();</script>
-<script src="/site.js" defer></script></body></html>
+
+</div>
+
+<script>
+(function(){
+  function show(l){ document.querySelectorAll('.L').forEach(function(d){ d.classList.toggle('on', d.getAttribute('data-l')===l); }); }
+  window.addEventListener('load', function(){
+    var l='ar'; try{ l=localStorage.getItem('siteLang')||'ar'; }catch(e){}
+    show(l);
+    document.querySelectorAll('.lang-btn').forEach(function(b){
+      b.addEventListener('click', function(){ var t=(b.getAttribute('onclick')||''); var m=/'([a-z]{2})'/.exec(t); show(m?m[1]:'ar'); });
+    });
+  });
+})();
+</script>
+
+<footer>
+  <img src="https://jfa9qoskskljefrl.public.blob.vercel-storage.com/logo-256-tEnQxVzMtiqKb5NA53vDpz8hV6bTvu.webp" alt="الحقانية" class="footer-logo" loading="lazy">
+  <p style="display:none;">مكتب الحقانية للإستشارات القانونية</p>
+  <span id="visitorCounter" style="display:none;"></span>
+  <p data-ar="© 2026 الحقانية للإستشارات القانونية" data-en="© 2026 Haqania Legal Consultations" data-fr="© 2026 Haqania">© 2026 الحقانية للإستشارات القانونية</p>
+  <div class="footer-links">
+    <a href="https://www.facebook.com/profile.php?id=61575279803936" target="_blank"><i class="fab fa-facebook-square"></i> Haqania</a>
+    <a href="https://www.youtube.com/@ElhaqaniaLegal?sub_confirmation=1" target="_blank" data-ar="يوتيوب" data-en="YouTube" data-fr="YouTube"><i class="fab fa-youtube"></i> يوتيوب</a>
+    <a href="https://wa.me/201554797398" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+    <a href="/refund-policy" data-ar="سياسة الاسترجاع" data-en="Refund Policy" data-fr="Politique de Remboursement">سياسة الاسترجاع</a>
+  </div>
+  <div class="protection-notice">⚠️ جميع المحتويات محمية بحقوق الملكية الفكرية</div>
+</footer>
+
+
+<script>
+// ✅ حماية المحتوى: منع النسخ والقص، لكن السماح بالرايت كليك
+document.addEventListener('copy', e => { e.preventDefault(); alert('⚠️ المحتوى محمي بحقوق الملكية الفكرية'); });
+document.addEventListener('cut', e => { e.preventDefault(); });
+
+let currentLang = localStorage.getItem('siteLang') || 'ar';
+function setLang(lang) {
+  currentLang = lang;
+  localStorage.setItem('siteLang', lang);
+  document.getElementById('mainHtml').lang = lang;
+  document.getElementById('mainHtml').dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('btn-'+lang).classList.add('active');
+  document.querySelectorAll('[data-ar][data-en][data-fr]').forEach(el => {
+    const txt = el.getAttribute('data-'+lang);
+    if(txt) el.innerText = txt;
+  });
+}
+
+// Counter
+(function(){ var c=localStorage.getItem('haqania_visitor_count')||0; c++; localStorage.setItem('haqania_visitor_count',c); var el=document.getElementById('visitorCounter'); if(el) el.textContent=c; })();
+
+window.addEventListener('DOMContentLoaded', () => { setLang(currentLang); });
+</script>
+
+<script>
+/* ===== مشاركة الصفحة (روابط مشاركة رسمية فقط، لا نشر تلقائي) ===== */
+const PAGE_SHARE_TEXT = {
+  ar: { btn: 'مشاركة الصفحة', native: 'مشاركة من جهازك', copy: 'نسخ الرابط', copied: 'تم نسخ الرابط ✓', note: 'إنستجرام وتيك توك وسناب شات لا تقبل رابط مشاركة من المواقع، استخدم «مشاركة من جهازك» أو انسخ الرابط والصقه في التطبيق.', email: 'البريد', sms: 'رسالة SMS' },
+  en: { btn: 'Share page', native: 'Share from device', copy: 'Copy link', copied: 'Link copied ✓', note: 'Instagram, TikTok and Snapchat do not accept share links from websites. Use "Share from device" or copy the link and paste it in the app.', email: 'Email', sms: 'SMS' },
+  fr: { btn: 'Partager la page', native: 'Partager depuis l\'appareil', copy: 'Copier le lien', copied: 'Lien copié ✓', note: 'Instagram, TikTok et Snapchat n\'acceptent pas de lien de partage depuis un site. Utilisez « Partager depuis l\'appareil » ou copiez le lien.', email: 'E-mail', sms: 'SMS' }
+};
+function pageShareLang() {
+  try { if (typeof currentLang !== 'undefined' && currentLang) return currentLang; } catch (e) {}
+  try { return localStorage.getItem('siteLang') || 'ar'; } catch (e) { return 'ar'; }
+}
+function pageShareLinks(url, title, thumb) {
+  const u = encodeURIComponent(url), t = encodeURIComponent(title), ut = encodeURIComponent(title + ' ' + url);
+  const T = PAGE_SHARE_TEXT[pageShareLang()] || PAGE_SHARE_TEXT.ar;
+  return [
+    { n: 'WhatsApp', i: 'fab fa-whatsapp', c: '#25d366', h: 'https://wa.me/?text=' + ut },
+    { n: 'Facebook', i: 'fab fa-facebook-f', c: '#1877f2', h: 'https://www.facebook.com/sharer/sharer.php?u=' + u },
+    { n: 'X', i: 'fab fa-x-twitter', c: '#000', h: 'https://twitter.com/intent/tweet?text=' + t + '&url=' + u },
+    { n: 'Telegram', i: 'fab fa-telegram', c: '#229ed9', h: 'https://t.me/share/url?url=' + u + '&text=' + t },
+    { n: 'LinkedIn', i: 'fab fa-linkedin-in', c: '#0a66c2', h: 'https://www.linkedin.com/sharing/share-offsite/?url=' + u },
+    { n: 'Threads', i: 'fab fa-threads', c: '#000', h: 'https://www.threads.net/intent/post?text=' + ut },
+    { n: 'Bluesky', i: 'fab fa-bluesky', c: '#1185fe', h: 'https://bsky.app/intent/compose?text=' + ut },
+    { n: 'Reddit', i: 'fab fa-reddit-alien', c: '#ff4500', h: 'https://www.reddit.com/submit?url=' + u + '&title=' + t },
+    { n: 'Pinterest', i: 'fab fa-pinterest-p', c: '#e60023', h: 'https://pinterest.com/pin/create/button/?url=' + u + '&media=' + encodeURIComponent(thumb) + '&description=' + t },
+    { n: 'Tumblr', i: 'fab fa-tumblr', c: '#36465d', h: 'https://www.tumblr.com/widgets/share/tool?canonicalUrl=' + u + '&title=' + t },
+    { n: 'LINE', i: 'fab fa-line', c: '#06c755', h: 'https://social-plugins.line.me/lineit/share?url=' + u },
+    { n: 'VK', i: 'fab fa-vk', c: '#4a76a8', h: 'https://vk.com/share.php?url=' + u + '&title=' + t },
+    { n: T.email, i: 'fas fa-envelope', c: '#666', h: 'mailto:?subject=' + t + '&body=' + ut },
+    { n: T.sms, i: 'fas fa-comment-sms', c: '#666', h: 'sms:?&body=' + ut }
+  ];
+}
+function togglePageShare(btn) {
+  const wrap = btn.closest('.share-wrap'), panel = wrap.querySelector('.share-panel');
+  const open = !panel.classList.contains('open');
+  panel.classList.toggle('open', open);
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open && panel.dataset.lang !== pageShareLang()) buildPageShare(wrap, panel);
+}
+function buildPageShare(wrap, panel) {
+  const lang = pageShareLang();
+  const T = PAGE_SHARE_TEXT[lang] || PAGE_SHARE_TEXT.ar;
+  const url = location.href.split('#')[0];
+  const title = wrap.dataset.title || document.title;
+  const thumb = 'https://i.ibb.co/Gf08dRs9/image-c77e535a.png';
+  let h = '<div class="share-grid">';
+  if (navigator.share) h += '<button type="button" class="share-item" data-act="native"><i class="fas fa-mobile-screen-button" style="color:#b59461"></i>' + T.native + '</button>';
+  h += '<button type="button" class="share-item" data-act="copy"><i class="fas fa-link" style="color:#b59461"></i>' + T.copy + '</button>';
+  pageShareLinks(url, title, thumb).forEach(l => {
+    h += '<a class="share-item" href="' + l.h + '" target="_blank" rel="noopener noreferrer"><i class="' + l.i + '" style="color:' + l.c + '"></i>' + l.n + '</a>';
+  });
+  h += '</div><p class="share-note">' + T.note + '</p><div class="share-toast" aria-live="polite"></div>';
+  panel.innerHTML = h;
+  panel.dataset.lang = lang;
+  panel.addEventListener('click', async e => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const toast = panel.querySelector('.share-toast');
+    if (b.dataset.act === 'native') { try { await navigator.share({ title: title, text: title, url: url }); } catch (err) {} }
+    if (b.dataset.act === 'copy') {
+      try { await navigator.clipboard.writeText(url); } catch (err) {
+        const ta = document.createElement('textarea'); ta.value = url; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (e2) {} ta.remove();
+      }
+      toast.textContent = T.copied; setTimeout(() => { toast.textContent = ''; }, 2500);
+    }
+  });
+}
+// مزامنة نص الزر مع اللغة وإعادة بناء اللوحة المفتوحة عند تغييرها
+(function () {
+  function syncPageShare() {
+    const lang = pageShareLang();
+    const T = PAGE_SHARE_TEXT[lang] || PAGE_SHARE_TEXT.ar;
+    document.querySelectorAll('.share-page').forEach(box => {
+      const label = box.querySelector('.share-label');
+      if (label) label.textContent = T.btn;
+      const panel = box.querySelector('.share-panel.open');
+      if (panel) buildPageShare(box.querySelector('.share-wrap'), panel);
+    });
+  }
+  window.addEventListener('DOMContentLoaded', syncPageShare);
+  new MutationObserver(syncPageShare).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+})();
+</script>
+
+<script src="/engage.js" defer></script>
+<script src="/site.js" defer></script>
+</body>
+</html>

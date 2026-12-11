@@ -67,6 +67,9 @@
     '.hq-call{position:fixed;bottom:25px;width:60px;height:60px;border-radius:50%;background:#111;color:#e8c872;display:flex;align-items:center;justify-content:center;font-size:26px;z-index:9999;text-decoration:none;box-shadow:0 4px 15px rgba(0,0,0,.35)}' +
     '.hq-addr{margin:10px 0 4px;font-size:.95rem;opacity:.9}.hq-flinks{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:8px 0;font-size:.9rem}.hq-flinks a{color:#e8c872;text-decoration:none}' +
     'body>.hq-adm{position:fixed;bottom:100px;right:14px;z-index:9998;background:#0f2a47;color:#e8c872;border-radius:20px;padding:8px 14px;font:700 .85rem Cairo,Tahoma,sans-serif;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.3)}' +
+    /* HQ_ACTIVE_STYLE: one active look on every page, plus phone clearance */
+    '.nav-menu a.active{color:#b59461!important;background:#f1f2f4!important;border-radius:8px}'+
+    '@media(max-width:768px){body{padding-bottom:104px}.container{padding-bottom:26px}.hq-edit,.hq-adm{display:none!important}}'+
     '.hq-edit{position:fixed;bottom:150px;right:14px;z-index:9998;background:#c9a64a;color:#111;border:0;border-radius:20px;padding:8px 14px;font:700 .85rem Cairo,Tahoma,sans-serif;cursor:pointer}' +
     'body.hq-editing [data-ar]:hover,body.hq-editing img:hover{outline:2px dashed #c0392b;cursor:pointer}' +
     '.hq-certs{max-width:1100px;margin:30px auto;padding:0 16px;font-family:Cairo,Tahoma,sans-serif}.hq-certs h2{text-align:center;color:#9c7e4d;margin-bottom:6px}.hq-certs p.sub{text-align:center;color:#777;font-size:.9rem;margin:0 0 16px}' +
@@ -343,6 +346,9 @@
   function mark() {
     var path = location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
     if (path === '/memo') path = '/students'; /* the memo lives inside ركن الطلبة */
+    if (path === '/article-detail') path = '/articles';
+    if (path === '/refund-policy') path = '/services';
+    if (path === '/subject') path = '/students';
     var links = document.querySelectorAll('header .nav-menu a, .nav-menu a');
     for (var i = 0; i < links.length; i++) {
       var h = (links[i].getAttribute('href') || '').replace(/\.html$/, '').replace(/\/$/, '') || '/';

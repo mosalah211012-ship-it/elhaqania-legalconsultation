@@ -456,7 +456,7 @@ function HQCard(name, blurb, doctor, action){
   var d=document.createElement('div'); d.className='inheritance-card';
   var h=document.createElement('h3'); h.textContent=name; d.appendChild(h);
   var b=document.createElement('p'); b.textContent=blurb; d.appendChild(b);
-  if(action){ var a=document.createElement('a'); a.className='btn'; a.href='#'; a.textContent='افتح المادة';
+  if(action){ var a=document.createElement('a'); a.className='btn'; a.href='#'; a.textContent='تصفح المواد';
     a.onclick=function(){ action(); return false; }; d.appendChild(a); }
   return d;
 }

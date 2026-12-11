@@ -31,31 +31,32 @@ async function stamp(bytes, order) {
   const code = String(order.code || order.id || '').slice(0, 24);
   const pages = doc.getPages();
 
-  // ---- cover page: a small printed strip at the bottom ----
+  // ---- cover page: one printed line in the empty band above the author line ----
   const cover = pages[0];
   if (cover) {
     const W = cover.getWidth();
-    const boxW = Math.min(320, W - 60);
-    const boxH = 78;
-    const boxX = (W - boxW) / 2;
-    const boxY = 26;
-    cover.drawRectangle({ x: boxX, y: boxY, width: boxW, height: boxH, color: rgb(1, 1, 1), opacity: 0.94, borderColor: rgb(0.71, 0.58, 0.38), borderWidth: 1.2 });
-    AR.drawAr(cover, 'مذكرة خاصة بالطالب', { font: bold, size: 15, y: boxY + 52, color: rgb(0.06, 0.16, 0.28) });
-    AR.drawAr(cover, name, { font: font, size: 13, y: boxY + 31, color: rgb(0.15, 0.15, 0.15) });
-    const wc = font.widthOfTextAtSize(code, 10);
-    cover.drawText(code, { x: boxX + (boxW - wc) / 2, y: boxY + 12, size: 10, font: font, color: rgb(0.42, 0.42, 0.42) });
+    const label = 'مذكرة خاصة بالطالب — ' + name;
+    const wAr = font.widthOfTextAtSize(AR.shape(label), 10);
+    const wCode = font.widthOfTextAtSize(code, 10);
+    const gap = 9;
+    const total = wAr + gap + wCode;
+    const x0 = (W - total) / 2;
+    const y = cover.getHeight() * 0.248;
+    cover.drawText(code, { x: x0, y: y, size: 10, font: font, color: rgb(0.85, 0.78, 0.6) });
+    cover.drawText(AR.shape(label), { x: x0 + wCode + gap, y: y, size: 10, font: font, color: rgb(1, 1, 1), opacity: 0.92 });
   }
 
-  // ---- every page: light footer (name + code) and a faint watermark ----
-  pages.forEach(p => {
+  // ---- inner pages: light footer (name + code) and a faint watermark ----
+  pages.forEach((p, i) => {
     const { width, height } = p.getSize();
-    const size = 8;
+    const size = 7;
     const wName = font.widthOfTextAtSize(AR.shape(name), size);
     const wCode = font.widthOfTextAtSize(' | ' + code, size);
     const total = wName + wCode;
     const x0 = Math.max(10, (width - total) / 2);
-    p.drawText(' | ' + code, { x: x0, y: 8, size: size, font: font, color: rgb(0.45, 0.45, 0.45), opacity: 0.8 });
-    p.drawText(AR.shape(name), { x: x0 + wCode, y: 8, size: size, font: font, color: rgb(0.45, 0.45, 0.45), opacity: 0.8 });
+    p.drawText(' | ' + code, { x: x0, y: 6, size: size, font: font, color: rgb(0.45, 0.45, 0.45), opacity: 0.8 });
+    p.drawText(AR.shape(name), { x: x0 + wCode, y: 6, size: size, font: font, color: rgb(0.45, 0.45, 0.45), opacity: 0.8 });
+    if (i === 0) return; // the cover stays clean: no watermark over the title and logo
     const wm = AR.shape(name);
     const wmw = font.widthOfTextAtSize(wm, 34);
     p.drawText(wm, { x: width / 2 - wmw * 0.35, y: height / 2 - wmw * 0.25, size: 34, font: font, color: rgb(0.45, 0.45, 0.45), opacity: 0.10, rotate: degrees(32) });

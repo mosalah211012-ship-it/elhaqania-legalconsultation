@@ -79,7 +79,7 @@ async function login(){
 }
 $('#loginBtn').onclick=login;$('#pw').onkeydown=e=>{if(e.key==='Enter')login()};$('#logout').onclick=logout;
 function buildTabs(badges){
-  const t=[['stats','📊 الإحصائيات']].concat(Object.keys(TYPES).map(k=>[k,TYPES[k].label])).concat([['comments','💬 التعليقات'],['reviews','⭐ التقييمات'],['students','👥 الطلاب'],['orders','💳 المدفوعات'],['posts','📝 المنشورات'],['pcomments','💭 تعليقات الطلاب'],['reports','🚩 البلاغات'],['questions','❓ أسئلة الطلاب'],['problems','🧮 المسائل'],['daily','📅 مسألة اليوم'],['honor','🏆 الشرف'],['site','🖊 نصوص وصور'],['prices','💰 الأسعار'],['certs','🎓 الشهادات'],['notes','📄 ملف المذكرة'],['settings','⚙️ الإعدادات']]);
+  const t=[['stats','📊 الإحصائيات']].concat(Object.keys(TYPES).map(k=>[k,TYPES[k].label])).concat([['comments','💬 التعليقات'],['reviews','⭐ التقييمات'],['students','👥 الطلاب'],['board','📋 الطلبات'],['orders','💳 المدفوعات'],['posts','📝 المنشورات'],['pcomments','💭 تعليقات الطلاب'],['reports','🚩 البلاغات'],['questions','❓ أسئلة الطلاب'],['problems','🧮 المسائل'],['daily','📅 مسألة اليوم'],['honor','🏆 الشرف'],['site','🖊 نصوص وصور'],['prices','💰 الأسعار'],['certs','🎓 الشهادات'],['notes','📄 ملف المذكرة'],['settings','⚙️ الإعدادات']]);
   $('#tabs').innerHTML=t.map(([k,l])=>`<button data-k="${k}" class="${k===tab?'on':''}">${l}${badges&&badges[k]?`<span class="badge">${badges[k]}</span>`:''}</button>`).join('');
   $('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.k;editing=null;render()});
 }
@@ -90,6 +90,7 @@ async function render(){
     let badges={};
     try{const s=await api({action:'stats'});badges={comments:s.pending_comments,reviews:s.pending_reviews};try{const s2=await api({action:'stats2'});cache.s2=s2;badges.orders=s2.orders_pending;badges.reports=s2.reports_open}catch(e){}cache.stats=s}catch(e){if(e.message==='auth')return}
     buildTabs(badges);
+    try { document.querySelector('main').style.maxWidth = tab === 'board' ? 'none' : ''; } catch (e) {}
     if(tab==='stats')return renderStats();
     if(tab==='settings')return renderSettings();
     if(EXT[tab])return EXT[tab]();
@@ -188,6 +189,26 @@ const EXT={
    else if(op==='role'){await api({action:'student_act',id,op,role:b.dataset.r})}
    else{if(!confirm(op==='ban_network'?'حظر الحساب والأجهزة والشبكة؟ (قد يصيب غيره على نفس الشبكة)':op==='delete'?'حذف الطالب وطلباته نهائيًا؟':'تأكيد؟'))return;await api({action:'student_act',id,op,reason:'admin'})}
    toast('تم');EXT.students()})},
+ async board(){const d=await api({action:'board'});const rows=d.rows||[];const st={awaiting:'wait',provisional:'wait',approved:'ok',rejected:'no',cheat:'no'};
+  const cell='padding:6px;border-bottom:1px solid #eee;white-space:nowrap';
+  V().innerHTML=`<div class="card row"><div style="flex:1"><b>الطلبات (${rows.length})</b><div class="muted">كل صف = طلب مذكرة. اللي سجل ولسه طلبش بيظهر بصف من غير كود.</div></div><button class="b g" id="csvb">تنزيل الشيت (CSV)</button></div>
+  <div class="card" style="overflow-x:auto"><table style="width:100%;min-width:1080px;border-collapse:collapse;font-size:.85rem"><thead><tr>${['الاسم التلاتي','الموبايل','واتساب','الإيميل','العنوان','الفرقة','المواد','الكود','الدفع','الطلب','التسليم','إجراءات'].map(h=>`<th style="text-align:start;padding:6px;border-bottom:2px solid #b59461">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>
+   <td style="${cell}">${esc(r.name||'-')}<div class="muted">${esc(r.registered||'')}</div></td>
+   <td dir="ltr" style="${cell}">${esc(r.mobile||'-')}</td>
+   <td style="${cell}">${esc(r.whatsapp||'-')}</td>
+   <td dir="ltr" style="${cell};font-size:.78rem">${esc(r.email||'')}</td>
+   <td style="${cell};font-size:.8rem;white-space:normal">${esc(r.address||'-')}</td>
+   <td style="${cell}">${esc(r.year||'-')}</td>
+   <td style="${cell};font-size:.8rem;white-space:normal;max-width:170px">${esc(r.subjects||'-')}</td>
+   <td dir="ltr" style="${cell}">${r.code?`<button class="b o" data-cp="${esc(r.code)}">${esc(r.code)}</button>`:'-'}</td>
+   <td style="${cell}"><span class="tag ${st[r.status]||''}">${esc(r.pay)}</span></td>
+   <td style="${cell}">${esc(r.ordered||'-')}</td>
+   <td style="${cell}">${esc(r.delivery||'-')}</td>
+   <td style="${cell}">${r.order_id?`${r.status!=='approved'?`<button class="b g" data-op="confirm" data-i="${esc(r.order_id)}">تأكيد الدفع</button> `:''}<button class="b o" data-op="paper" data-i="${esc(r.order_id)}">استلم ورقي</button> <button class="b o" data-op="reset_delivery" data-i="${esc(r.order_id)}">إلغاء التسليم</button>`:'-'}</td>
+  </tr>`).join('')}</tbody></table></div>`;
+  document.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{try{navigator.clipboard.writeText(b.dataset.cp)}catch(e){}b.textContent='✓ تم';setTimeout(()=>{b.textContent=b.dataset.cp},1200)});
+  document.querySelectorAll('[data-op]').forEach(b=>b.onclick=async()=>{await api({action:'order_act',id:b.dataset.i,op:b.dataset.op});toast('تم');EXT.board()});
+  $('#csvb').onclick=async()=>{try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+TOKEN},body:JSON.stringify({action:'board_csv'})});const bl=await r.blob();const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='elhaqania-orders.csv';document.body.appendChild(a);a.click();a.remove();toast('تم تنزيل الشيت')}catch(e){toast('تعذر التنزيل')}}},
  async orders(){const it=await tl('orders');const st={awaiting:['wait','ينتظر الدفع'],provisional:['wait','تحميل مؤقت: أكد وصول المبلغ'],approved:['ok','مؤكد'],rejected:['no','مرفوض'],cheat:['no','لم يصل: حظر']};
   V().innerHTML=`<div class="card"><b>المدفوعات (${it.length})</b><div class="muted">"أكد وصول المبلغ" بعد ما تتأكد من حسابك. "لم يصل" يحظر الطالب نهائيًا بالرسالة المتفق عليها.</div></div>`+it.map(o=>`<div class="card row"><div style="flex:1;min-width:230px"><b>${esc(o.name)}</b> <span class="tag ${st[o.status]?st[o.status][0]:''}">${st[o.status]?st[o.status][1]:esc(o.status)}</span>${o.free?' <span class="tag ok">مجانية</span>':''}<div class="muted" dir="ltr">${esc(o.email)}</div><div>المبلغ المطلوب: <b dir="ltr">${esc(o.amount)}</b>${o.paid_amount?' | المُدخل: <span dir="ltr">'+esc(o.paid_amount)+'</span>':''}</div><div class="muted" dir="ltr">رقم العملية: ${esc(o.txn||'-')} | تنزيلات متبقية: ${o.dl_left}</div><div class="muted">${fdate(o.created)}</div>${o.shot?`<a href="${esc(o.shot)}" target="_blank"><img src="${esc(o.shot)}" style="max-width:160px;margin-top:6px;border:1px solid #ccc"></a>`:''}</div><div>${o.status==='provisional'||o.status==='awaiting'?`<button class="b g" data-op="confirm" data-i="${esc(o.id)}">أكد وصول المبلغ</button> <button class="b r" data-op="cheat" data-i="${esc(o.id)}">لم يصل: حظر</button> `:''}${o.status!=='rejected'&&o.status!=='approved'?`<button class="b o" data-op="reject" data-i="${esc(o.id)}">رفض (بدون حظر)</button> `:''}<button class="b o" data-op="reset_dl" data-i="${esc(o.id)}">تجديد الروابط</button></div></div>`).join('');
   document.querySelectorAll('[data-op]').forEach(b=>b.onclick=async()=>{if(b.dataset.op==='cheat'&&!confirm('المبلغ لم يصل؟ سيُحظر الحساب نهائيًا ويرى الرسالة المتفق عليها.'))return;await api({action:'order_act',id:b.dataset.i,op:b.dataset.op});toast('تم');EXT.orders()})},

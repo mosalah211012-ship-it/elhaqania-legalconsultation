@@ -31,6 +31,47 @@ async function nextId(type) {
   return String((nums.length ? Math.max.apply(null, nums) : 0) + 1);
 }
 
+// One row per memo order, plus a row for every student who has not ordered yet.
+// Feeds the «الطلبات» tab and the CSV sheet (same 12 columns).
+async function boardRows() {
+  const [students, orders] = await Promise.all([L.getAll('students'), L.getAll('orders')]);
+  const yearAr = { first: 'الفرقة الأولى', second: 'الفرقة الثانية', third: 'الفرقة الثالثة', fourth: 'الفرقة الرابعة', grad: 'دراسات عليا' };
+  const payAr = { awaiting: 'لسه محتاج يدفع', provisional: 'مدفوع - بيتأكد', approved: 'مدفوع ومتأكد', rejected: 'مرفوض', cheat: 'لم يصل' };
+  const delAr = { pdf: 'حمّل PDF', paper: 'استلم ورقي' };
+  const byUid = {};
+  orders.forEach(o => { const k = String(o.uid || ''); (byUid[k] = byUid[k] || []).push(o); });
+  const rows = [];
+  students.forEach(u => {
+    const base = {
+      uid: u.id,
+      name: u.name || '',
+      mobile: u.mobile || '',
+      whatsapp: u.mobile ? (u.whatsapp === false ? 'لا' : 'أيوه') : '',
+      email: u.email || '',
+      address: u.address || '',
+      year: (yearAr[u.year] || u.year || '') + (u.diploma ? ' - ' + u.diploma : ''),
+      subjects: (u.subjects || []).concat(u.other ? [u.other] : []).join('، '),
+      registered: L.fmtDate(u.created || u.last || '')
+    };
+    const list = (byUid[String(u.id)] || []).sort((a, b) => String(b.created).localeCompare(String(a.created)));
+    if (!list.length) {
+      rows.push(Object.assign({}, base, { order_id: '', code: '', pay: 'مسجل ولسه طلبش', ordered: '', delivery: '', status: '' }));
+      return;
+    }
+    list.forEach(o => rows.push(Object.assign({}, base, {
+      order_id: o.id,
+      code: o.code || '',
+      pay: o.free ? 'مذكرة مجانية' : (payAr[o.status] || o.status),
+      ordered: L.fmtDate(o.created),
+      delivery: delAr[o.delivery] || 'لسه مستلمش',
+      status: o.status || '',
+      dl_left: o.dl_left
+    })));
+  });
+  rows.sort((a, b) => String(b.ordered || b.registered).localeCompare(String(a.ordered || a.registered)));
+  return rows;
+}
+
 async function legacyImport(overwrite) {
   const report = {};
   const sheets = ['articles', 'library', 'products', 'judgments', 'extras', 'reviews'];
@@ -263,6 +304,8 @@ module.exports = async function handler(req, res) {
       if (!raw) return L.send(res, 404, { error: 'not_found' });
       const o = JSON.parse(raw); const op = String(b.op || '');
       if (op === 'approve' || op === 'confirm') { o.status = 'approved'; o.approved_at = new Date().toISOString(); if (!o.dl_left) o.dl_left = 3; }
+      else if (op === 'paper') { o.delivery = 'paper'; }
+      else if (op === 'reset_delivery') { o.delivery = ''; }
       else if (op === 'reject') { o.status = 'rejected'; if (o.txn) await L.cmd('DEL', 'txn:' + String(o.txn).toLowerCase()); }
       else if (op === 'reset_dl') { o.dl_left = 3; }
       else if (op === 'cheat') {
@@ -322,8 +365,29 @@ module.exports = async function handler(req, res) {
     if (action === 'import_legacy') {
       return L.send(res, 200, { report: await legacyImport(!!b.overwrite) });
     }
+
+    // ---------- «الطلبات»: students joined with their memo orders (one row per order, plus
+    // students who registered but have not ordered yet) ----------
+    if (action === 'board') {
+      const rows = await boardRows();
+      return L.send(res, 200, { rows: rows });
+    }
+    if (action === 'board_csv') {
+      const rows = await boardRows();
+      const head = ['الاسم التلاتي', 'الموبايل', 'عليه واتساب؟', 'الإيميل', 'العنوان', 'الفرقة', 'المواد', 'تاريخ التسجيل', 'الكود', 'حالة الدفع', 'تاريخ الطلب', 'طريقة التسليم'];
+      const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+      const lines = [head.map(q).join(',')].concat(rows.map(r => [r.name, r.mobile, r.whatsapp, r.email, r.address, r.year, r.subjects, r.registered, r.code, r.pay, r.ordered, r.delivery].map(q).join(',')));
+      const csv = '\ufeff' + lines.join('\r\n');
+      res.statusCode = 200;
+      res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+      res.setHeader('Content-Disposition', 'attachment; filename="elhaqania-orders.csv"');
+      res.setHeader('Cache-Control', 'no-store');
+      return res.end(csv);
+    }
     L.send(res, 400, { error: 'action' });
   } catch (e) {
     L.send(res, 500, { error: 'server_error' });
   }
 };
+
+module.exports.boardRows = boardRows;

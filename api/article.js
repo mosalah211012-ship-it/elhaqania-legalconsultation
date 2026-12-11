@@ -105,7 +105,7 @@ module.exports = async function handler(req, res) {
         '<meta name="twitter:image" content="' + i + '">'
       ].join('\n');
       html = html.replace('</head>', tags + '\n' + extraHead(a, url) + '</head>');
-      html = html.replace('</body>', bodyExtra(a, url) + '</body>');
+      html = html.replace('<footer', bodyExtra(a, url) + '<footer');
     }
   } catch (e) { /* fall back to the plain template */ }
   res.statusCode = 200;

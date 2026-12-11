@@ -352,3 +352,5 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mark); else mark();
 })();
+
+/* deployment nudge: preview env ADMIN_PASSWORD added 2026-12-11T21:52Z */

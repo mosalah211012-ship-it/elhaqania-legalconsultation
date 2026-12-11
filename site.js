@@ -69,6 +69,10 @@
     'body>.hq-adm{position:fixed;bottom:100px;right:14px;z-index:9998;background:#0f2a47;color:#e8c872;border-radius:20px;padding:8px 14px;font:700 .85rem Cairo,Tahoma,sans-serif;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.3)}' +
     /* HQ_ACTIVE_STYLE: one active look on every page, plus phone clearance */
     '.nav-menu a.active{color:#b59461!important;background:#f1f2f4!important;border-radius:8px}'+
+    /* HQ_HEADER_FIX: same header metrics everywhere */
+    'header .nav-menu{margin:0!important;padding:0!important}'+
+    '.cross-link-section a{color:#b59461!important;text-decoration:none!important;font-weight:700;border-bottom:1px solid rgba(181,148,97,.45)}'+
+    '.cross-link-section a:hover{color:#0f2a47!important}'+
     '@media(max-width:768px){body{padding-bottom:104px}.container{padding-bottom:26px}.hq-edit,.hq-adm{display:none!important}}'+
     '.hq-edit{position:fixed;bottom:150px;right:14px;z-index:9998;background:#c9a64a;color:#111;border:0;border-radius:20px;padding:8px 14px;font:700 .85rem Cairo,Tahoma,sans-serif;cursor:pointer}' +
     'body.hq-editing [data-ar]:hover,body.hq-editing img:hover{outline:2px dashed #c0392b;cursor:pointer}' +

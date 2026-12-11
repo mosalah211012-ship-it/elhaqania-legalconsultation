@@ -85,6 +85,26 @@
     '.hq-mobile-actions{display:flex!important;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}'+
     '.hq-mobile-actions a,.hq-mobile-actions button{display:inline-flex;align-items:center;gap:8px;background:#0f2a47;color:#fff!important;border:0;border-radius:10px;padding:11px 16px;font:700 .9rem Cairo,Tahoma,sans-serif;text-decoration:none;cursor:pointer}'+
     '.hq-mobile-actions .hq-ma-wa{background:#25d366}}'+
+    /* HQ_BURGER: phones get a compact header and a tap-to-open menu panel;
+       desktop keeps the full nav row untouched */
+    '.hq-burger{display:none;width:44px;height:44px;border:1px solid #e2d6bd;border-radius:10px;background:#fff;cursor:pointer;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}'+
+    '.hq-burger span{display:block;width:22px;height:2px;background:#0f2a47;border-radius:2px;transition:transform .18s,opacity .18s}'+
+    '.hq-burger[aria-expanded="true"] span:nth-child(1){transform:translateY(7px) rotate(45deg)}'+
+    '.hq-burger[aria-expanded="true"] span:nth-child(2){opacity:0}'+
+    '.hq-burger[aria-expanded="true"] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}'+
+    '@media(max-width:768px){header{padding:10px 4%!important;min-height:0!important;align-items:center}'+
+    '.logo-box img{width:52px!important;height:52px!important}'+
+    '.logo-text{font-size:.95rem!important;line-height:1.2}'+
+    '.logo-sub{font-size:.72rem!important}'+
+    '.hq-burger{display:flex}'+
+    '.nav-menu{display:none!important;position:absolute;top:100%;left:0;right:0;background:#fff;flex-direction:column;align-items:stretch;gap:0;padding:10px 14px 14px;border-bottom:2px solid #b59461;box-shadow:0 16px 30px rgba(0,0,0,.14);max-height:calc(100vh - 84px);overflow-y:auto;z-index:1002;flex-wrap:nowrap}'+
+    'header.hq-nav-open .nav-menu{display:flex!important}'+
+    '.nav-menu li{width:100%}'+
+    '.nav-menu a{display:block;padding:12px 10px!important;font-size:.95rem;border-bottom:1px solid #f1eee6;border-radius:0!important}'+
+    '.nav-menu li:last-child a{border-bottom:0}'+
+    'header > .lang-switcher{display:none!important}'+
+    '.nav-menu .lang-switcher{display:flex!important;justify-content:center;gap:8px;margin:12px 0 2px}'+
+    'body.hq-nav-lock{overflow:hidden}}'+
     '.hq-edit{position:fixed;bottom:150px;right:14px;z-index:9998;background:#c9a64a;color:#111;border:0;border-radius:20px;padding:8px 14px;font:700 .85rem Cairo,Tahoma,sans-serif;cursor:pointer}' +
     'body.hq-editing [data-ar]:hover,body.hq-editing img:hover{outline:2px dashed #c0392b;cursor:pointer}' +
     '.hq-certs{max-width:1100px;margin:30px auto;padding:0 16px;font-family:Cairo,Tahoma,sans-serif}.hq-certs h2{text-align:center;color:#9c7e4d;margin-bottom:6px}.hq-certs p.sub{text-align:center;color:#777;font-size:.9rem;margin:0 0 16px}' +
@@ -323,8 +343,64 @@
   }
   window.HQAccount = { refresh: function () { var o = document.querySelector('.hq-acc'); if (o) o.parentNode.removeChild(o); accountMenu(); } };
 
+  function mobileNav() {
+    var header = document.querySelector('header');
+    if (!header) return;
+    var menu = header.querySelector('.nav-menu');
+    if (!menu) return;
+    var burger = header.querySelector('.hq-burger');
+    function close() {
+      header.classList.remove('hq-nav-open');
+      document.body.classList.remove('hq-nav-lock');
+      if (burger) burger.setAttribute('aria-expanded', 'false');
+    }
+    if (!burger) {
+      burger = document.createElement('button');
+      burger.className = 'hq-burger';
+      burger.type = 'button';
+      burger.setAttribute('aria-label', 'القائمة');
+      burger.setAttribute('aria-expanded', 'false');
+      burger.innerHTML = '<span></span><span></span><span></span>';
+      header.insertBefore(burger, menu);
+      burger.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var open = header.classList.toggle('hq-nav-open');
+        burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+        document.body.classList.toggle('hq-nav-lock', open);
+      });
+      menu.addEventListener('click', function (e) { if (e.target.closest('a')) close(); });
+      document.addEventListener('click', function (e) {
+        if (header.classList.contains('hq-nav-open') && !header.contains(e.target)) close();
+      });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    }
+    var langBox = header.querySelector('.lang-switcher');
+    var mq = window.matchMedia('(max-width: 768px)');
+    function place() {
+      if (!langBox) return;
+      if (mq.matches) {
+        if (!menu.contains(langBox)) {
+          var li = document.createElement('li');
+          li.className = 'hq-lang-li';
+          li.appendChild(langBox);
+          menu.appendChild(li);
+        }
+      } else {
+        var holder = langBox.closest('.hq-lang-li');
+        if (holder) {
+          header.appendChild(langBox);
+          if (holder.parentNode) holder.parentNode.removeChild(holder);
+        }
+        close();
+      }
+    }
+    place();
+    if (mq.addEventListener) mq.addEventListener('change', place);
+    else if (mq.addListener) mq.addListener(place);
+  }
+
   function init() {
-    wrapSetLang(); addFloatCall(); fixFooter(); adminBtn(); renderCerts(); accountMenu();
+    wrapSetLang(); addFloatCall(); fixFooter(); mobileNav(); adminBtn(); renderCerts(); accountMenu();
     // site assistant (free, browser-side): loaded on every page
     try {
       if (!document.querySelector('script[data-hq-chat]')) {

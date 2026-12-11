@@ -173,7 +173,7 @@ footer { background: var(--dark); color: white; padding: 50px 8% 30px; text-alig
     <li><a href="/library" data-ar="المكتبة القانونية" data-en="Legal Library" data-fr="Bibliothèque Juridique">المكتبة القانونية</a></li>
     <li><a href="/foreigners-services" data-ar="خدمات الأجانب" data-en="Foreigners Services" data-fr="Services Étrangers">خدمات الأجانب</a></li>
     <li><a href="/family" data-ar="الأحوال الشخصية" data-en="Family Law" data-fr="Droit de la Famille">الأحوال الشخصية</a></li>
-    <li><a href="/inheritance" class="active" data-ar="المواريث" data-en="Inheritance" data-fr="Héritage">المواريث</a></li>
+    <li><a href="/inheritance" data-ar="المواريث" data-en="Inheritance" data-fr="Héritage">المواريث</a></li>
     <li><a href="/students" data-ar="🎓 ركن الطلبة" data-en="🎓 Students' Corner" data-fr="🎓 Espace Étudiants">🎓 ركن الطلبة</a></li>
     <li><a href="/courts-guide" data-ar="دليل المحاكم" data-en="Courts Guide" data-fr="Guide des Tribunaux">دليل المحاكم</a></li>
     <li><a href="/articles" data-ar="المقالات" data-en="Articles" data-fr="Articles">المقالات</a></li>
@@ -194,9 +194,36 @@ footer { background: var(--dark); color: white; padding: 50px 8% 30px; text-alig
 </div>
 
 <div class="container">
+  <div id="viewCorner">
+  <div class="calculator-section" id="student" style="margin-top:0;">
+    <h2 data-ar="دخول ركن الطلبة" data-en="Enter the Students' Corner" data-fr="Entrer dans l'espace étudiants">دخول ركن الطلبة</h2>
+    <p style="text-align:center; color:#666; margin-bottom:22px;" data-ar="سجّل دخولك الأول — التسجيل مجاني وبياخد أقل من دقيقة. بعد ما تسجّل تقدر تفتح المادة، تحل المسائل، وتحمّل المذكرات." data-en="Sign in first - it is free and takes under a minute. Once you are in, the subject opens up, you can work the problems and download the memos." data-fr="Connectez-vous d'abord : inscription gratuite, moins d'une minute.">سجّل دخولك الأول — التسجيل مجاني وبياخد أقل من دقيقة. بعد ما تسجّل تقدر تفتح المادة، تحل المسائل، وتحمّل المذكرات.</p>
+    <div style="text-align:center;" id="stuEnter">
+      <a href="#student" class="btn btn-gold" onclick="HQStudentToggle();var e=document.getElementById('stuEnter');if(e)e.style.display='none';return false" data-ar="دخول الركن — تسجيل أو حساب جديد" data-en="Enter — sign in or create an account" data-fr="Entrer — connexion ou inscription">دخول الركن — تسجيل أو حساب جديد</a>
+    </div>
+    <div id="stuApp"><div class="card">جاري التحميل...</div></div>
+  </div>
+
+
   <div class="calculator-section">
     <h2 data-ar="إيه اللي جوه الركن؟" data-en="What is inside?" data-fr="Qu\'y a-t-il à l\'intérieur ?">إيه اللي جوه الركن؟</h2>
     <p style="text-align:center; color:#666; margin-bottom:8px; max-width:760px; margin-inline:auto; line-height:1.9;" data-ar="مذكرات لجميع المواد وجميع الفرق الدراسية والدراسات العليا، وتقديم كافة المساعدات لجميع الطلاب في كلية الحقوق" data-en="Study notes for every subject, every year and for postgraduate students, plus every kind of help for law faculty students." data-fr="Des supports pour toutes les matieres, toutes les annees et le troisieme cycle, et toute l aide possible aux etudiants de la faculte de droit.">مذكرات لجميع المواد وجميع الفرق الدراسية والدراسات العليا، وتقديم كافة المساعدات لجميع الطلاب في كلية الحقوق</p>
+  </div>
+  <div class="inheritance-grid" id="subjectsGrid">
+    <div class="inheritance-card">
+      <i class="fas fa-scale-balanced"></i>
+      <h3 data-ar="المواريث — الفرقة الثالثة" data-en="Inheritance — third year" data-fr="Successions — troisième année">المواريث — الفرقة الثالثة</h3>
+      <p data-ar="مسألة اليوم، مولّد المسائل، مسائل محلولة، حل خطوة بخطوة، لوحة الشرف، الأسئلة والمجتمع، مذكرة المواريث، وحاسبة المواريث للطلبة — كله في مادة واحدة." data-en="The daily problem, generator, solved problems, step by step, honour board, questions, the memo and the calculator - all in one subject." data-fr="Tout dans une seule matière.">مسألة اليوم، مولّد المسائل، مسائل محلولة، حل بخطوة، لوحة الشرف، الأسئلة والمجتمع، مذكرة المواريث، وحاسبة المواريث للطلبة — كله في مادة واحدة.</p>
+      <a href="#subject" class="btn" onclick="HQSubject(true);return false" data-ar="افتح المادة" data-en="Open the subject" data-fr="Ouvrir la matière">افتح المادة</a>
+    </div>
+  </div>
+  </div>
+
+  <div id="viewSubject" style="display:none">
+  <div class="calculator-section" style="margin-top:0;">
+    <p style="text-align:center;margin:0 0 4px"><a href="#" onclick="HQSubject(false);return false" style="color:var(--gold,#b59461);font-weight:700;text-decoration:none" data-ar="→ رجوع للمواد والفرق" data-en="→ Back to the subjects" data-fr="→ Retour aux matières">→ رجوع للمواد والفرق</a></p>
+    <h2 data-ar="المواريث — الفرقة الثالثة" data-en="Inheritance — third year" data-fr="Successions — troisième année">المواريث — الفرقة الثالثة</h2>
+    <p style="text-align:center; color:#666; margin-bottom:8px; max-width:760px; margin-inline:auto; line-height:1.9;" data-ar="كل اللي يخص مادة المواريث للفرقة الثالثة: مسألة اليوم، مولّد المسائل، مسائل محلولة، حل خطوة بخطوة، لوحة الشرف، الأسئلة والمجتمع، مذكرة المواريث، وحاسبة المواريث للطلبة." data-en="Everything for the third-year inheritance subject: the daily problem, the generator, solved problems, step by step, the honour board, questions, the memo and the student calculator." data-fr="Tout pour les successions de troisième année.">كل اللي يخص مادة المواريث للفرقة الثالثة: مسألة اليوم، مولّد المسائل، مسائل محلولة، حل خطوة بخطوة، لوحة الشرف، الأسئلة والمجتمع، مذكرة المواريث، وحاسبة المواريث للطلبة.</p>
   </div>
   <div class="inheritance-grid">
     <div class="inheritance-card">
@@ -233,7 +260,7 @@ footer { background: var(--dark); color: white; padding: 50px 8% 30px; text-alig
       <i class="fas fa-book"></i>
       <h3 data-ar="مذكرة المواريث" data-en="The inheritance memo" data-fr="The inheritance memo">مذكرة المواريث</h3>
       <p data-ar="فصل تجريبي مجاني تبدأ بيه، والمذكرة كاملة بطلب من الركن." data-en="A free sample chapter to start." data-fr="A free sample chapter to start.">فصل تجريبي مجاني تبدأ بيه، والمذكرة كاملة بطلب من الركن.</p>
-      <a href="#memo" class="btn" data-ar="شوف المذكرة" data-en="See the memo" data-fr="Voir la mémo">شوف المذكرة</a>
+      <a href="/memo" class="btn" data-ar="شوف المذكرة" data-en="See the memo" data-fr="Voir la mémo">شوف المذكرة</a>
     </div>
     <div class="inheritance-card">
       <i class="fas fa-calculator"></i>
@@ -243,75 +270,7 @@ footer { background: var(--dark); color: white; padding: 50px 8% 30px; text-alig
     </div>
   </div>
 
-  <div class="calculator-section" id="warith" style="margin-top:34px;">
-    <h2 data-ar="المواريث" data-en="Inheritance" data-fr="Successions">المواريث</h2>
-    <p style="text-align:center; color:#666; max-width:760px; margin:0 auto 8px; line-height:1.9;" data-ar="كل اللي يخص المواريث في مكان واحد: مذكرة المواريث، وحاسبة المواريث التعليمية بمولّد المسائل ولوحة الشرف والمسائل المحلولة." data-en="Everything about inheritance in one place: the memo, and the educational inheritance calculator with the problem generator, honour board and worked problems." data-fr="Tout sur les successions au même endroit.">كل اللي يخص المواريث في مكان واحد: مذكرة المواريث، وحاسبة المواريث التعليمية بمولّد المسائل ولوحة الشرف والمسائل المحلولة.</p>
   </div>
-
-  <div class="calculator-section" id="memo">
-    <h3 style="text-align:center;color:var(--navy,#0f2a47);font-size:1.35rem;margin:0 0 8px" data-ar="مذكرة المواريث" data-en="The Inheritance Memo" data-fr="La mémo des successions">مذكرة المواريث</h3>
-    <p style="text-align:center; color:#666; margin-bottom:22px;" data-ar="شرح مبسّط للفرائض، وطريقة حل المسألة خطوة بخطوة، وتمارين محلولة — ٦٣ صفحة، PDF باسم الطالب." data-en="A simple explanation of the fixed shares, how to solve a problem step by step, and worked exercises - 63 pages, PDF in the student's name." data-fr="Explication simple des parts fixes, résolution pas à pas et exercices corrigés - 63 pages, PDF au nom de l'étudiant.">شرح مبسّط للفرائض، وطريقة حل المسألة خطوة بخطوة، وتمارين محلولة — ٦٣ صفحة، PDF باسم الطالب.</p>
-    <div class="memo-wrap">
-
-
-  <div class="card">
-    <div><b class="price">١٥٠ جنيه</b></div>
-    <div class="small" style="margin:0 0 14px">نسخة PDF باسمك</div>
-    <a class="btn" href="https://wa.me/201554797398?text=%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B4%D8%AA%D8%B1%D9%8A%20%D9%85%D8%B0%D9%83%D8%B1%D8%A9%20%D8%A7%D9%84%D9%85%D9%88%D8%A7%D8%B1%D9%8A%D8%AB" target="_blank" rel="noopener">اطلب المذكرة على واتساب</a>
-  </div>
-
-  <div class="card">
-    <h3 style="margin-top:0;color:var(--navy)">إيه اللي جوه المذكرة</h3>
-    <ul>
-      <li>أساسيات علم الفرائض: أصحاب الفروض والعصبة والحجب.</li>
-      <li>طريقة عملية لحل المسألة: من تصحيح المسألة للقسمة النهائية.</li>
-      <li>مسائل محلولة على القانون المصري، مع ملاحظات على المذاهب.</li>
-      <li>أخطاء شائعة في الامتحان، وقواعد سريعة للمراجعة قبل اللجنة.</li>
-      <li>روابط لحاسبة الميراث على الموقع للتأكد من الحل.</li>
-    </ul>
-  </div>
-
-  <div class="card">
-    <h3 style="margin-top:0;color:var(--navy)">عيّنة من المذكرة</h3>
-    <div class="samples">
-      <img src="/img/memo-sample-1.jpg" alt="غلاف مذكرة المواريث">
-      <img src="/img/memo-sample-2.jpg" alt="صفحة من مذكرة المواريث">
-    </div>
-    <p class="small">العيّنة صفحتان من نفس المذكرة اللي هتوصلك.</p>
-  </div>
-
-  <div class="card">
-    <h3 style="margin-top:0;color:var(--navy)">السعر والدفع</h3>
-    <p>سعر المذكرة <b>١٥٠ جنيه</b>.</p>
-    <p>الدفع على: <span class="pay">01278683280</span> — <b>أورنج كاش</b> أو <b>إنستاباي</b>.</p>
-    <p class="small">بعد الدفع ابعت صورة التحويل على واتساب مع اسمك الثلاثي، وهيوصلك كود الطلب.</p>
-  </div>
-
-  <div class="card">
-    <h3 style="margin-top:0;color:var(--navy)">خطوات الشراء</h3>
-    <ol class="steps">
-      <li>حوّل ١٥٠ جنيه على 01278683280 (أورنج كاش أو إنستاباي).</li>
-      <li>ابعت صورة التحويل على واتساب <a href="https://wa.me/201554797398" target="_blank" rel="noopener">01554797398</a> مع اسمك الثلاثي.</li>
-      <li>هيوصلك كود طلب متسلسل، واسمك بيتطبع على غلاف المذكرة.</li>
-      <li>تستلم المذكرة PDF على واتساب في نفس اليوم.</li>
-    </ol>
-  </div>
-
-  <div class="card">
-    <p style="margin:0"><b>ملاحظة:</b> المذكرة مادة تعليمية لطلبة الحقوق، وليست استشارة قانونية في واقعة معينة. للاستشارة: <a href="/services">صفحة الخدمات</a>.</p>
-  </div>
-    </div>
-  </div>
-
-  <div class="calculator-section" id="student" style="margin-top:20px;">
-    <h3 style="text-align:center;color:var(--navy,#0f2a47);font-size:1.35rem;margin:0 0 8px" data-ar="حاسبة المواريث التعليمية" data-en="The educational inheritance calculator" data-fr="Le calculateur pédagogique">حاسبة المواريث التعليمية</h3>
-    <p style="text-align:center; color:#666; margin-bottom:22px;" data-ar="التسجيل مجاني وبياخد أقل من دقيقة. بعد ما تسجّل، تلاقي كل حاجة فوق مفتوحة ليك." data-en="Sign-up is free and takes under a minute. Once you register, everything above is open to you." data-fr="L\'inscription est gratuite et prend moins d\'une minute.">التسجيل مجاني وبياخد أقل من دقيقة. بعد ما تسجّل، تلاقي كل حاجة فوق مفتوحة ليك.</p>
-    <div style="text-align:center;" id="stuEnter">
-      <a href="#student" class="btn btn-gold" onclick="HQStudentToggle();var e=document.getElementById('stuEnter');if(e)e.style.display='none';return false" data-ar="دخول الركن — تسجيل أو حساب جديد" data-en="Enter — sign in or create an account" data-fr="Entrer — connexion ou inscription">دخول الركن — تسجيل أو حساب جديد</a>
-    </div>
-    <div id="stuApp"><div class="card">جاري التحميل...</div></div>
-  </div>
-
 
   <div style="background:linear-gradient(135deg, var(--gold), var(--gold-dark)); color:white; padding:35px; border-radius:16px; text-align:center; margin-top:34px;">
     <h3 data-ar="عندك سؤال في مسألة؟" data-en="A question about a problem?" data-fr="Une question sur un problème ?">عندك سؤال في مسألة؟</h3>
@@ -334,7 +293,7 @@ footer { background: var(--dark); color: white; padding: 50px 8% 30px; text-alig
   
   <p data-ar="© 2026 الحقانية للإستشارات القانونية - الأستاذ محمد صلاح" data-en="© 2026 Haqania Legal Consultations - Mr. Mohamed Salah" data-fr="© 2026 Haqania Consultations Juridiques - M. Mohamed Salah">© 2026 الحقانية للإستشارات القانونية - الأستاذ محمد صلاح</p>
   <div class="footer-links">
-    <a href="/students#memo" data-ar="مذكرة المواريث" data-en="Inheritance memo" data-fr="Mémo successions"><i class="fas fa-book"></i> مذكرة المواريث</a>
+    <a href="/memo" data-ar="مذكرة المواريث" data-en="Inheritance memo" data-fr="Mémo successions"><i class="fas fa-book"></i> مذكرة المواريث</a>
     <a href="https://www.facebook.com/profile.php?id=61575279803936" target="_blank"><i class="fab fa-facebook-square"></i> <span>Haqania</span></a>
     <a href="https://www.youtube.com/@ElhaqaniaLegal?sub_confirmation=1" target="_blank" data-ar="يوتيوب" data-en="YouTube" data-fr="YouTube"><i class="fab fa-youtube"></i> يوتيوب</a>
     <a href="https://wa.me/201554797398" target="_blank"><i class="fab fa-whatsapp"></i> <span>WhatsApp</span></a>
@@ -478,6 +437,18 @@ function buildPageShare(wrap, panel) {
 })();
 </script>
 
+<script>
+function HQSubject(show){
+  var c=document.getElementById('viewCorner'), s=document.getElementById('viewSubject');
+  if(!c||!s) return false;
+  c.style.display = show ? 'none' : '';
+  s.style.display = show ? '' : 'none';
+  try{ history.replaceState(null,'', show ? '#subject' : '/students'); }catch(e){}
+  window.scrollTo({top:0,behavior:'smooth'});
+  return false;
+}
+(function(){ var h=location.hash; if(h==='#subject'||h==='#warith'||h==='#memo') HQSubject(true); })();
+</script>
 <script src="/student-app.js"></script>
 <script src="/track.js"></script>
 <script src="/engage.js" defer></script>

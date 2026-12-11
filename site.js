@@ -337,3 +337,17 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addTab); else addTab();
 })();
+
+/* ---------- HQ_MARK_ACTIVE: highlight the nav item of the page you are on ---------- */
+(function () {
+  function mark() {
+    var path = location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+    var links = document.querySelectorAll('header .nav-menu a, .nav-menu a');
+    for (var i = 0; i < links.length; i++) {
+      var h = (links[i].getAttribute('href') || '').replace(/\.html$/, '').replace(/\/$/, '') || '/';
+      if (h === path) links[i].className = 'active';
+      else if (links[i].className === 'active') links[i].className = '';
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mark); else mark();
+})();

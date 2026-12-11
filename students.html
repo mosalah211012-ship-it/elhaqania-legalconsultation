@@ -447,29 +447,11 @@ function HQSubject(show){
   window.scrollTo({top:0,behavior:'smooth'});
   return false;
 }
-(function(){ var h=location.hash; if(h==='#subject'||h==='#warith'||h==='#memo') HQSubject(true); })();
+(function(){ var h=location.hash; if(h==='#subject'||h==='#warith'||h==='#memo') HQSubject(true);
+  else if(h.indexOf('#year')===0){ var n=parseInt(h.slice(5),10); if(n>=1&&n<=4) HQYear(n); } })();
 
 /* ---------- years and subjects of ركن الطلبة (first draft, editable) ---------- */
-var HQ_CORNER = {
-  years: [
-    {n:1, ar:'الفرقة الأولى', en:'First year'},
-    {n:2, ar:'الفرقة الثانية', en:'Second year'},
-    {n:3, ar:'الفرقة الثالثة', en:'Third year'},
-    {n:4, ar:'الفرقة الرابعة', en:'Fourth year'}
-  ],
-  subjects: [
-    {year:1, term:1, name:'مدني', blurb:'مدخل للعلوم القانونية ونظرية الحق.', doctor:''},
-    {year:1, term:1, name:'دستوري', blurb:'مبادئ القانون الدستوري والنظم السياسية.', doctor:''},
-    {year:2, term:1, name:'جنائي', blurb:'الجريمة والعقوبة والمسؤولية الجنائية.', doctor:''},
-    {year:2, term:2, name:'إداري', blurb:'القرار الإداري والعقود الإدارية.', doctor:''},
-    {year:2, term:2, name:'قانون شغل', blurb:'علاقات العمل والحماية القانونية للعامل.', doctor:''},
-    {year:3, term:1, name:'المواريث', blurb:'علم الفرائض، حساب الأنصبة، وتصحيح المسألة.', doctor:'', subject:'warith'},
-    {year:3, term:2, name:'الأحوال الشخصية', blurb:'الزواج والطلاق والنفقات والولاية.', doctor:''},
-    {year:3, term:2, name:'عقارات', blurb:'الملكية والحقوق العينية والتسجيل العقاري.', doctor:''},
-    {year:4, term:1, name:'تجاري', blurb:'الأوراق التجارية والشركات.', doctor:''},
-    {year:4, term:2, name:'تنفيذ', blurb:'إجراءات التنفيذ الجبري والحجز.', doctor:''}
-  ]
-};
+var HQ_CORNER = window.HQ_SEED || {years:[],subjects:[]};
 function HQCard(name, blurb, doctor, action){
   var d=document.createElement('div'); d.className='inheritance-card';
   var h=document.createElement('h3'); h.textContent=name; d.appendChild(h);
@@ -501,7 +483,7 @@ function HQYear(n){
       var g=document.createElement('div'); g.className='inheritance-grid';
       var list=mine.filter(function(x){return x.term===t;});
       if(!list.length){ var e=document.createElement('p'); e.style.cssText='text-align:center;color:#8a94a0;grid-column:1/-1'; e.textContent='المواد هتتضاف قريب.'; g.appendChild(e); }
-      list.forEach(function(x){ g.appendChild(HQCard(x.name, x.blurb, x.doctor, x.subject==='warith'?function(){HQSubject(true);}:null)); });
+      list.forEach(function(x){ g.appendChild(HQCard(x.name, x.blurb, x.doctor, x.id==='warith'?function(){HQSubject(true);}:function(){location.href='/subject?id='+encodeURIComponent(x.id||'');})); });
       box.appendChild(g);
     });
     try{ history.replaceState(null,'','#year'+n); }catch(e){}
@@ -526,6 +508,7 @@ fetch('/api/corner').then(function(r){return r.json();}).then(function(j){
 }).catch(function(){});
 
 </script>
+<script src="/corner-seed.js"></script>
 <script src="/student-app.js"></script>
 <script src="/track.js"></script>
 <script src="/engage.js" defer></script>

@@ -95,23 +95,29 @@ async function stamp(bytes, order) {
 }
 
 module.exports = async function handler(req, res) {
+  let stage = 'start';
   try {
     const t = String((req.query && req.query.t) || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 60);
     if (!t) { res.statusCode = 400; return res.end('bad'); }
+    stage = 'del';
     const oid = await L.cmd('GETDEL', 'dl:' + t);
     if (!oid) {
       res.statusCode = 410; res.setHeader('Content-Type', 'text/plain; charset=utf-8');
       return res.end('الرابط انتهى أو اتستخدم قبل كده. اطلب رابط جديد من حسابك.');
     }
+    stage = 'order';
     const raw = await L.cmd('HGET', 'd:orders', oid);
     const o = raw ? JSON.parse(raw) : null;
     if (!o || (o.status !== 'approved' && o.status !== 'provisional')) { res.statusCode = 403; return res.end('no'); }
 
+    stage = 'cfg';
     const cfg = await L.getCfg();
     const url = String(cfg.notes_file || '');
     if (!/^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\//i.test(url)) { res.statusCode = 503; return res.end('file_missing'); }
+    stage = 'fetch';
     const r = await fetch(url);
     if (!r.ok) { res.statusCode = 502; return res.end('fetch_failed'); }
+    stage = 'stamp';
     const out = await stamp(Buffer.from(await r.arrayBuffer()), o);
     res.statusCode = 200;
     res.setHeader('Content-Type', 'application/pdf');
@@ -120,7 +126,7 @@ module.exports = async function handler(req, res) {
     res.setHeader('Content-Length', out.length);
     res.end(out);
   } catch (e) {
-    res.statusCode = 500; res.end('error');
+    res.statusCode = 500; res.end('error:' + stage);
   }
 };
 

@@ -316,6 +316,6 @@ boot();
 }
 function toggle(force){var r=document.getElementById('student');if(!r)return;var o=force===undefined?!r.classList.contains('open'):force;r.classList.toggle('open',o);if(o){start();if(!/access_token|error|refresh_token/.test(location.hash)){try{history.replaceState(null,'',location.pathname+location.search+'#student')}catch(e){}}}}
 window.HQStudentToggle=toggle;
-function auto(){var u=(location.hash||'')+location.search;if(/^#student/.test(location.hash)||/[?&]login=1/.test(u)||/access_token|error_description|[?&]code=/.test(u)){toggle(true);var r=document.getElementById('student');if(r&&r.scrollIntoView)setTimeout(function(){r.scrollIntoView({behavior:'smooth'})},400)}}
+function auto(){var u=(location.hash||'')+location.search;if(/^#student/.test(location.hash)||/[?&]login=1/.test(u)||/[?&]open=/.test(u)||/access_token|error_description|[?&]code=/.test(u)){toggle(true);var r=document.getElementById('student');if(r&&r.scrollIntoView)setTimeout(function(){r.scrollIntoView({behavior:'smooth'})},400)}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',auto);else auto();
 })();

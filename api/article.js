@@ -23,6 +23,27 @@ const VIDEOS = {
   '19': 'cDqdRJjiaGA', '20': 'vIFAP-zM0hc', '21': '2VrQAMBys7I', '22': 'cV-Phhn3pzk',
   '23': '5XHDHNt1YWo', '24': 'r1bBHaZ2tzI', '25': 'IviveblVQpw'
 };
+
+// Real titles from the channel feed, so the article links the video by its own name.
+let VT = { at: 0, map: {} };
+async function videoTitles() {
+  const now = Date.now();
+  if (VT.at && now - VT.at < 3600 * 1000) return VT.map;
+  const map = {};
+  try {
+    const r = await fetch('https://www.youtube.com/feeds/videos.xml?channel_id=UC5nTJrYLObJhjMlw6hicCUA', { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; HaqaniaSite/1.0)' } });
+    if (r.ok) {
+      const xml = await r.text();
+      xml.split('<entry>').slice(1).forEach(function (e) {
+        const id = (e.match(/<yt:videoId>([^<]+)</) || [])[1];
+        const t = (e.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || '';
+        if (id) map[id] = t.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim();
+      });
+    }
+  } catch (e) { /* feed down: fall back to the article title */ }
+  VT = { at: now, map: map };
+  return map;
+}
 function faqPairs(a) {
   const lines = String(a.content_ar || '').split(/\n+/).map(x => x.trim()).filter(Boolean);
   const out = [];
@@ -57,14 +78,15 @@ function extraHead(a, url) {
   out += '<script type="application/ld+json">' + JSON.stringify(arts) + '</script>\n';
   return out;
 }
-function bodyExtra(a, url) {
+async function bodyExtra(a, url) {
   const vid = VIDEOS[String(a.id)];
   const wa = 'https://wa.me/201554797398?text=' + encodeURIComponent('عايز أستشير بخصوص: ' + plain(String(a.title_ar || ''), 80));
   let h = '<section style="max-width:900px;margin:26px auto;padding:0 16px;font-family:Cairo,Tahoma,sans-serif" dir="rtl">';
   if (vid) {
-    h += '<div style="background:#fff;border:1px solid #e3dccb;border-radius:14px;padding:16px 18px;margin-bottom:14px">' +
-      '<b style="color:#9c7e4d">شاهد الفيديو يوتيوب</b>' +
-      '<p style="margin:8px 0 0"><a href="https://www.youtube.com/shorts/' + vid + '" target="_blank" rel="noopener" style="color:#0f2a47;font-weight:700">▶ شاهد على يوتيوب</a></p></div>';
+    const titles = await videoTitles();
+    const label = titles[vid] || plain(String(a.title_ar || ''), 70) || 'الفيديو المتعلق بالمقال';
+    h += '<div style="background:#fff;border:1px solid #e3dccb;border-radius:14px;padding:12px 18px;margin-bottom:14px">' +
+      '<a href="https://www.youtube.com/watch?v=' + encodeURIComponent(vid) + '" target="_blank" rel="noopener" style="color:#0f2a47;font-weight:700;text-decoration:none">▶ ' + esc(label) + '</a></div>';
   }
   h += '<div style="background:#0f2a47;color:#fff;border-radius:14px;padding:18px 20px">' +
     '<b style="font-size:1.05rem">محتاج استشارة في نفس الموضوع؟</b>' +
@@ -104,7 +126,7 @@ module.exports = async function handler(req, res) {
         '<meta name="twitter:image" content="' + i + '">'
       ].join('\n');
       html = html.replace('</head>', tags + '\n' + extraHead(a, url) + '</head>');
-      html = html.replace('<footer', bodyExtra(a, url) + '<footer');
+      html = html.replace('<footer', (await bodyExtra(a, url)) + '<footer');
     }
   } catch (e) { /* fall back to the plain template */ }
   res.statusCode = 200;

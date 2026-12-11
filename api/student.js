@@ -34,6 +34,18 @@ function hashDay(d) { let h = 0; for (let i = 0; i < d.length; i++) h = (h * 31 
 const clean = L.clean;
 const NOTES_PRICE = 150;
 const PAY_METHODS = { number: '01278683280', methods: ['Orange Cash', 'InstaPay'] };
+const YEARS = ['first', 'second', 'third', 'fourth', 'grad'];
+const SUBJECTS = ['مواريث', 'أحوال شخصية', 'جنائي', 'مدني', 'عقارات', 'تجاري', 'إداري', 'دستوري', 'قانون شغل', 'تنفيذ'];
+const CODE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function newCode(taken) {
+  for (let i = 0; i < 40; i++) {
+    const b = crypto.randomBytes(4); let s = '';
+    for (let j = 0; j < 4; j++) s += CODE_ABC[b[j] % CODE_ABC.length];
+    const c = 'HQ-MEMO-' + s;
+    if (!taken || !taken.has(c)) return c;
+  }
+  return 'HQ-MEMO-' + crypto.randomBytes(3).toString('hex').toUpperCase();
+}
 
 async function getUser(id) {
   const r = await L.cmd('HGET', 'd:students', id);
@@ -122,16 +134,59 @@ module.exports = async function handler(req, res) {
     }
     if (!ownerPrev) await putUser(me);
     const nameOk = !!me.name;
+    const profileOk = !!(me.name && me.mobile);
+    const done = {
+      name: !!me.name, mobile: !!me.mobile, year: !!me.year,
+      subjects: Array.isArray(me.subjects) && me.subjects.length > 0, photo: !!me.photo
+    };
+    const doneCount = Object.keys(done).filter(k => done[k]).length;
 
     if (action === 'me') {
       const orders = (await L.getAll('orders')).filter(x => x.uid === uid).sort((a, c) => String(c.created).localeCompare(String(a.created)));
       const gen = JSON.parse((await L.cmd('GET', 'gen:' + uid)) || 'null') || { level: 1, streak: 0, solved: 0, correct: 0 };
       return L.send(res, 200, {
-        me: { id: uid, name: me.name, email: me.email, role: me.role, needName: !nameOk },
-        orders: orders.map(o => ({ id: o.id, status: o.status, amount: o.amount, created: o.created, dl_left: o.dl_left })),
+        me: {
+          id: uid, name: me.name || '', email: me.email || '', role: me.role,
+          needName: !nameOk, needProfile: !profileOk,
+          mobile: me.mobile || '', whatsapp: me.whatsapp !== false, address: me.address || '',
+          year: me.year || '', diploma: me.diploma || '',
+          subjects: Array.isArray(me.subjects) ? me.subjects : [], other: me.other || '',
+          consent: !!me.consent, photo: me.photo || '',
+          profile: { done: doneCount, total: 5, fields: done }
+        },
+        orders: orders.map(o => ({ id: o.id, code: o.code || '', status: o.status, amount: o.amount, created: o.created, dl_left: o.dl_left, delivery: o.delivery || '' })),
         gen: { level: gen.level, streak: gen.streak, solved: gen.solved || 0, correct: gen.correct || 0 },
-        price: NOTES_PRICE, pay: PAY_METHODS
+        price: NOTES_PRICE, pay: PAY_METHODS, years: YEARS, subjects: SUBJECTS
       });
+    }
+    if (action === 'profile_save') {
+      const p = b.profile && typeof b.profile === 'object' ? b.profile : {};
+      const next = {
+        name: 'name' in p ? clean(p.name, 80).replace(/\s+/g, ' ') : me.name,
+        mobile: 'mobile' in p ? String(clean(p.mobile, 24)).replace(/[^0-9+]/g, '') : me.mobile,
+        whatsapp: 'whatsapp' in p ? !!p.whatsapp : me.whatsapp !== false,
+        address: 'address' in p ? clean(p.address, 160) : me.address,
+        year: 'year' in p ? clean(p.year, 12) : me.year,
+        diploma: 'diploma' in p ? clean(p.diploma, 120) : me.diploma,
+        subjects: 'subjects' in p ? (Array.isArray(p.subjects) ? p.subjects.filter(x => SUBJECTS.includes(x)).slice(0, 12) : []) : me.subjects,
+        other: 'other' in p ? clean(p.other, 120) : me.other,
+        consent: 'consent' in p ? !!p.consent : !!me.consent
+      };
+      if (next.name && next.name.split(' ').length < 2) return L.send(res, 400, { error: 'name_short' });
+      if (next.mobile && !/^\+?[0-9]{8,15}$/.test(next.mobile)) return L.send(res, 400, { error: 'mobile_bad' });
+      if (next.year && !YEARS.includes(next.year)) next.year = '';
+      if (!ownerPrev) {
+        Object.keys(next).forEach(k => { me[k] = next[k]; });
+        me.profile_at = new Date(now).toISOString();
+        await putUser(me);
+      }
+      return L.send(res, 200, { ok: true, me: { name: next.name || '', mobile: next.mobile || '', year: next.year || '', subjects: next.subjects || [], whatsapp: next.whatsapp, consent: next.consent } });
+    }
+    if (action === 'photo_set') {
+      const url = clean(b.url, 400);
+      if (!/^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\/av-/i.test(url)) return L.send(res, 400, { error: 'photo' });
+      if (!ownerPrev) { me.photo = url; await putUser(me); }
+      return L.send(res, 200, { ok: true, photo: url });
     }
     if (action === 'set_name') {
       const n = clean(b.name, 80);
@@ -139,7 +194,7 @@ module.exports = async function handler(req, res) {
       me.name = n; await putUser(me);
       return L.send(res, 200, { ok: true, name: n });
     }
-    if (!nameOk) return L.send(res, 403, { error: 'need_name' });
+    if (!profileOk) return L.send(res, 403, { error: 'need_profile' });
 
     // ---------- generator ----------
     if (action === 'gen_next') {
@@ -291,7 +346,8 @@ module.exports = async function handler(req, res) {
       let amt = null;
       for (let i = 0; i < 60; i++) { const c = (150 + (1 + crypto.randomInt(0, 99)) / 100).toFixed(2); if (!used.has(c)) { amt = c; break; } }
       if (!amt) return L.send(res, 503, { error: 'busy' });
-      const o = { id: 'o' + Date.now().toString(36) + rid(3), uid, name: me.name, email: me.email, amount: amt, status: 'awaiting', created: new Date(now).toISOString(), txn: '', shot: '', dl_left: 3 };
+      const taken = new Set(all.map(x => x.code).filter(Boolean));
+      const o = { id: 'o' + Date.now().toString(36) + rid(3), uid, name: me.name, email: me.email, amount: amt, status: 'awaiting', created: new Date(now).toISOString(), txn: '', shot: '', dl_left: 3, code: newCode(taken), delivery: '' };
       await putItem('orders', o);
       return L.send(res, 200, { order: pubOrder(o) });
     }
@@ -319,7 +375,7 @@ module.exports = async function handler(req, res) {
       const o = await getItem('orders', clean(b.order, 40));
       if (!o || o.uid !== uid || (o.status !== 'approved' && o.status !== 'provisional')) return L.send(res, 403, { error: 'not_approved' });
       if ((o.dl_left || 0) < 1) return L.send(res, 403, { error: 'no_links' });
-      o.dl_left--; await putItem('orders', o);
+      o.dl_left--; o.delivery = 'pdf'; o.downloaded_at = new Date(now).toISOString(); await putItem('orders', o);
       const tok = crypto.randomBytes(24).toString('base64url');
       await L.cmd('SET', 'dl:' + tok, o.id, 'EX', 900);
       return L.send(res, 200, { url: '/api/notes?t=' + tok, left: o.dl_left });
@@ -330,7 +386,7 @@ module.exports = async function handler(req, res) {
   }
 };
 
-function pubOrder(o) { return { id: o.id, amount: o.amount, status: o.status, dl_left: o.dl_left }; }
+function pubOrder(o) { return { id: o.id, code: o.code || '', amount: o.amount, status: o.status, dl_left: o.dl_left, delivery: o.delivery || '' }; }
 
 async function alertPayment(o) {
   try {

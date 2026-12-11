@@ -1,4 +1,5 @@
 (function(){
+var HQ_INIT_TAB=(function(){var m=/^#student\/([a-z]+)/.exec(location.hash||'');return m&&['profile','memos','notes','daily','gen','lib','honor','q','comm'].indexOf(m[1])>=0?m[1]:''})();
 var CSS=`#student .stuHead{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;width:100%;background:none;border:0;font:inherit;color:inherit;padding:0;text-align:inherit}
 #student .stuHead h2{margin:0!important;text-align:start!important}
 #student .stuHead .car{color:var(--gold);font-size:1.3rem;transition:.3s}#student.open .stuHead .car{transform:rotate(180deg)}
@@ -67,7 +68,7 @@ function gate(mode){
  var fp=$('#g_fp');if(fp)fp.onclick=function(){var m=$('#g_mail').value.trim();if(!m){msg($('#g_msg'),'اكتب بريدك أولًا','e');return}sb.auth.resetPasswordForEmail(m,{redirectTo:location.origin+'/inheritance'}).then(function(){msg($('#g_msg'),'لو البريد مسجل هتوصلك رسالة لاستعادة كلمة المرور','ok')})}}
 function oauth(p){sb.auth.signInWithOAuth({provider:p,options:{redirectTo:location.origin+'/inheritance'}})}
 /* ---------- main ---------- */
-var TABS=[['daily','مسألة اليوم'],['gen','مولّد المسائل'],['lib','مسائل محلولة'],['honor','لوحة الشرف'],['q','الأسئلة'],['comm','المجتمع'],['notes','المذكرة'],['acc','حسابي']];
+var TABS=[['daily','مسألة اليوم'],['gen','مولّد المسائل'],['lib','مسائل محلولة'],['honor','لوحة الشرف'],['q','الأسئلة'],['comm','المجتمع'],['notes','المذكرة'],['profile','البروفايل'],['memos','مذكراتي']];
 function shell(){A.innerHTML='<div class="tabs" id="tabs">'+TABS.map(function(t){return'<button data-t="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div><div id="pane"></div>';
  document.querySelectorAll('#tabs button').forEach(function(b){b.onclick=function(){show(b.dataset.t)}});show(TAB)}
 function show(t){TAB=t;document.querySelectorAll('#tabs button').forEach(function(b){b.className=b.dataset.t===t?'on':''});var p=$('#pane');p.innerHTML='<div class="card">...</div>';(VIEW[t]||function(){})(p)}
@@ -190,21 +191,125 @@ var VIEW={
       if(x.ok)r(x.order);else{$('#osub').disabled=false;msg(box,{txn:'رقم العملية غير صحيح',amount_mismatch:'المبلغ لا يطابق المبلغ المطلوب بالقروش',expired:'انتهت مهلة الطلب، ابدأ طلبًا جديدًا',shot:'الصورة غير صالحة',txn_used:'رقم العملية هذا مستخدم من قبل'}[x.error]||'تعذّر الإرسال','e')}}).catch(function(e){if(String(e.message)!=='banned'){$('#osub').disabled=false;msg(box,'تعذّر الرفع، حاول مرة أخرى','e')}})};return}
    d.innerHTML='<div class="msg ok">'+(o.status==='approved'?'تم اعتماد الدفع.':'تم استلام بيانات الدفع، والتحميل متاح الآن. يراجع المكتب وصول المبلغ.')+'</div><p>روابط التحميل المتبقية: <b>'+o.dl_left+'</b> (كل رابط يعمل مرة واحدة ولمدة 15 دقيقة، والنسخة تحمل اسمك).</p><button class="btn g" id="odl"'+(o.dl_left<1?' disabled':'')+'>تحميل المذكرة</button><div id="om"></div>';
    $('#odl').onclick=function(){api('download',{order:o.id}).then(function(x){if(x.url){location.href=x.url;o.dl_left=x.left;setTimeout(function(){r(o)},1500)}else msg($('#om'),'لا توجد روابط متبقية، تواصل مع المكتب','e')})}})(o)})},
- acc:function(p){p.innerHTML='<div class="card"><h2>حسابي</h2><p>الاسم: <b>'+esc(ME.name)+'</b><br>البريد: <span dir="ltr">'+esc(ME.email)+'</span></p>'+(OWNER?'<div class="msg">وضع معاينة المالك: ترى ما يراه الطالب. الشراء والتحميل غير متاحين.</div>':'<button class="btn l" id="lo">تسجيل الخروج</button>')+'</div>';if($('#lo'))$('#lo').onclick=function(){sb.auth.signOut().then(function(){TOKEN='';ME=null;gate()})}}
+ profile:function(p){profileForm(0)},
+ memos:function(p){memosView(p)}
 };
-function needName(){A.innerHTML='<div class="card"><h2>اكتب اسمك الحقيقي</h2><p class="small">الاسم الأول والأخير، ويظهر في الموقع.</p><input id="nn"><button class="btn" id="nb">حفظ</button><div id="nm"></div></div>';$('#nb').onclick=function(){api('set_name',{name:$('#nn').value.trim()}).then(function(r){if(r.ok)boot();else msg($('#nm'),'اكتب الاسم الأول والأخير','e')})}}
+function needName(){profileForm(1)}
+/* ================= profile + memos (Dec 11) ================= */
+var PCC=[['+20','مصر'],['+966','السعودية'],['+971','الإمارات'],['+965','الكويت'],['+974','قطر'],['+973','البحرين'],['+968','عمان'],['+962','الأردن'],['+961','لبنان'],['+963','سوريا'],['+964','العراق'],['+967','اليمن'],['+218','ليبيا'],['+249','السودان'],['+212','المغرب'],['+213','الجزائر'],['+216','تونس'],['+222','موريتانيا'],['+90','تركيا'],['+1','أمريكا/كندا'],['+44','بريطانيا'],['+49','ألمانيا'],['+33','فرنسا']];
+var PYRS=[['first','الفرقة الأولى'],['second','الفرقة الثانية'],['third','الفرقة الثالثة'],['fourth','الفرقة الرابعة'],['grad','دراسات عليا']];
+var PSUBS=['مواريث','أحوال شخصية','جنائي','مدني','عقارات','تجاري','إداري','دستوري','قانون شغل','تنفيذ'];
+var PCSS='#stuApp .pfav{display:flex;align-items:center;gap:14px;margin:6px 0 16px}#stuApp .pfav img,#stuApp .pfav .ph{width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:700;color:#fff;background:var(--gold)}#stuApp .req{color:#c0392b;font-weight:700}#stuApp .bar{height:10px;border-radius:6px;background:#e8e2d6;overflow:hidden;margin:8px 0 4px}#stuApp .bar i{display:block;height:100%;background:var(--gold)}#stuApp .chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}#stuApp .chips button{border:2px solid var(--gold);background:#fff;color:var(--gold-dark);border-radius:18px;padding:6px 14px;font:inherit;font-weight:700;cursor:pointer}#stuApp .chips button.on{background:var(--gold);color:#fff}#stuApp .memo{border:1px solid #e3dccb;border-radius:12px;padding:14px;margin:10px 0;background:#fff}#stuApp .memo .code{font-weight:700;direction:ltr;display:inline-block;letter-spacing:1px}#stuApp .badge{display:inline-block;padding:3px 12px;border-radius:14px;font-size:.82rem;font-weight:700;color:#fff}#stuApp .b-wait{background:#8a8a8a}#stuApp .b-paid{background:#2f8f4e}#stuApp .b-pdf{background:#1f6feb}#stuApp .b-paper{background:#b59461}#stuApp .savehint{font-size:.82rem;color:#2f8f4e;min-height:18px}';
+(function(){try{var st=document.createElement('style');st.textContent=PCSS;document.head.appendChild(st)}catch(e){}})();
+function avHtml(){if(ME&&ME.photo)return '<img src="'+esc(ME.photo)+'" alt="">';var n=(ME&&ME.name||'').trim();return '<div class="ph">'+esc(n?n.charAt(0):'؟')+'</div>'}
+function splitMobile(v){v=String(v||'');for(var i=0;i<PCC.length;i++){if(v.indexOf(PCC[i][0])===0)return[PCC[i][0],v.slice(PCC[i][0].length)]}return['+20',v.replace(/^\+/,'')]}
+function profileDone(){var p=ME||{};return[!!p.name,!!p.mobile,!!p.year,(p.subjects||[]).length>0,!!p.photo].filter(Boolean).length}
+function profileForm(force){
+ var p=ME||{},done=profileDone(),mb=splitMobile(p.mobile),subs=p.subjects||[],y=p.year||'';
+ var h='<div class="card"><h1>'+(force?'كمّل بياناتك الأول':'بروفايلي')+'</h1>'+
+  (force?'<p class="small">الحقول اللي عليها <span class="req">*</span> مطلوبة، وباقيها اختياري. بياناتك بتتحفظ لوحدها.</p>':'')+
+  '<div class="pfav">'+avHtml()+'<div><input id="pf_photo" type="file" accept="image/*" style="display:none"><button class="btn l" id="pf_phb">'+(p.photo?'تغيير الصورة':'ارفع صورة')+'</button><div class="small">صورة شخصية، أقصى ٢ ميجا.</div></div></div>'+
+  '<div class="bar"><i style="width:'+(done*20)+'%"></i></div><div class="small">'+done+' من 5 مكتمل</div>'+
+  '<label>الاسم الثلاثي <span class="req">*</span></label><input id="pf_name" autocomplete="name" value="'+esc(p.name||'')+'" placeholder="الاسم الأول واسم الأب واللقب">'+
+  '<label>الموبايل <span class="req">*</span></label><div class="row" style="grid-template-columns:130px 1fr"><select id="pf_cc">'+PCC.map(function(c){return '<option value="'+c[0]+'"'+(c[0]===mb[0]?' selected':'')+'>'+c[0]+' '+c[1]+'</option>'}).join('')+'</select><input id="pf_mob" dir="ltr" inputmode="tel" value="'+esc(mb[1])+'" placeholder="1012345678"></div>'+
+  '<label style="display:block"><input id="pf_wa" type="checkbox" style="width:auto;margin-inline-end:8px"'+(p.whatsapp!==false?' checked':'')+'> الرقم عليه واتساب</label>'+
+  '<label>البريد الإلكتروني</label><input id="pf_mail" dir="ltr" value="'+esc(p.email||'')+'" disabled>'+
+  '<label>العنوان (اختياري)</label><input id="pf_addr" value="'+esc(p.address||'')+'">'+
+  '<label>الفرقة الدراسية <span class="req">*</span></label><select id="pf_year"><option value="">اختر</option>'+PYRS.map(function(v){return '<option value="'+v[0]+'"'+(v[0]===y?' selected':'')+'>'+v[1]+'</option>'}).join('')+'</select>'+
+  '<div id="pf_dipwrap"'+(y==='grad'?'':' style="display:none"')+'><label>اسم الدبلومة <span class="req">*</span></label><input id="pf_dip" value="'+esc(p.diploma||'')+'" placeholder="مثال: دبلومة القانون الجنائي"></div>'+
+  '<label>المواد اللي تهمك <span class="req">*</span></label><div class="chips" id="pf_subs">'+PSUBS.map(function(s){return '<button type="button" data-s="'+esc(s)+'" class="'+(subs.indexOf(s)>=0?'on':'')+'">'+esc(s)+'</button>'}).join('')+'</div>'+
+  '<label>مواد تانية (اكتبها بنفسك)</label><input id="pf_other" value="'+esc(p.other||'')+'" placeholder="مثال: قانون دولي خاص">'+
+  '<label style="display:block"><input id="pf_consent" type="checkbox" style="width:auto;margin-inline-end:8px"'+(p.consent?' checked':'')+'> ابعتلي المذكرات الجديدة على واتساب</label>'+
+  '<div class="savehint" id="pf_hint"></div>'+
+  '<button class="btn g" id="pf_save">حفظ البيانات</button> <a class="btn l" href="https://wa.me/201554797398" target="_blank" rel="noopener">كلّمنا على واتساب</a>'+
+  '<div id="pf_msg"></div></div>';
+ A.innerHTML=h;
+ var pick=function(id){var e=$(id);return e?e.value:''};
+ var gather=function(){return {name:pick('#pf_name'),mobile:(pick('#pf_cc')+pick('#pf_mob').replace(/[^0-9]/g,'')),whatsapp:$('#pf_wa').checked,address:pick('#pf_addr'),year:pick('#pf_year'),diploma:pick('#pf_dip'),subjects:[].slice.call(document.querySelectorAll('#pf_subs button.on')).map(function(b){return b.dataset.s}),other:pick('#pf_other'),consent:$('#pf_consent').checked}};
+ var saving=false,queued=false,timer=null;
+ var save=function(then){
+  if(saving){queued=true;return}
+  saving=true;$('#pf_hint').textContent='جاري الحفظ...';
+  api('profile_save',{profile:gather()}).then(function(r){
+   saving=false;
+   if(r&&r.ok){Object.assign(ME,r.me);$('#pf_hint').textContent='اتحفظ ✓';var d=profileDone();var bar=document.querySelector('#stuApp .bar i');if(bar)bar.style.width=(d*20)+'%';var lbl=document.querySelector('#stuApp .bar');if(lbl&&lbl.nextElementSibling)lbl.nextElementSibling.textContent=d+' من 5 مكتمل';if(window.HQAccount)HQAccount.refresh();if(then)then(true)}
+   else{$('#pf_hint').textContent='';msg($('#pf_msg'),r&&r.error==='mobile_bad'?'رقم الموبايل مش صحيح':r&&r.error==='name_short'?'اكتب الاسم ثلاثي (٣ كلمات على الأقل)':'تعذّر الحفظ','e');if(then)then(false)}
+   if(queued){queued=false;save()}
+  }).catch(function(){saving=false;$('#pf_hint').textContent='';msg($('#pf_msg'),'تعذّر الاتصال','e');if(then)then(false)});
+ };
+ var later=function(){clearTimeout(timer);timer=setTimeout(function(){save()},900)};
+ ['pf_name','pf_mob','pf_addr','pf_other','pf_dip'].forEach(function(id){var e=$('#'+id);if(e)e.oninput=later});
+ ['pf_wa','pf_consent'].forEach(function(id){var e=$('#'+id);if(e)e.onchange=later});
+ $('#pf_cc').onchange=later;
+ $('#pf_year').onchange=function(){$('#pf_dipwrap').style.display=this.value==='grad'?'':'none';later()};
+ document.querySelectorAll('#pf_subs button').forEach(function(b){b.onclick=function(){b.classList.toggle('on');later()}});
+ $('#pf_save').onclick=function(){save(function(ok){if(ok&&force&&ME.name&&ME.mobile){ME.needProfile=false;shell()}})};
+ $('#pf_phb').onclick=function(){$('#pf_photo').click()};
+ $('#pf_photo').onchange=function(){
+  var f=this.files&&this.files[0];if(!f)return;
+  if(f.size>3e6){msg($('#pf_msg'),'الصورة أكبر من ٣ ميجا','e');return}
+  var img=new Image(),rd=new FileReader();
+  rd.onload=function(){img.onload=function(){
+    var m=420,sc=Math.min(1,m/Math.max(img.width,img.height)),w=Math.round(img.width*sc),hh=Math.round(img.height*sc);
+    var cv=document.createElement('canvas');cv.width=w;cv.height=hh;cv.getContext('2d').drawImage(img,0,0,w,hh);
+    cv.toBlob(function(blob){
+      if(!blob){msg($('#pf_msg'),'تعذّر تجهيز الصورة','e');return}
+      msg($('#pf_msg'),'جاري رفع الصورة...');
+      import('https://esm.sh/@vercel/blob@1.0.2/client').then(function(mod){return mod.upload('av-'+Date.now()+'.jpg',blob,{access:'public',handleUploadUrl:'/api/upload',clientPayload:'S:'+TOKEN})}).then(function(b){return api('photo_set',{url:b.url})}).then(function(r){
+        if(r&&r.ok){ME.photo=r.photo;$('#pf_msg').innerHTML='';var a=document.querySelector('#stuApp .pfav');if(a)a.innerHTML=avHtml();if(window.HQAccount)HQAccount.refresh();$('#pf_phb').textContent='تغيير الصورة'}
+        else msg($('#pf_msg'),'تعذّر حفظ الصورة','e')}).catch(function(){msg($('#pf_msg'),'تعذّر رفع الصورة، حاول تاني','e')});
+    },'image/jpeg',0.86);
+   };img.src=rd.result};
+  rd.readAsDataURL(f);
+ };
+}
+/* ---------- مذكراتي ---------- */
+function memoState(o){
+ if(!o)return null;
+ if(o.status==='awaiting')return ['b-wait','دفع لسه'];
+ if(o.status==='rejected')return ['b-wait','اترفض'];
+ if(o.delivery==='paper')return ['b-paper','استلم ورقي'];
+ if(o.delivery==='pdf')return ['b-pdf','حمّلت PDF'];
+ return ['b-paid','مدفوع ولسه مستلمش'];
+}
+function memosView(p){
+ p.innerHTML='<div class="card"><div class="small">...</div></div>';
+ api('me').then(function(m){
+  ME=m.me||ME;
+  var os=(m.orders||[]).filter(function(o){return o.status!=='rejected'});
+  var h='<div class="card"><h1>مذكراتي</h1>';
+  if(!os.length){h+='<p>لسه مفيش مذكرات. مذكرة المواريث موجودة في تبويب «المذكرة».</p><button class="btn g" onclick="HQS.tab(\'notes\')">افتح المذكرة</button>'}
+  else{
+   os.forEach(function(o){
+    var st=memoState(o);
+    h+='<div class="memo"><div><span class="badge '+st[0]+'">'+st[1]+'</span></div>';
+    if(o.code)h+='<p>الكود: <span class="code">'+esc(o.code)+'</span> <button class="btn l" data-copy="'+esc(o.code)+'">انسخ الكود</button></p>';
+    h+='<p class="small">'+(o.status==='awaiting'?'المبلغ: '+esc(o.amount)+' جنيه — لسه محتاج تحوّل وتأكّد الدفع.':'المبلغ: '+esc(o.amount)+' جنيه')+'</p>';
+    if(o.status==='awaiting')h+='<button class="btn g" onclick="HQS.tab(\'notes\')">كمّل الدفع</button>';
+    else if(o.delivery!=='paper')h+='<button class="btn g" data-dl="'+esc(o.id)+'"'+(o.dl_left>0?'':' disabled')+'>'+(o.delivery==='pdf'?'حمّل تاني':'حمّل PDF')+'</button>'+(o.dl_left>0?'':' <span class="small">خلصت روابط التحميل، كلّم المكتب</span>');
+    h+='</div>';
+   });
+  }
+  h+='<div class="small">المذكرة PDF باسمك وكودك، والتحميل بيقفل بعد ٣ مرات. لو محتاج نسخة ورقية كلّم المكتب على واتساب.</div></div>';
+  p.innerHTML=h;
+  p.querySelectorAll('[data-copy]').forEach(function(b){b.onclick=function(){var t=b.dataset.copy;try{navigator.clipboard.writeText(t)}catch(e){}b.textContent='اتنسخ ✓';setTimeout(function(){b.textContent='انسخ الكود'},1500)}});
+  p.querySelectorAll('[data-dl]').forEach(function(b){b.onclick=function(){b.disabled=true;api('download',{order:b.dataset.dl}).then(function(x){if(x.url){location.href=x.url;setTimeout(function(){memosView(p)},2000)}else{b.disabled=false;alert('لا توجد روابط تحميل متبقية، كلّم المكتب على واتساب')}})}});
+ });
+}
+
 function OWN(){try{return localStorage.getItem('hq_adm')==='1'}catch(e){return false}}
 function ownerTok(){try{return localStorage.getItem('hq_adm')==='1'?(localStorage.getItem('hq_t')||''):''}catch(e){return ''}}
-function afterToken(){api('me').then(function(m){if(m._s===401){if(OWNER){try{localStorage.removeItem('hq_t')}catch(e){}OWNER=false;TOKEN='';gate();return}sb.auth.signOut();gate();return}if(!m.me)return;clearBan();ME=m.me;if(ME.needName){needName();return}shell()}).catch(function(){})}
+function afterToken(){api('me').then(function(m){if(m._s===401){if(OWNER){try{localStorage.removeItem('hq_t')}catch(e){}OWNER=false;TOKEN='';gate();return}sb.auth.signOut();gate();return}if(!m.me)return;clearBan();ME=m.me;if(ME.needProfile){profileForm(1);return}shell()}).catch(function(){})}
 function boot(){
  sb.auth.getSession().then(function(r){var s=r.data&&r.data.session;
   if(!s){var ot=ownerTok();if(ot){TOKEN=ot;OWNER=true;afterToken();return}TOKEN='';if(localStorage.getItem('hq_ban')!=='1')gate();return}
   OWNER=false;TOKEN=s.access_token;afterToken()})}
 sb.auth.onAuthStateChange(function(ev,s){if(s&&s.access_token&&!OWNER)TOKEN=s.access_token;if(ev==='SIGNED_IN'&&s&&!ME)boot()});
-window.HQS={gate:gate,oauth:oauth,boot:boot,owner:function(){if(ownerTok()){boot();return}
+window.HQS={gate:gate,oauth:oauth,boot:boot,tab:function(t){try{show(t)}catch(e){}},owner:function(){if(ownerTok()){boot();return}
   A.innerHTML='<div class="card"><h2>معاينة المالك</h2><p class="small">اكتب كلمة مرور لوحة التحكم لتشاهد الركن كما يراه الطالب. لا يُسجَّل لك حساب طالب.</p><input id="ow_pw" type="password" autocomplete="current-password" dir="ltr"><div id="ow_msg"></div><button class="btn" id="ow_go">دخول</button><button class="btn l" onclick="HQS.gate()">رجوع</button></div>';
   var go=function(){fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'login',password:$('#ow_pw').value,remember:true})}).then(function(r){return r.json().then(function(j){return[r.ok,j]})}).then(function(x){if(!x[0]||!x[1].token){msg($('#ow_msg'),'كلمة المرور غير صحيحة','e');return}try{localStorage.setItem('hq_t',x[1].token);localStorage.setItem('hq_adm','1')}catch(e){}boot()}).catch(function(){msg($('#ow_msg'),'تعذّر الاتصال','e')})};
   $('#ow_go').onclick=go;$('#ow_pw').onkeydown=function(e){if(e.key==='Enter')go()}}};
+if(HQ_INIT_TAB)TAB=HQ_INIT_TAB;
 boot();
 
 }

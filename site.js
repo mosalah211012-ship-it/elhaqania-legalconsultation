@@ -239,8 +239,60 @@
   }
   function afterLang() { renderCerts(); fixFooter(); if (bk && bk.classList.contains('on')) renderBook(); var a = document.querySelector('body>.hq-adm'); if (a) a.textContent = '⚙ ' + t('admin'); }
 
+  // ---------- account avatar (students, all pages) ----------
+  var ACC_KEY = 'sb-vjzhmbdkrsanzmedremg-auth-token';
+  var ACC_URL = 'https://vjzhmbdkrsanzmedremg.supabase.co';
+  var ACC_ANON = 'sb_publishable_S7_fqWmzfh-SfpaC5oQ5sg_2JG7Av4D';
+  function accToken() {
+    try {
+      var raw = localStorage.getItem(ACC_KEY);
+      if (!raw) return '';
+      var j = JSON.parse(raw);
+      return (j && (j.access_token || (j.currentSession && j.currentSession.access_token))) || '';
+    } catch (e) { return ''; }
+  }
+  function accStyles() {
+    if (document.getElementById('hqAccCss')) return;
+    var st = document.createElement('style'); st.id = 'hqAccCss';
+    st.textContent = '.hq-acc{position:relative;display:inline-flex;align-items:center;margin-inline-start:8px}.hq-acc-btn{width:44px;height:44px;border-radius:50%;border:2px solid #b59461;background:#b59461;color:#fff;font:inherit;font-weight:700;font-size:1.1rem;cursor:pointer;overflow:hidden;padding:0;display:flex;align-items:center;justify-content:center}.hq-acc-btn img{width:100%;height:100%;object-fit:cover;display:block}.hq-acc-menu{position:absolute;top:52px;inset-inline-end:0;background:#fff;border:1px solid #e3dccb;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.14);min-width:170px;padding:6px;display:none;z-index:1200}.hq-acc.open .hq-acc-menu{display:block}.hq-acc-menu a,.hq-acc-menu button{display:block;width:100%;text-align:start;background:none;border:0;font:inherit;color:#111;padding:10px 12px;border-radius:8px;text-decoration:none;cursor:pointer}.hq-acc-menu a:hover,.hq-acc-menu button:hover{background:#f8f9fa;color:#9c7e4d}';
+    document.head.appendChild(st);
+  }
+  function accountMenu() {
+    var tok = accToken();
+    var old = document.querySelector('.hq-acc');
+    if (!tok) { if (old) old.parentNode.removeChild(old); return; }
+    if (old) return;
+    fetch('/api/student', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ action: 'me', dev: window.HQDEV }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.me) return;
+        var me = j.me;
+        accStyles();
+        var header = document.querySelector('header') || document.querySelector('.header');
+        if (!header || document.querySelector('.hq-acc')) return;
+        var box = document.createElement('div'); box.className = 'hq-acc';
+        var initial = (me.name || '').trim().charAt(0) || '؟';
+        box.innerHTML = '<button class="hq-acc-btn" type="button" aria-label="الحساب">' +
+          (me.photo ? '<img src="' + esc(me.photo) + '" alt="">' : esc(initial)) +
+          '</button><div class="hq-acc-menu">' +
+          '<a href="/inheritance#student/profile">البروفايل</a>' +
+          '<a href="/inheritance#student/memos">مذكراتي</a>' +
+          '<button type="button" class="hq-acc-out">تسجيل خروج</button></div>';
+        header.appendChild(box);
+        box.querySelector('.hq-acc-btn').onclick = function (e) { e.stopPropagation(); box.classList.toggle('open'); };
+        document.addEventListener('click', function () { box.classList.remove('open'); });
+        box.querySelector('.hq-acc-out').onclick = function () {
+          fetch(ACC_URL + '/auth/v1/logout', { method: 'POST', headers: { apikey: ACC_ANON, Authorization: 'Bearer ' + tok } }).catch(function () {}).then(function () {
+            try { localStorage.removeItem(ACC_KEY); } catch (e) {}
+            location.href = '/';
+          });
+        };
+      }).catch(function () {});
+  }
+  window.HQAccount = { refresh: function () { var o = document.querySelector('.hq-acc'); if (o) o.parentNode.removeChild(o); accountMenu(); } };
+
   function init() {
-    wrapSetLang(); addFloatCall(); fixFooter(); adminBtn(); renderCerts();
+    wrapSetLang(); addFloatCall(); fixFooter(); adminBtn(); renderCerts(); accountMenu();
     // buttons that open the booking window
     document.addEventListener('click', function (e) {
       var b = e.target.closest('[data-hq-book]'); if (b) { e.preventDefault(); openBook(b.getAttribute('data-hq-book')); }

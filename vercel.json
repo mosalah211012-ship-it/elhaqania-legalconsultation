@@ -47,7 +47,7 @@
       "includeFiles": "article-template.html"
     },
     "api/notes.js": {
-      "includeFiles": "assets-fonts/kufi.ttf",
+      "includeFiles": "assets-fonts/NotoNaskhArabic-Regular.ttf,assets-fonts/NotoNaskhArabic-Bold.ttf",
       "maxDuration": 30
     }
   },

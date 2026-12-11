@@ -13,8 +13,16 @@ module.exports = async function handler(req, res) {
         const cp = String(clientPayload || '');
         if (cp.startsWith('S:')) {
           const u = await L.supaUser({ headers: { authorization: 'Bearer ' + cp.slice(2) } });
-          if (!u || !/^pay-/.test(String(pathname))) throw new Error('auth');
-          return { maximumSizeInBytes: 6 * 1024 * 1024, addRandomSuffix: true, allowedContentTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/heic'] };
+          if (!u) throw new Error('auth');
+          const pn = String(pathname);
+          const isPay = /^pay-/.test(pn);
+          const isAvatar = /^av-/.test(pn);
+          if (!isPay && !isAvatar) throw new Error('auth');
+          return {
+            maximumSizeInBytes: isAvatar ? 3 * 1024 * 1024 : 6 * 1024 * 1024,
+            addRandomSuffix: true,
+            allowedContentTypes: isAvatar ? ['image/jpeg', 'image/png', 'image/webp'] : ['image/jpeg', 'image/png', 'image/webp', 'image/heic']
+          };
         }
         if (!L.verify(cp)) throw new Error('auth');
         return {

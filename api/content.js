@@ -16,6 +16,19 @@ module.exports = async function handler(req, res) {
       return L.send(res, 200, items.map(r => ({ id: r.id, name: r.name, rating: Number(r.rating) > 0 && Number(r.rating) <= 5 ? Number(r.rating) : 0, text: r.text, target: r.target, article_id: r.article_id || '', reply: r.reply || '', created: r.created })), 'public, s-maxage=30, stale-while-revalidate=120');
     }
     items = items.filter(a => L.isPublished(a, now)).map(a => Object.assign({}, a, { status: 'active' }));
+    // «الملفات والنماذج الجاهزة» was dropped by the office (Dec 11): no extras links inside article text.
+    if (type === 'articles') {
+      items = items.map(function (a) {
+        const x = Object.assign({}, a);
+        ['content_ar', 'content_en', 'content_fr', 'content'].forEach(function (k) {
+          if (typeof x[k] !== 'string') return;
+          x[k] = x[k]
+            .replace(/<a\b[^>]*href="[^"]*\/extras(?:\.html)?[^"]*"[^>]*>[\s\S]*?<\/a>/gi, '')
+            .replace(/<li\b[^>]*>\s*<\/li>/gi, '');
+        });
+        return x;
+      });
+    }
     // Verified destination corrections, staged locally. Unknown distribution files stay hidden.
     if (type === 'extras') {
       const links = {

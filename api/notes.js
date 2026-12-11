@@ -18,24 +18,34 @@ function fontPath(name) {
   ].find(p => { try { return fs.existsSync(p); } catch (e) { return false; } });
 }
 
+// The font files are shipped next to the handler when the platform bundles them,
+// and are also served as static assets. Read the local copy when it is there and
+// fall back to the site's own /assets-fonts/ URL when it is not, so stamping does
+// not depend on how the function bundle was laid out.
+async function fontBytes(name, base) {
+  const p = fontPath(name);
+  if (p) { try { return fs.readFileSync(p); } catch (e) {} }
+  const host = base || 'https://elhaqania-legalconsultation.vercel.app';
+  const r = await fetch(host.replace(/\/$/, '') + '/assets-fonts/' + name);
+  if (!r.ok) throw new Error('font_http_' + r.status + '_' + name);
+  return Buffer.from(await r.arrayBuffer());
+}
+
 // bytes: the source PDF, order: { name, code }. Returns the stamped PDF bytes.
-async function stamp(bytes, order) {
+async function stamp(bytes, order, base) {
   const { PDFDocument, rgb, degrees } = require('pdf-lib');
   const fontkit = require('@pdf-lib/fontkit');
   const doc = await PDFDocument.load(bytes);
   doc.registerFontkit(fontkit);
 
-  const reg = fontPath('NotoNaskhArabic-Regular.ttf');
-  const boldFile = fontPath('NotoNaskhArabic-Bold.ttf');
-  if (!reg) throw new Error('font_missing');
   // subset:false on purpose - pdf-lib's subsetter drops most Arabic glyphs
-  const font = await doc.embedFont(fs.readFileSync(reg), { subset: false });
-  const bold = boldFile ? await doc.embedFont(fs.readFileSync(boldFile), { subset: false }) : font;
+  const font = await doc.embedFont(await fontBytes('NotoNaskhArabic-Regular.ttf', base), { subset: false });
+  let bold = font;
+  try { bold = await doc.embedFont(await fontBytes('NotoNaskhArabic-Bold.ttf', base), { subset: false }); } catch (e) {}
   // the office typeface, for the cover stamp only
-  const cairoReg = fontPath('Cairo-Regular.ttf');
-  const cairoBoldFile = fontPath('Cairo-Bold.ttf');
-  const cairo = cairoReg ? await doc.embedFont(fs.readFileSync(cairoReg), { subset: false }) : font;
-  const cairoB = cairoBoldFile ? await doc.embedFont(fs.readFileSync(cairoBoldFile), { subset: false }) : cairo;
+  let cairo = font, cairoB = bold;
+  try { cairo = await doc.embedFont(await fontBytes('Cairo-Regular.ttf', base), { subset: false }); } catch (e) {}
+  try { cairoB = await doc.embedFont(await fontBytes('Cairo-Bold.ttf', base), { subset: false }); } catch (e) {}
 
   const name = String(order.name || '').slice(0, 60);
   const code = String(order.code || order.id || '').slice(0, 24);
@@ -123,7 +133,8 @@ module.exports = async function handler(req, res) {
     const r = await fetch(url);
     if (!r.ok) { res.statusCode = 502; return res.end('fetch_failed'); }
     stage = 'stamp';
-    const out = await stamp(Buffer.from(await r.arrayBuffer()), o);
+    const host = 'https://' + String(req.headers['x-forwarded-host'] || req.headers.host || 'elhaqania-legalconsultation.vercel.app');
+    const out = await stamp(Buffer.from(await r.arrayBuffer()), o, host);
     res.statusCode = 200;
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', 'attachment; filename="' + (o.code || 'mawarith') + '.pdf"');

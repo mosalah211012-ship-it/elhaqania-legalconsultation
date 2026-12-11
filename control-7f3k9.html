@@ -79,7 +79,7 @@ async function login(){
 }
 $('#loginBtn').onclick=login;$('#pw').onkeydown=e=>{if(e.key==='Enter')login()};$('#logout').onclick=logout;
 function buildTabs(badges){
-  const t=[['stats','📊 الإحصائيات']].concat(Object.keys(TYPES).map(k=>[k,TYPES[k].label])).concat([['comments','💬 التعليقات'],['reviews','⭐ التقييمات'],['students','👥 الطلاب'],['board','📋 الطلبات'],['orders','💳 المدفوعات'],['posts','📝 المنشورات'],['pcomments','💭 تعليقات الطلاب'],['reports','🚩 البلاغات'],['questions','❓ أسئلة الطلاب'],['problems','🧮 المسائل'],['daily','📅 مسألة اليوم'],['honor','🏆 الشرف'],['site','🖊 نصوص وصور'],['prices','💰 الأسعار'],['certs','🎓 الشهادات'],['notes','📄 ملف المذكرة'],['settings','⚙️ الإعدادات']]);
+  const t=[['stats','📊 الإحصائيات']].concat(Object.keys(TYPES).map(k=>[k,TYPES[k].label])).concat([['comments','💬 التعليقات'],['reviews','⭐ التقييمات'],['students','👥 الطلاب'],['board','📋 الطلبات'],['orders','💳 المدفوعات'],['posts','📝 المنشورات'],['pcomments','💭 تعليقات الطلاب'],['reports','🚩 البلاغات'],['questions','❓ أسئلة الطلاب'],['problems','🧮 المسائل'],['daily','📅 مسألة اليوم'],['honor','🏆 الشرف'],['site','🖊 نصوص وصور'],['prices','💰 الأسعار'],['certs','🎓 الشهادات'],['notes','📄 ملف المذكرة'],['corner','🎓 مواد الركن'],['settings','⚙️ الإعدادات']]);
   $('#tabs').innerHTML=t.map(([k,l])=>`<button data-k="${k}" class="${k===tab?'on':''}">${l}${badges&&badges[k]?`<span class="badge">${badges[k]}</span>`:''}</button>`).join('');
   $('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.k;editing=null;render()});
 }
@@ -181,6 +181,46 @@ const fdate=s=>esc(String(s||'').replace('T',' ').slice(0,16));
 const NM={husband:'الزوج',wife:'الزوجة',father:'الأب',mother:'الأم',sons:'الابن',daughters:'البنت',sonSons:'ابن الابن',sonDaughters:'بنت الابن',fullBrothers:'الأخ الشقيق',fullSisters:'الأخت الشقيقة',paternalBrothers:'الأخ لأب',paternalSisters:'الأخت لأب',maternalBrothers:'الأخ لأم',maternalSisters:'الأخت لأم',grandfatherFather:'الجد',grandmotherFather:'الجدة (أم الأب)',grandmotherMother:'الجدة (أم الأم)'};
 async function tl(type){return (await api({action:'t_list',type})).items}
 const EXT={
+  async corner(){
+   let list=[];
+   try{const r=await fetch('/api/corner',{headers:{'Cache-Control':'no-cache'}});const j=await r.json();list=j.subjects||[]}catch(e){}
+   const YN={1:'الفرقة الأولى',2:'الفرقة الثانية',3:'الفرقة الثالثة',4:'الفرقة الرابعة',5:'الدراسات العليا'};
+   const empty = !list.length;
+   V().innerHTML=`<div class="card"><div class="row" style="border:0"><b>مواد ركن الطلبة (${list.length})</b><button class="b g" id="cadd">➕ مادة جديدة</button></div>
+   ${empty?'<p class="muted">مفيش مواد محفوظة، الصفحة شغالة على القائمة الافتراضية. أول ما تحفظ من هنا، القائمة دي هي اللي هتظهر للطلاب.</p>':'<p class="muted">رتّب المواد بالفرقة والتيرم، واكتب اسم الدكتور. الحفظ بينزل على الموقع فورًا.</p>'}
+   <div id="crows"></div>
+   <button class="b g" id="csave" style="margin-top:12px">حفظ الكل</button> <span id="cmsg" class="muted"></span></div>`;
+   const rows=$('#crows');
+   function draw(){
+     rows.innerHTML=list.map((x,i)=>`<div class="card" style="margin:8px 0" data-row="${i}">
+       <label>اسم المادة</label><input data-f="name" value="${esc(x.name||'')}">
+       <label>نبذة قصيرة</label><input data-f="blurb" value="${esc(x.blurb||'')}">
+       <label>الدكتور</label><input data-f="doctor" value="${esc(x.doctor||'')}" placeholder="اسم الدكتور">
+       <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+         <select data-f="year" style="flex:1">${Object.keys(YN).map(k=>`<option value="${k}" ${String(x.year)===k?'selected':''}>${YN[k]}</option>`).join('')}</select>
+         <select data-f="term" style="flex:1"><option value="1" ${String(x.term)==='1'?'selected':''}>تيرم أول</option><option value="2" ${String(x.term)==='2'?'selected':''}>تيرم تاني</option></select>
+         <button class="b r" data-del="${i}">حذف</button>
+       </div></div>`).join('') || '<p class="muted">مفيش صفوف، اضغط «مادة جديدة».</p>';
+     rows.querySelectorAll('[data-row]').forEach(r=>{
+       const i=+r.dataset.row;
+       r.querySelectorAll('[data-f]').forEach(inp=>{ inp.oninput=inp.onchange=()=>{
+         const f=inp.dataset.f; list[i][f] = (f==='year'||f==='term') ? parseInt(inp.value,10) : inp.value;
+       };});
+       r.querySelector('[data-del]').onclick=()=>{list.splice(i,1);draw()};
+     });
+   }
+   draw();
+   $('#cadd').onclick=()=>{list.push({id:'s'+Date.now().toString(36),year:3,term:1,name:'',blurb:'',doctor:''});draw()};
+   $('#csave').onclick=async()=>{
+     const clean=list.filter(x=>(x.name||'').trim());
+     try{
+       const r=await fetch('/api/corner',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+TOKEN},body:JSON.stringify({action:'save',subjects:clean})});
+       const j=await r.json();
+       if(!r.ok) throw new Error(j.error||'save');
+       list=clean; draw(); toast('تم الحفظ، الموقع اتحدّث'); $('#cmsg').textContent='محفوظ: '+j.count+' مادة';
+     }catch(e){ $('#cmsg').textContent='فشل الحفظ: '+(e.message||e); }
+   };
+  },
  async students(){const it=await tl('students');const s2=cache.s2||{};
   V().innerHTML=`<div class="card"><b>الطلاب (${it.length})</b> <span class="muted">محظور: ${it.filter(x=>x.banned).length}</span></div>`+it.map(u=>`<div class="card row"><div style="flex:1;min-width:220px"><b>${esc(u.name||'(بدون اسم)')}</b> ${u.banned?'<span class="tag no">محظور</span>':''} ${u.role==='staff'?'<span class="tag ok">مساعد</span>':''}<div class="muted" dir="ltr">${esc(u.email)} | ${esc(u.provider||'')}</div><div class="muted">آخر دخول: ${fdate(u.last)}</div></div><div><button class="b o" data-op="rename" data-i="${esc(u.id)}">اسم</button> ${u.banned?`<button class="b g" data-op="unban" data-i="${esc(u.id)}">فك الحظر</button>`:`<button class="b r" data-op="ban" data-i="${esc(u.id)}">حظر الحساب</button> <button class="b r" data-op="ban_network" data-i="${esc(u.id)}">حظر + الشبكة</button>`} <button class="b o" data-op="grant" data-i="${esc(u.id)}">منح المذكرة</button> <button class="b o" data-op="role" data-i="${esc(u.id)}" data-r="${u.role==='staff'?'student':'staff'}">${u.role==='staff'?'إلغاء مساعد':'مساعد'}</button> <button class="b r" data-op="delete" data-i="${esc(u.id)}">حذف</button></div></div>`).join('');
   document.querySelectorAll('[data-op]').forEach(b=>b.onclick=async()=>{const op=b.dataset.op,id=b.dataset.i;

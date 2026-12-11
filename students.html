@@ -509,13 +509,21 @@ function HQYear(n){
   window.scrollTo({top:0,behavior:'smooth'});
   return false;
 }
-(function(){
+function HQRenderYears(){
   var grid=document.getElementById('yearsGrid'); if(!grid) return;
+  grid.innerHTML='';
   HQ_CORNER.years.forEach(function(y){
     grid.appendChild(HQCard(y.ar, 'كل مواد ' + y.ar + ' في تيرم أول وتيرم تاني، ولكل مادة مذكراتها.', '', function(){HQYear(y.n);}));
   });
   grid.appendChild(HQCard('الدراسات العليا', 'هتتضاف قريب إن شاء الله.', '', null));
-})();
+}
+HQRenderYears();
+fetch('/api/corner').then(function(r){return r.json();}).then(function(j){
+  if(!j || !j.subjects || !j.subjects.length) return;
+  HQ_CORNER.subjects = j.subjects;
+  HQRenderYears();
+  if(location.hash.indexOf('#year')===0) HQYear(parseInt(location.hash.slice(5),10)||0);
+}).catch(function(){});
 
 </script>
 <script src="/student-app.js"></script>

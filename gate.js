@@ -237,6 +237,7 @@
     });
     loadScript('https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit', function () {});
 
+    window.HQ_GATE_OPEN = openCard;
     buildInlineLock();
     openCard();
   }

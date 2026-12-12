@@ -210,7 +210,7 @@ footer { background: var(--dark); color: white; padding: 50px 8% 30px; text-alig
         <i class="fas fa-book"></i>
         <h3>مذكرة المواريث</h3>
         <p>المذكرة كاملة — ٦٣ صفحة PDF باسم الطالب، مع عيّنة وصفحة شراء.</p>
-        <a href="/memo" class="btn">شوف المذكرة</a>
+        <a href="#buyBox" class="btn">اطلب المذكرة</a>
       </div>
       <div class="inheritance-card">
         <i class="fas fa-calculator"></i>
@@ -234,12 +234,14 @@ footer { background: var(--dark); color: white; padding: 50px 8% 30px; text-alig
   </div>
 
   <div class="calculator-section">
+    <div id="buyBox"></div>
     <h2>مذكرات المادة</h2>
     <p id="sEmpty" style="text-align:center;color:#8a94a0;max-width:700px;margin:0 auto;line-height:1.9">مفيش مذكرات للمادة دي لسه. أول ما ننزل مذكرة للمادة هتظهر هنا، وتقدر تحملها بعد ما تسجل دخولك.</p>
     <div id="sList"></div>
   </div>
 </div>
 
+<script src="/buy.js"></script>
 <script src="/corner-seed.js"></script>
 <script>
 (function(){
@@ -259,6 +261,22 @@ footer { background: var(--dark); color: white; padding: 50px 8% 30px; text-alig
     if(s.id==='warith') document.getElementById('sSpecial').style.display='';
   }
   paint(seed.subjects||[]);
+
+  /* الشراء في مكانه: الطالب اللي داخل بيلاقي شاشة الطلب جوه الصفحة، مش لينك يلف بيه */
+  (function () {
+    var box = document.getElementById('buyBox');
+    if (!box || !window.HQ_BUY) return;
+    var signed = false;
+    try {
+      var raw = localStorage.getItem('sb-vjzhmbdkrsanzmedremg-auth-token');
+      if (raw) {
+        var o = JSON.parse(raw);
+        var exp = o.expires_at || (o.currentSession && o.currentSession.expires_at);
+        signed = !exp || exp * 1000 > Date.now() + 30000;
+      }
+    } catch (e) { signed = false; }
+    if (signed) window.HQ_BUY.mount(box);
+  })();
   fetch('/api/corner').then(function(r){return r.json();}).then(function(j){
     if(j && j.subjects && j.subjects.length) paint(j.subjects);
   }).catch(function(){});

@@ -157,11 +157,30 @@
         });
       };
 
-      /* Turnstile (Supabase refuses a sign-in without its token) */
+      /* Turnstile (Supabase refuses a sign-in without its token).
+         If Cloudflare's check fails (its 300x / 600x error codes), the visitor gets a plain
+         Arabic line and a retry button instead of Cloudflare's red error box. */
+      function tsFailed(slot) {
+        tsToken = '';
+        slot.innerHTML = '<div style="border:1px solid #e2c9a0;background:#fdf7ee;border-radius:11px;padding:12px;text-align:center;font:600 .85rem Cairo,Tahoma,sans-serif;color:#7d6238">' +
+          'التأكيد فشل — دوس حاول تاني' +
+          '<button type="button" class="hq-tsretry" style="display:block;margin:9px auto 0;border:0;background:#0f2a47;color:#fff;padding:9px 22px;border-radius:9px;font:700 .85rem Cairo,Tahoma,sans-serif;cursor:pointer">حاول تاني</button></div>';
+        var b = slot.querySelector('.hq-tsretry');
+        if (b) b.onclick = function () { slot.innerHTML = ''; renderTs(); };
+      }
       function renderTs() {
         if (!window.turnstile) { setTimeout(renderTs, 300); return; }
         var slot = card.querySelector('.hq-ts');
-        try { tsWidget = turnstile.render(slot, { sitekey: TS_KEY, callback: function (t) { tsToken = t; }, 'expired-callback': function () { tsToken = ''; } }); } catch (e) {}
+        if (!slot) return;
+        slot.innerHTML = '';
+        try {
+          tsWidget = turnstile.render(slot, {
+            sitekey: TS_KEY,
+            callback: function (t) { tsToken = t; },
+            'expired-callback': function () { tsToken = ''; },
+            'error-callback': function () { tsFailed(slot); return true; }
+          });
+        } catch (e) { tsFailed(slot); }
       }
       renderTs();
     }

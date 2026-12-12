@@ -32,10 +32,6 @@
     {
       "source": "/api/corner",
       "destination": "/api/content?__k=1"
-    },
-    {
-      "source": "/api/env",
-      "destination": "/api/site?__env=1"
     }
   ],
   "headers": [

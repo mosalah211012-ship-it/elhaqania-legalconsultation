@@ -39,9 +39,6 @@ var BAN_MSG='لم يصل المبلغ إلينا، وتم إيقاف حسابك 
 var sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 var $=function(s,r){return(r||document).querySelector(s)};
 var A=$('#stuApp'),TOKEN='',ME=null,TAB='daily',tsId=null,tsTok='',OWNER=false;
-/* HQ_TS_ENV: Turnstile only on the production build (VERCEL_ENV), never keyed off the hostname */
-var TS_ON=null;
-try{fetch('/api/env').then(function(r){return r.json()}).then(function(j){TS_ON=!(j&&j.turnstile===false)}).catch(function(){TS_ON=true})}catch(e){TS_ON=true}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function showBan(m){try{localStorage.setItem('hq_ban','1')}catch(e){}document.getElementById('banmsg').textContent=m||BAN_MSG;document.getElementById('hqBan').style.display='flex'}
 function clearBan(){try{localStorage.removeItem('hq_ban')}catch(e){}document.getElementById('hqBan').style.display='none'}
@@ -50,7 +47,7 @@ function dev(){var d=localStorage.getItem('hq_dev');if(!d){d=(crypto.randomUUID?
 function api(action,body){var h={'Content-Type':'application/json'};if(TOKEN)h.Authorization='Bearer '+TOKEN;body=Object.assign({action:action,dev:dev()},body||{});
  return fetch('/api/student',{method:'POST',headers:h,body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){if(r.status===403&&j.error==='banned'){showBan(j.message);throw new Error('banned')}j._s=r.status;return j})})}
 function msg(el,t,c){el.innerHTML='<div class="msg '+(c||'')+'">'+esc(t)+'</div>'}
-function ts(el){if(TS_ON===false){el.innerHTML='';return}if(TS_ON===null){setTimeout(function(){ts(el)},120);return}if(!window.turnstile){setTimeout(function(){ts(el)},500);return}tsTok='';el.innerHTML='';tsId=turnstile.render(el,{sitekey:TS_KEY,callback:function(t){tsTok=t},'expired-callback':function(){tsTok=''}})}
+function ts(el){if(!window.turnstile){setTimeout(function(){ts(el)},500);return}tsTok='';el.innerHTML='';tsId=turnstile.render(el,{sitekey:TS_KEY,callback:function(t){tsTok=t},'expired-callback':function(){tsTok=''}})}
 /* ---------- gate ---------- */
 function oerr(){var u=(location.hash||'')+'&'+(location.search||'');var m=/error_description=([^&]+)/.exec(u);if(!m)return'';var d='';try{d=decodeURIComponent(m[1].replace(/\+/g,' '))}catch(e){d=m[1]}try{history.replaceState(null,'',location.pathname+location.search.replace(/[?&](error|error_code|error_description)=[^&]*/g,'')+'#student')}catch(e){}
  if(/email/i.test(d))return'فيسبوك لم يرسل لنا بريدًا إلكترونيًا لحسابك، فلم يكتمل الدخول. سجّل بحساب جوجل أو بالبريد الإلكتروني.';return'تعذّر الدخول: '+d}

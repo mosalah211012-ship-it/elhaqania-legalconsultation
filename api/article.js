@@ -19,7 +19,15 @@ function readTemplate() {
 // Serves the article page with per-article title, description and image in the HTML head,
 // so Facebook, WhatsApp and other crawlers (which do not run JS) show a proper preview.
 
+// فيديو واحد بس لكل مقال، وبيتحط لما الفيديو يشرح نفس النقطة اللي في المقال.
+// مقال من غير فيديو بيفضل من غير بلوك: فيديو غلط أسوأ من مفيش فيديو.
+// كل الفيديوهات هنا عامة على القناة (بتظهر في RSS بتاع القناة = مش خاصة ومش unlisted).
 const VIDEOS = {
+  '1': 'r1bBHaZ2tzI', // ما هي نفقة العدة → نفقة العدة والمتعة للمطلقة
+  '5': 'OPYt9djKVRQ', // قائمة المنقولات → إمضاء الزوج على قائمة المنقولات
+  '16': 'i6C1NSpo0aA', // نصيب الزوجة والبنات في الميراث → نفس الموضوع
+  '17': 'OPYt9djKVRQ', // إمضاء الزوج على قائمة المنقولات → نفس الموضوع
+  '18': 'taCnQ8Oi_0I', // مصاريف المدرسة والنفقة → نفس الموضوع
   '19': 'cDqdRJjiaGA', '20': 'vIFAP-zM0hc', '21': '2VrQAMBys7I', '22': 'cV-Phhn3pzk',
   '23': '5XHDHNt1YWo', '24': 'r1bBHaZ2tzI', '25': 'IviveblVQpw'
 };
@@ -86,6 +94,8 @@ async function bodyExtra(a, url) {
     const titles = await videoTitles();
     const label = titles[vid] || plain(String(a.title_ar || ''), 70) || 'الفيديو المتعلق بالمقال';
     h += '<div style="background:#fff;border:1px solid #e3dccb;border-radius:14px;padding:12px 18px;margin-bottom:14px">' +
+      '<div style="font-weight:700;color:#0f2a47;font-size:.95rem">فيديو على نفس الموضوع</div>' +
+      '<div style="color:#6b7a8c;font-size:.8rem;margin:3px 0 7px">شرح مختصر لنفس النقطة على قناة الحقانية.</div>' +
       '<a href="https://www.youtube.com/watch?v=' + encodeURIComponent(vid) + '" target="_blank" rel="noopener" style="color:#0f2a47;font-weight:700;text-decoration:none">▶ ' + esc(label) + '</a></div>';
   }
   h += '<div style="background:#0f2a47;color:#fff;border-radius:14px;padding:18px 20px">' +

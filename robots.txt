@@ -22,6 +22,11 @@ Disallow: /temp/
 # مقالات الموقع بتفتح بـ ?id= فلازم تفضل مسموحة للفهرسة
 Disallow: /*.json$
 
+# ✅ صفحات المواد وصفحات الطلبة عامة ولازم تتزحف (12 ديسمبر 2026)
+# المسار الأطول هو اللي بيفوز في قواعد robots، فالأسطر دي بتسبق أي منع عام للـquery
+Allow: /subject
+Allow: /students
+
 # ✅ خريطة الموقع (مهم جداً لجوجل)
 Sitemap: https://elhaqania-legalconsultation.vercel.app/sitemap.xml
 

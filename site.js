@@ -80,7 +80,9 @@
     '@media(max-width:768px){body{padding-bottom:96px!important}.container{padding-bottom:88px!important}.hero-small,.hero{padding-bottom:26px}.hq-edit,.hq-adm{display:none!important}'+
     '.hq-call{display:none!important}'+
     '#hqChatBtn,.hq-chat-btn{display:none!important}'+
-    '.whatsapp-float{width:44px!important;height:44px!important;font-size:21px!important;bottom:12px!important;left:12px!important;right:auto!important}'+
+    '.whatsapp-float{width:40px!important;height:40px!important;font-size:19px!important;bottom:10px!important;left:10px!important;right:auto!important;box-shadow:0 3px 10px rgba(0,0,0,.18)!important}'+
+    '.calculator-section,.year-card,.subject-card,.memo,.card{padding-bottom:18px}'+
+    'body{padding-bottom:112px!important}'+
     '#hqChat{bottom:10px!important;left:8px!important;right:8px!important;width:auto!important;max-width:none!important}'+
     '.hq-mobile-actions{display:flex!important;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}'+
     '.hq-mobile-actions a,.hq-mobile-actions button{display:inline-flex;align-items:center;gap:8px;background:#0f2a47;color:#fff!important;border:0;border-radius:10px;padding:11px 16px;font:700 .9rem Cairo,Tahoma,sans-serif;text-decoration:none;cursor:pointer}'+

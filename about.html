@@ -77,6 +77,12 @@ footer { background: var(--dark); color: white; padding: 50px 8% 30px; text-alig
 .whatsapp-float { position: fixed; bottom: 25px; left: 25px; background: #25d366; color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; z-index: 9999; text-decoration: none; box-shadow: 0 4px 15px rgba(37,211,102,0.4); }
 .whatsapp-float:hover { transform: scale(1.1); }
 @media (max-width: 768px) { header { flex-direction: column; gap: 15px; } .nav-menu { justify-content: center; } .hero-small h1 { font-size: 1.5rem; } .container { padding: 30px 5%; } .about-section { grid-template-columns: 1fr; } }
+.tv-card { display: inline-flex; align-items: center; gap: 10px; margin: 14px 0 2px; padding: 9px 15px; border: 1px solid var(--gold, #b59461); border-radius: 12px; background: #fffdf7; text-decoration: none; max-width: 100%; }
+.tv-card:hover { background: #fdf7e9; }
+.tv-card i { color: #c4302b; font-size: 1.05rem; }
+.tv-card .tvl { display: block; font-size: 0.7rem; color: #8a7a55; }
+.tv-card .tvt { display: block; font-size: 0.88rem; color: var(--dark, #0f2a47); font-weight: 700; line-height: 1.6; }
+@media (max-width: 480px) { .tv-card { padding: 8px 12px; gap: 8px; } .tv-card .tvt { font-size: 0.82rem; } }
 </style>
 <meta property="og:image" content="https://jfa9qoskskljefrl.public.blob.vercel-storage.com/og-card-0Sh3IiYikRb9yjJDLLfGx3NOMcn2ln.jpg">
 <meta property="og:image:width" content="1200">
@@ -132,6 +138,13 @@ footer { background: var(--dark); color: white; padding: 50px 8% 30px; text-alig
     <div class="about-content">
       <h2 data-ar="الأستاذ محمد صلاح" data-en="Mr. Mohamed Salah" data-fr="M. Mohamed Salah">الأستاذ محمد صلاح</h2>
       <p data-ar="مؤسس مكتب الحقانية للإستشارات القانونية والأبحاث العلمية، محامٍ مصري متخصص في القضايا الجنائية والجنح، عضو اتحاد المحامين العرب، وحاصل على دبلومتين في القانون العام والعلوم الجنائية، وماجستير في القانون العام والجنائي." data-en="Founder of Haqania Legal Consultations & Scientific Research, Egyptian lawyer specializing in criminal cases, Member of the Arab Lawyers Union, holder of diplomas in public law and criminal sciences, and Master's in public and criminal law." data-fr="Fondateur du cabinet Haqania, avocat égyptien spécialisé en affaires pénales, Membre de l'Union des Avocats Arabes, titulaire de diplômes en droit public et sciences criminelles, et Master en droit.">مؤسس مكتب الحقانية للإستشارات القانونية والأبحاث العلمية، محامٍ مصري متخصص في القضايا الجنائية والجنح، عضو اتحاد المحامين العرب، وحاصل على دبلومتين في القانون العام والعلوم الجنائية، وماجستير في القانون العام والجنائي.</p>
+      <a class="tv-card" href="https://www.youtube.com/watch?v=Uha0375IuwQ" target="_blank" rel="noopener">
+        <i class="fab fa-youtube"></i>
+        <span>
+          <span class="tvl" data-ar="لقاء تليفزيوني — قناة الإسكندرية" data-en="TV interview — Alexandria Channel" data-fr="Interview télévisée — Chaîne d'Alexandrie">لقاء تليفزيوني — قناة الإسكندرية</span>
+          <span class="tvt" data-ar="الأستاذ محمد صلاح في برنامج «إسكندرية اليوم» مع نادية نصر الدين" data-en="Mohamed Salah on “Iskandariya El-Youm” with Nadia Nasr El-Din" data-fr="Mohamed Salah dans « Iskandariya El-Youm » avec Nadia Nasr El-Din">الأستاذ محمد صلاح في برنامج «إسكندرية اليوم» مع نادية نصر الدين</span>
+        </span>
+      </a>
       <ul class="about-features">
         <li><i class="fas fa-check-circle"></i> <span data-ar="خبرة عملية في النزاعات الواقعية" data-en="Practical experience in real disputes" data-fr="Expérience pratique dans les litiges réels">خبرة عملية في النزاعات الواقعية</span></li>
         <li><i class="fas fa-check-circle"></i> <span data-ar="فهم قانوني دقيق للنصوص والتطبيقات" data-en="Accurate legal understanding of texts and applications" data-fr="Compréhension juridique précise des textes et applications">فهم قانوني دقيق للنصوص والتطبيقات</span></li>

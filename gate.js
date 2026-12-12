@@ -1,7 +1,14 @@
-/* ركن الطلبة gate: everything inside the corner needs a session.
-   Logged-out visitors are sent to the corner's login and returned to what they clicked. */
+/* ركن الطلبة gate — in-page floating login card.
+   A logged-out visitor stays exactly where they are: the page is locked behind a
+   dismissible login card that sits on top of the same URL. No redirect, no
+   back-navigation, no login form at the top of another page. After signing in the
+   page reloads in place and the content they came for is right there. */
 (function () {
   var KEY = 'sb-vjzhmbdkrsanzmedremg-auth-token';
+  var SB_URL = 'https://vjzhmbdkrsanzmedremg.supabase.co';
+  var SB_KEY = 'sb_publishable_S7_fqWmzfh-SfpaC5oQ5sg_2JG7Av4D';
+  var TS_KEY = '0x4AAAAAAGWKJsI0Vbxjc7ar';
+
   function hasSession() {
     try { if (localStorage.getItem('hq_adm') === '1' && localStorage.getItem('hq_t')) return true; } catch (e) {}
     try {
@@ -14,6 +21,167 @@
     } catch (e) { return false; }
   }
   if (hasSession()) return;
-  var ret = location.pathname + location.search;
-  location.replace('/students?login=1&return=' + encodeURIComponent(ret));
+
+  /* lock the page from the first paint so nothing flashes before the card is ready */
+  document.documentElement.className += ' hq-gated';
+
+  var CSS =
+    'html.hq-gated body{overflow:hidden!important}' +
+    'html.hq-gated body > *:not(#hqGate){visibility:hidden!important}' +
+    '#hqGate{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;' +
+    'background:rgba(9,18,30,.78);font-family:Cairo,Tahoma,sans-serif;direction:rtl;visibility:visible!important}' +
+    '#hqGate *{box-sizing:border-box;visibility:visible!important}' +
+    '#hqGate .hq-card{background:#fff;border-radius:18px;width:100%;max-width:430px;max-height:92vh;overflow:auto;padding:22px 20px 18px;' +
+    'box-shadow:0 24px 70px rgba(0,0,0,.35);position:relative;border-top:4px solid #b59461}' +
+    '#hqGate .hq-x{position:absolute;top:10px;left:10px;width:34px;height:34px;border:0;border-radius:50%;background:#f1f2f4;color:#41505f;font-size:20px;line-height:1;cursor:pointer}' +
+    '#hqGate h3{margin:2px 0 6px;color:#0f2a47;font-size:1.15rem;text-align:center}' +
+    '#hqGate p.hq-sub{margin:0 0 14px;color:#66707b;font-size:.85rem;line-height:1.8;text-align:center}' +
+    '#hqGate .hq-tabs{display:flex;gap:8px;margin:0 0 14px}' +
+    '#hqGate .hq-tabs button{flex:1;border:1.5px solid #b59461;background:#fff;color:#7d6238;padding:9px;border-radius:11px;font:700 .9rem Cairo,Tahoma,sans-serif;cursor:pointer}' +
+    '#hqGate .hq-tabs button.on{background:#b59461;color:#fff}' +
+    '#hqGate label{display:block;font-size:.82rem;color:#44505c;margin:10px 0 5px}' +
+    '#hqGate input{width:100%;padding:11px 12px;border:1px solid #dfe3e8;border-radius:10px;font:400 .95rem Cairo,Tahoma,sans-serif;background:#fbfcfd}' +
+    '#hqGate input:focus{outline:0;border-color:#b59461;background:#fff}' +
+    '#hqGate .hq-ts{margin:12px 0 4px;min-height:65px;display:flex;justify-content:center}' +
+    '#hqGate .hq-go{width:100%;margin-top:10px;border:0;border-radius:11px;background:#0f2a47;color:#fff;padding:12px;font:700 1rem Cairo,Tahoma,sans-serif;cursor:pointer}' +
+    '#hqGate .hq-go[disabled]{opacity:.6;cursor:default}' +
+    '#hqGate .hq-google{width:100%;margin-top:8px;border:1px solid #dfe3e8;border-radius:11px;background:#fff;color:#0f2a47;padding:11px;font:700 .9rem Cairo,Tahoma,sans-serif;cursor:pointer}' +
+    '#hqGate .hq-msg{margin-top:10px;font-size:.85rem;line-height:1.8;padding:9px 11px;border-radius:9px;display:none}' +
+    '#hqGate .hq-msg.e{display:block;background:#fdecec;color:#a32222;border:1px solid #f3c6c6}' +
+    '#hqGate .hq-msg.ok{display:block;background:#eaf7ee;color:#1d6b39;border:1px solid #bfe3cb}' +
+    '#hqGate .hq-fine{margin:12px 0 0;font-size:.76rem;color:#8a939c;text-align:center;line-height:1.7}' +
+    '#hqGate .hq-lock{text-align:center}' +
+    '#hqGate .hq-lock .ic{font-size:2.2rem;line-height:1;margin-bottom:8px}' +
+    '#hqGate .hq-lock h3{margin-bottom:8px}' +
+    '#hqGate .hq-lock p{color:#66707b;font-size:.87rem;line-height:1.9;margin:0 0 16px}' +
+    '#hqGate .hq-open{border:0;border-radius:11px;background:#b59461;color:#fff;padding:12px 26px;font:700 1rem Cairo,Tahoma,sans-serif;cursor:pointer}' +
+    '@media(max-width:480px){#hqGate{align-items:flex-end;padding:0}#hqGate .hq-card{max-width:none;border-radius:18px 18px 0 0;max-height:88vh;padding-bottom:24px}}';
+
+  function el(tag, cls, html) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html != null) e.innerHTML = html;
+    return e;
+  }
+  function msg(box, text, kind) {
+    box.className = 'hq-msg ' + (kind || '');
+    box.textContent = text;
+  }
+  function loadScript(src, cb) {
+    var s = document.createElement('script');
+    s.src = src; s.async = true; s.onload = cb; s.onerror = cb;
+    document.head.appendChild(s);
+  }
+
+  function boot() {
+    var style = el('style');
+    style.textContent = CSS;
+    document.head.appendChild(style);
+
+    var root = el('div'); root.id = 'hqGate';
+    document.body.appendChild(root);
+
+    var sb = null, tsToken = '', tsWidget = null, mode = 'login', open = true;
+
+    function showLock() {
+      root.innerHTML = '';
+      var card = el('div', 'hq-card hq-lock',
+        '<div class="ic">🔒</div>' +
+        '<h3>المحتوى ده لطلبة ركن الطلبة</h3>' +
+        '<p>سجّل دخولك وانت هتفضل في نفس الصفحة، وهترجع لنفس المكان بعد الدخول.</p>' +
+        '<button class="hq-open" type="button">سجّل دخولك</button>');
+      root.appendChild(card);
+      card.querySelector('.hq-open').onclick = function () { open = true; showForm(); };
+    }
+
+    function showForm() {
+      root.innerHTML = '';
+      var card = el('div', 'hq-card');
+      card.innerHTML =
+        '<button class="hq-x" type="button" aria-label="إغلاق">×</button>' +
+        '<h3>' + (mode === 'signup' ? 'حساب جديد' : 'تسجيل الدخول') + '</h3>' +
+        '<p class="hq-sub">سجّل دخولك تكمل — الصفحة اللي انت عليها هتفضل زي ما هي.</p>' +
+        '<div class="hq-tabs"><button type="button" data-m="login" class="' + (mode === 'login' ? 'on' : '') + '">دخول</button>' +
+        '<button type="button" data-m="signup" class="' + (mode === 'signup' ? 'on' : '') + '">حساب جديد</button></div>' +
+        (mode === 'signup' ? '<label>الاسم (الأول والأخير)</label><input class="hq-name" type="text" autocomplete="name">' : '') +
+        '<label>البريد الإلكتروني</label><input class="hq-mail" type="email" dir="ltr" autocomplete="email">' +
+        '<label>كلمة المرور</label><input class="hq-pw" type="password" dir="ltr" autocomplete="' + (mode === 'signup' ? 'new-password' : 'current-password') + '">' +
+        '<div class="hq-ts"></div>' +
+        '<button class="hq-go" type="button">' + (mode === 'signup' ? 'إنشاء الحساب' : 'دخول') + '</button>' +
+        '<button class="hq-google" type="button">الدخول بحساب جوجل</button>' +
+        '<div class="hq-msg"></div>' +
+        '<p class="hq-fine">بالتسجيل أنت توافق على <a href="/terms" target="_blank">الشروط</a> و<a href="/privacy" target="_blank">سياسة الخصوصية</a>.</p>';
+      root.appendChild(card);
+
+      var box = card.querySelector('.hq-msg');
+      var go = card.querySelector('.hq-go');
+
+      card.querySelector('.hq-x').onclick = function () { open = false; showLock(); };
+      card.querySelectorAll('.hq-tabs button').forEach(function (b) {
+        b.onclick = function () { mode = b.dataset.m; showForm(); };
+      });
+      card.querySelector('.hq-google').onclick = function () {
+        if (!sb) { msg(box, 'جاري التحميل، جرّب بعد لحظة.', 'e'); return; }
+        sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.href } });
+      };
+      go.onclick = function () {
+        if (!sb) { msg(box, 'جاري التحميل، جرّب بعد لحظة.', 'e'); return; }
+        var mail = card.querySelector('.hq-mail').value.trim();
+        var pw = card.querySelector('.hq-pw').value;
+        var nm = card.querySelector('.hq-name') ? card.querySelector('.hq-name').value.trim().replace(/\s+/g, ' ') : '';
+        if (!mail || pw.length < 8) { msg(box, 'اكتب البريد وكلمة مرور من 8 أحرف على الأقل.', 'e'); return; }
+        if (mode === 'signup' && (nm.split(' ').length < 2 || nm.length < 5)) { msg(box, 'اكتب اسمك الحقيقي: الاسم الأول والأخير.', 'e'); return; }
+        if (!tsToken) { msg(box, 'استنى ثانية لحد ما التحقق يخلص، وبعدها اضغط تاني.', 'e'); return; }
+        go.disabled = true; msg(box, 'لحظة…', '');
+        var cap = { captchaToken: tsToken };
+        var p = mode === 'signup'
+          ? sb.auth.signUp({ email: mail, password: pw, options: { data: { full_name: nm }, emailRedirectTo: location.href, captchaToken: tsToken } })
+          : sb.auth.signInWithPassword({ email: mail, password: pw, options: cap });
+        p.then(function (r) {
+          if (r.error) {
+            go.disabled = false;
+            msg(box, mode === 'signup' ? ('تعذّر إنشاء الحساب: ' + r.error.message) : 'البريد أو كلمة المرور غير صحيحة، أو لم تفعّل بريدك بعد.', 'e');
+            if (tsWidget && window.turnstile) { try { turnstile.reset(tsWidget); tsToken = ''; } catch (e) {} }
+            return;
+          }
+          if (mode === 'signup') {
+            go.disabled = false;
+            msg(box, 'تم إنشاء الحساب. افتح بريدك واضغط رابط التفعيل، وبعدها سجّل الدخول من هنا.', 'ok');
+            return;
+          }
+          msg(box, 'تمام، بندخّلك…', 'ok');
+          location.reload();
+        }).catch(function () {
+          go.disabled = false;
+          msg(box, 'حصلت مشكلة في الاتصال، جرّب تاني.', 'e');
+        });
+      };
+
+      /* Turnstile (Supabase refuses a sign-in without its token) */
+      function renderTs() {
+        if (!window.turnstile) { setTimeout(renderTs, 300); return; }
+        var slot = card.querySelector('.hq-ts');
+        try { tsWidget = turnstile.render(slot, { sitekey: TS_KEY, callback: function (t) { tsToken = t; }, 'expired-callback': function () { tsToken = ''; } }); } catch (e) {}
+      }
+      renderTs();
+    }
+
+    /* supabase client: also catches the OAuth/hash return and reloads once the session lands */
+    loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', function () {
+      if (!window.supabase) return;
+      sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+      sb.auth.getSession().then(function (r) {
+        if (r && r.data && r.data.session) { location.reload(); return; }
+        sb.auth.onAuthStateChange(function (ev, s) {
+          if (ev === 'SIGNED_IN' && s) location.reload();
+        });
+      });
+    });
+    loadScript('https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit', function () {});
+
+    showForm();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 })();

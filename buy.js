@@ -86,8 +86,51 @@
       var m = r.j;
       var order = (m.orders || [])[0] || null;
       render(el, m, order);
+      if (location.hash === '#buyBox') setTimeout(function () {
+        try { el.scrollIntoView({ block: 'start' }); } catch (e) {}
+      }, 200);
     }).catch(function () {
       el.innerHTML = '<h3>اطلب المذكرة</h3><p>حصلت مشكلة في الاتصال. حدّث الصفحة وجرّب تاني.</p>';
+    });
+  }
+
+  /* اسم وموبايل بس، لأن الطلب محتاجهم عشان النسخة تطلع باسم الطالب.
+     بنسألهم هنا في نفس المكان بدل ما نبعته لصفحة تانية. */
+  function profileStep(el, m, retry) {
+    el.innerHTML = '<h3>قبل الطلب: اسمك ورقمك</h3>' +
+      '<p class="hqb-small">النسخة بتطلع باسمك، والمكتب بيحتاج رقمك للتواصل لو حصل حاجة في التحويل.</p>' +
+      '<label>الاسم (الأول والأخير)</label><input type="text" class="hqb-name" value="' + esc(m.me && m.me.name) + '">' +
+      '<label>رقم الموبايل</label><input type="text" class="hqb-mob" dir="ltr" value="' + esc(m.me && m.me.mobile) + '" placeholder="01xxxxxxxxx">' +
+      '<div class="hqb-msg"></div>' +
+      '<button type="button" class="hqb-go hqb-save">حفظ وكمّل الطلب</button>';
+    var box = el.querySelector('.hqb-msg');
+    el.querySelector('.hqb-save').onclick = function () {
+      var btn = this;
+      var name = el.querySelector('.hqb-name').value.replace(/\s+/g, ' ').trim();
+      var mob = el.querySelector('.hqb-mob').value.replace(/[^0-9+]/g, '');
+      if (name.split(' ').length < 2 || name.length < 5) { msg(box, 'اكتب اسمك الأول والأخير.', 'e'); return; }
+      if (!/^\+?[0-9]{8,15}$/.test(mob)) { msg(box, 'رقم الموبايل مش مظبوط.', 'e'); return; }
+      btn.disabled = true;
+      msg(box, 'بنحفظ…', 'info');
+      api('profile_save', { profile: { name: name, mobile: mob, whatsapp_no: mob } }).then(function (r) {
+        if (r.j && r.j.error) { btn.disabled = false; msg(box, 'تعذّر الحفظ، جرّب تاني.', 'e'); return; }
+        retry();
+      }).catch(function () { btn.disabled = false; msg(box, 'تعذّر الاتصال، جرّب تاني.', 'e'); });
+    };
+  }
+
+  function startOrder(el, m) {
+    el.innerHTML = '<h3>مذكرة المواريث</h3><p class="hqb-small" style="text-align:center">لحظة…</p>';
+    api('order_start').then(function (r) {
+      if (r.j && r.j.order) { render(el, m, r.j.order); return; }
+      var e = r.j && r.j.error;
+      if (e === 'need_profile') { profileStep(el, m, function () { startOrder(el, m); }); return; }
+      render(el, m, null);
+      var box = el.querySelector('.hqb-msg');
+      msg(box, e === 'owned' ? 'عندك المذكرة بالفعل — افتحها من ركن الطلبة.' : 'حاول بعد لحظة.', 'e');
+    }).catch(function () {
+      render(el, m, null);
+      msg(el.querySelector('.hqb-msg'), 'تعذّر الاتصال، جرّب تاني.', 'e');
     });
   }
 
@@ -100,17 +143,9 @@
         '<p>ملف PDF على ورق المكتب، باسمك وكودك، والتحميل بيقفل بعد ٣ مرات.</p>' +
         '<p>الثمن: <b>' + esc(price) + ' جنيهًا</b> (تُضاف قروش مميزة لطلبك عشان نعرف تحويلك).</p>' +
         '<button type="button" class="hqb-start">اطلب المذكرة</button><div class="hqb-msg"></div>';
-      el.querySelector('.hqb-start').onclick = function () {
-        var btn = this, box = el.querySelector('.hqb-msg');
-        btn.disabled = true;
-        msg(box, 'لحظة…', 'info');
-        api('order_start').then(function (r) {
-          if (r.j && r.j.order) { render(el, m, r.j.order); return; }
-          btn.disabled = false;
-          var e = r.j && r.j.error;
-          msg(box, e === 'owned' ? 'عندك المذكرة بالفعل — افتحها من ركن الطلبة.' : 'حاول بعد لحظة.', 'e');
-        }).catch(function () { btn.disabled = false; msg(box, 'تعذّر الاتصال، جرّب تاني.', 'e'); });
-      };
+      var startBtn = el.querySelector('.hqb-start');
+      var startBox = el.querySelector('.hqb-msg');
+      startBtn.onclick = function () { startOrder(el, m); };
       return;
     }
 

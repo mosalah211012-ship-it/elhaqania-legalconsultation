@@ -156,7 +156,8 @@ module.exports = async function handler(req, res) {
         },
         orders: orders.map(o => ({ id: o.id, code: o.code || '', status: o.status, amount: o.amount, created: o.created, dl_left: o.dl_left, delivery: o.delivery || '', delivery_choice: o.delivery_choice || 'pdf', copies: o.copies || 0, ship: o.ship || null, paper_status: o.paper_status || 'none', paid_amount: o.paid_amount || '' })),
         gen: { level: gen.level, streak: gen.streak, solved: gen.solved || 0, correct: gen.correct || 0 },
-        price: NOTES_PRICE, pay: PAY_METHODS, years: YEARS, subjects: SUBJECTS
+        price: NOTES_PRICE, pay: PAY_METHODS, years: YEARS, subjects: SUBJECTS,
+        ship_hint: (orders[0] && orders[0].ship) ? { gov: orders[0].ship.gov || '', city: orders[0].ship.city || '' } : { gov: '', city: '' }
       });
     }
     if (action === 'profile_save') {
@@ -376,11 +377,9 @@ module.exports = async function handler(req, res) {
       let copies = parseInt(b.copies, 10);
       if (!(copies >= 1)) copies = 1;
       if (copies > 10) copies = 10;
-      if (wantPaper) {
-        if (!ship.gov) return L.send(res, 400, { error: 'gov' });
-        if (!ship.city) return L.send(res, 400, { error: 'city' });
-        if (!ship.street) return L.send(res, 400, { error: 'street' });
-      }
+      if (!ship.gov) return L.send(res, 400, { error: 'gov' });
+      if (!ship.city) return L.send(res, 400, { error: 'city' });
+      if (wantPaper && !ship.street) return L.send(res, 400, { error: 'street' });
       const all = await L.getAll('orders');
       const used = new Set(all.filter(o => o.status === 'awaiting' || o.status === 'provisional').map(o => o.amount));
       let amt = null;

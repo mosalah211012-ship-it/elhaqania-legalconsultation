@@ -154,7 +154,7 @@ module.exports = async function handler(req, res) {
           consent: !!me.consent, photo: me.photo || '',
           profile: { done: doneCount, total: 5, fields: done }
         },
-        orders: orders.map(o => ({ id: o.id, code: o.code || '', status: o.status, amount: o.amount, created: o.created, dl_left: o.dl_left, delivery: o.delivery || '' })),
+        orders: orders.map(o => ({ id: o.id, code: o.code || '', status: o.status, amount: o.amount, created: o.created, dl_left: o.dl_left, delivery: o.delivery || '', delivery_choice: o.delivery_choice || 'pdf', copies: o.copies || 0, ship: o.ship || null, paper_status: o.paper_status || 'none', paid_amount: o.paid_amount || '' })),
         gen: { level: gen.level, streak: gen.streak, solved: gen.solved || 0, correct: gen.correct || 0 },
         price: NOTES_PRICE, pay: PAY_METHODS, years: YEARS, subjects: SUBJECTS
       });
@@ -363,13 +363,41 @@ module.exports = async function handler(req, res) {
       const open = (await L.getAll('orders')).filter(o => o.uid === uid && (o.status === 'awaiting'));
       if (open.length) return L.send(res, 200, { order: pubOrder(open[0]) });
       if (await hasNotes(uid)) return L.send(res, 400, { error: 'owned' });
+      /* التسليم: PDF بس، أو PDF + نسخة ورقية. لو ورقي لازم عنوان كامل وعدد نسخ.
+         العنوان بيتحفظ على الطلب نفسه (snapshot) عشان تعديل البروفايل بعدين ما يغيّرش طلب قديم. */
+      const wantPaper = String(b.want_paper || '') === '1' || String(b.delivery_choice || '') === 'pdf_paper';
+      const ship = {
+        gov: clean(b.gov, 60),
+        city: clean(b.city, 60),
+        street: clean(b.street, 160),
+        building: clean(b.building, 60),
+        landmark: clean(b.landmark, 120)
+      };
+      let copies = parseInt(b.copies, 10);
+      if (!(copies >= 1)) copies = 1;
+      if (copies > 10) copies = 10;
+      if (wantPaper) {
+        if (!ship.gov) return L.send(res, 400, { error: 'gov' });
+        if (!ship.city) return L.send(res, 400, { error: 'city' });
+        if (!ship.street) return L.send(res, 400, { error: 'street' });
+      }
       const all = await L.getAll('orders');
       const used = new Set(all.filter(o => o.status === 'awaiting' || o.status === 'provisional').map(o => o.amount));
       let amt = null;
       for (let i = 0; i < 60; i++) { const c = (150 + (1 + crypto.randomInt(0, 99)) / 100).toFixed(2); if (!used.has(c)) { amt = c; break; } }
       if (!amt) return L.send(res, 503, { error: 'busy' });
       const taken = new Set(all.map(x => x.code).filter(Boolean));
-      const o = { id: 'o' + Date.now().toString(36) + rid(3), uid, name: me.name, email: me.email, amount: amt, status: 'awaiting', created: new Date(now).toISOString(), txn: '', shot: '', dl_left: 3, code: newCode(taken), delivery: '' };
+      const o = {
+        id: 'o' + Date.now().toString(36) + rid(3), uid,
+        name: me.name, email: me.email, mobile: me.mobile || '', whatsapp_no: me.whatsapp_no || '', whatsapp: me.whatsapp !== false,
+        amount: amt, status: 'awaiting', created: new Date(now).toISOString(),
+        txn: '', shot: '', dl_left: 3, code: newCode(taken),
+        delivery: '', delivery_choice: wantPaper ? 'pdf_paper' : 'pdf',
+        copies: wantPaper ? copies : 0,
+        ship: wantPaper ? ship : null,
+        paper_status: wantPaper ? 'pending' : 'none',
+        paper_by: '', paper_at: ''
+      };
       await putItem('orders', o);
       return L.send(res, 200, { order: pubOrder(o) });
     }
@@ -409,7 +437,7 @@ module.exports = async function handler(req, res) {
   }
 };
 
-function pubOrder(o) { return { id: o.id, code: o.code || '', amount: o.amount, status: o.status, dl_left: o.dl_left, delivery: o.delivery || '', free: !!o.free, award: o.award || '', subject: o.subject || '' }; }
+function pubOrder(o) { return { id: o.id, code: o.code || '', amount: o.amount, status: o.status, dl_left: o.dl_left, delivery: o.delivery || '', free: !!o.free, award: o.award || '', subject: o.subject || '', delivery_choice: o.delivery_choice || 'pdf', copies: o.copies || 0, ship: o.ship || null, paper_status: o.paper_status || 'none' }; }
 
 // winner of the last completed week (week runs Saturday -> Friday, Cairo)
 async function awardState(uid, now) {

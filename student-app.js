@@ -188,18 +188,12 @@ var VIEW={
   p.querySelectorAll('[data-x]').forEach(function(a){a.onclick=function(e){e.preventDefault();var t=prompt('سبب الإبلاغ');if(t!==null)api('report',{id:a.dataset.x,kind:a.dataset.k,reason:t}).then(function(){alert('تم الإبلاغ، شكرًا')})}})})},
  notes:function(p){api('me').then(function(m){
   var h='<div class="card"><h2>فصل تجريبي مجاني</h2><p class="small">للقراءة فقط من المذكرة الكاملة.</p><div class="sample" id="smp">'+[1,2,3,4,5,6,7].map(function(i){return'<img src="/assets/sample/p'+i+'.webp" alt="" draggable="false" loading="lazy">'}).join('')+'</div></div>';
-  h+='<div class="card"><h2>مذكرة المواريث (PDF على ورق المكتب)</h2><p>الثمن: <b>'+m.price+' جنيهًا</b> (تُضاف قروش مميزة لطلبك).</p><div id="ord"></div></div>';
-  p.innerHTML=h;var o=m.orders[0];
-  (function r(o){var d=$('#ord');
-   if(!o||o.status==='rejected'){d.innerHTML='<button class="btn g" id="os">ابدأ الشراء</button><div id="om"></div>';$('#os').onclick=function(){api('order_start').then(function(x){if(x.order)r(x.order);else msg($('#om'),x.error==='owned'?'عندك المذكرة بالفعل':x.error==='owner_preview'?'معاينة المالك: الشراء غير متاح':'حاول بعد قليل','e')})};return}
-   if(o.status==='awaiting'){d.innerHTML='<div class="msg"><p>حوّل <b dir="ltr">'+esc(o.amount)+'</b> جنيهًا بالضبط (بنفس القروش) على رقم <b dir="ltr">'+esc(m.pay.number)+'</b> ('+esc(m.pay.methods.join(' أو '))+').</p><p class="small">المبلغ مميز لطلبك، لا تغيّره. بعد التحويل أدخل رقم العملية وارفع لقطة شاشة التحويل.</p></div>رقم العملية (المرجع)<input id="ot" dir="ltr">المبلغ الذي حوّلته<input id="op" dir="ltr" value="'+esc(o.amount)+'">لقطة شاشة التحويل<input id="of" type="file" accept="image/*"><div id="om"></div><button class="btn g" id="osub">إرسال</button>';
-    $('#osub').onclick=function(){var f=$('#of').files[0],box=$('#om');if(!f){msg(box,'ارفع لقطة الشاشة','e');return}if(f.size>6e6){msg(box,'الصورة أكبر من 6 ميجا','e');return}
-     msg(box,'جاري الرفع...');$('#osub').disabled=true;
-     import('https://esm.sh/@vercel/blob@1.0.2/client').then(function(mod){return mod.upload('pay-'+o.id+'.'+((f.type.split('/')[1]||'jpg').replace(/[^a-z0-9]/g,'')),f,{access:'public',handleUploadUrl:'/api/upload',clientPayload:'S:'+TOKEN})}).then(function(b){
-      return api('order_paid',{order:o.id,txn:$('#ot').value,paid_amount:$('#op').value,shot:b.url})}).then(function(x){
-      if(x.ok)r(x.order);else{$('#osub').disabled=false;msg(box,{txn:'رقم العملية غير صحيح',amount_mismatch:'المبلغ لا يطابق المبلغ المطلوب بالقروش',expired:'انتهت مهلة الطلب، ابدأ طلبًا جديدًا',shot:'الصورة غير صالحة',txn_used:'رقم العملية هذا مستخدم من قبل'}[x.error]||'تعذّر الإرسال','e')}}).catch(function(e){if(String(e.message)!=='banned'){$('#osub').disabled=false;msg(box,'تعذّر الرفع، حاول مرة أخرى','e')}})};return}
-   d.innerHTML='<div class="msg ok">'+(o.status==='approved'?'تم اعتماد الدفع.':'تم استلام بيانات الدفع، والتحميل متاح الآن. يراجع المكتب وصول المبلغ.')+'</div><p>روابط التحميل المتبقية: <b>'+o.dl_left+'</b> (كل رابط يعمل مرة واحدة ولمدة 15 دقيقة، والنسخة تحمل اسمك).</p><button class="btn g" id="odl"'+(o.dl_left<1?' disabled':'')+'>تحميل المذكرة</button><div id="om"></div>';
-   $('#odl').onclick=function(){api('download',{order:o.id}).then(function(x){if(x.url){location.href=x.url;o.dl_left=x.left;setTimeout(function(){r(o)},1500)}else msg($('#om'),'لا توجد روابط متبقية، تواصل مع المكتب','e')})}})(o)})},
+  h+='<div class="card"><h2>مذكرة المواريث (PDF على ورق المكتب)</h2><p>الثمن: <b>'+m.price+' جنيهًا</b> (تُضاف قروش مميزة لطلبك).</p><div id="buyBox"></div></div>';
+  p.innerHTML=h;
+  var box=document.getElementById('buyBox');
+  if(box&&window.HQ_BUY)window.HQ_BUY.mount(box);
+  else if(box)box.innerHTML='<p class="small">حدّث الصفحة عشان تفتح شاشة الطلب.</p>';
+ })},
  profile:function(p){profileForm(0)},
  memos:function(p){memosView(p)}
 };

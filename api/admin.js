@@ -38,6 +38,7 @@ async function boardRows() {
   const yearAr = { first: 'الفرقة الأولى', second: 'الفرقة الثانية', third: 'الفرقة الثالثة', fourth: 'الفرقة الرابعة', grad: 'دراسات عليا' };
   const payAr = { awaiting: 'لسه محتاج يدفع', provisional: 'مدفوع - بيتأكد', approved: 'مدفوع ومتأكد', rejected: 'مرفوض', cheat: 'لم يصل' };
   const delAr = { pdf: 'حمّل PDF', paper: 'استلم ورقي' };
+  const paperAr = { none: 'مش مطلوب', pending: 'مستني التسليم', delivered: 'اتسلّم' };
   const byUid = {};
   orders.forEach(o => { const k = String(o.uid || ''); (byUid[k] = byUid[k] || []).push(o); });
   const rows = [];
@@ -65,7 +66,17 @@ async function boardRows() {
       ordered: L.fmtDate(o.created),
       delivery: delAr[o.delivery] || 'لسه مستلمش',
       status: o.status || '',
-      dl_left: o.dl_left
+      dl_left: o.dl_left,
+      want: o.delivery_choice === 'pdf_paper' ? 'PDF + ورقي' : 'PDF',
+      copies: o.copies || 0,
+      gov: (o.ship && o.ship.gov) || '',
+      city: (o.ship && o.ship.city) || '',
+      street: (o.ship && o.ship.street) || '',
+      building: (o.ship && o.ship.building) || '',
+      landmark: (o.ship && o.ship.landmark) || '',
+      paper: paperAr[o.paper_status || (o.delivery_choice === 'pdf_paper' ? 'pending' : 'none')] || '',
+      paper_by: o.paper_by || '',
+      paper_at: o.paper_at ? L.fmtDate(o.paper_at) : ''
     })));
   });
   rows.sort((a, b) => String(b.ordered || b.registered).localeCompare(String(a.ordered || a.registered)));
@@ -306,6 +317,13 @@ module.exports = async function handler(req, res) {
       if (op === 'approve' || op === 'confirm') { o.status = 'approved'; o.approved_at = new Date().toISOString(); if (!o.dl_left) o.dl_left = 3; }
       else if (op === 'paper') { o.delivery = 'paper'; }
       else if (op === 'reset_delivery') { o.delivery = ''; }
+      else if (op === 'paper_done') {
+        o.paper_status = 'delivered'; o.delivery = 'paper';
+        o.paper_by = L.clean(b.by, 60) || 'المكتب';
+        o.paper_at = new Date().toISOString();
+      }
+      else if (op === 'paper_pending') { o.paper_status = 'pending'; o.delivery = ''; o.paper_by = ''; o.paper_at = ''; }
+      else if (op === 'paper_none') { o.paper_status = 'none'; o.delivery = ''; o.paper_by = ''; o.paper_at = ''; }
       else if (op === 'reject') { o.status = 'rejected'; if (o.txn) await L.cmd('DEL', 'txn:' + String(o.txn).toLowerCase()); }
       else if (op === 'reset_dl') { o.dl_left = 3; }
       else if (op === 'cheat') {
@@ -382,9 +400,11 @@ module.exports = async function handler(req, res) {
     }
     if (action === 'board_csv') {
       const rows = await boardRows();
-      const head = ['الاسم التلاتي', 'الموبايل', 'عليه واتساب؟', 'الإيميل', 'العنوان', 'الفرقة', 'المواد', 'تاريخ التسجيل', 'الكود', 'حالة الدفع', 'تاريخ الطلب', 'طريقة التسليم'];
+      const head = ['الاسم التلاتي', 'الموبايل', 'عليه واتساب؟', 'الإيميل', 'العنوان', 'الفرقة', 'المواد', 'تاريخ التسجيل', 'الكود', 'حالة الدفع', 'تاريخ الطلب', 'طريقة التسليم',
+        'نوع الطلب', 'عدد النسخ الورقية', 'المحافظة', 'المدينة', 'الشارع', 'رقم العمارة', 'علامة مميزة', 'حالة النسخة الورقية', 'سلّمها', 'تاريخ التسليم الورقي'];
       const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-      const lines = [head.map(q).join(',')].concat(rows.map(r => [r.name, r.mobile, r.whatsapp, r.email, r.address, r.year, r.subjects, r.registered, r.code, r.pay, r.ordered, r.delivery].map(q).join(',')));
+      const lines = [head.map(q).join(',')].concat(rows.map(r => [r.name, r.mobile, r.whatsapp, r.email, r.address, r.year, r.subjects, r.registered, r.code, r.pay, r.ordered, r.delivery,
+        r.want, r.copies, r.gov, r.city, r.street, r.building, r.landmark, r.paper, r.paper_by, r.paper_at].map(q).join(',')));
       const csv = '\ufeff' + lines.join('\r\n');
       res.statusCode = 200;
       res.setHeader('Content-Type', 'text/csv; charset=utf-8');

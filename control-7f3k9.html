@@ -232,7 +232,7 @@ const EXT={
  async board(){const d=await api({action:'board'});const rows=d.rows||[];const st={awaiting:'wait',provisional:'wait',approved:'ok',rejected:'no',cheat:'no'};
   const cell='padding:6px;border-bottom:1px solid #eee;white-space:nowrap';
   V().innerHTML=`<div class="card row"><div style="flex:1"><b>الطلبات (${rows.length})</b><div class="muted">كل صف = طلب مذكرة. اللي سجل ولسه طلبش بيظهر بصف من غير كود.</div></div><button class="b g" id="csvb">تنزيل الشيت (CSV)</button></div>
-  <div class="card" style="overflow-x:auto"><table style="width:100%;min-width:1080px;border-collapse:collapse;font-size:.85rem"><thead><tr>${['الاسم التلاتي','الموبايل','واتساب','الإيميل','العنوان','الفرقة','المواد','الكود','الدفع','الطلب','التسليم','إجراءات'].map(h=>`<th style="text-align:start;padding:6px;border-bottom:2px solid #b59461">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>
+  <div class="card" style="overflow-x:auto"><table style="width:100%;min-width:1080px;border-collapse:collapse;font-size:.85rem"><thead><tr>${['الاسم التلاتي','الموبايل','واتساب','الإيميل','العنوان','الفرقة','المواد','الكود','الدفع','الطلب','نوع الطلب','عدد النسخ','المحافظة','المدينة','الشارع','العمارة','علامة مميزة','حالة الورقي','سلّمها','تاريخ التسليم','إجراءات'].map(h=>`<th style="text-align:start;padding:6px;border-bottom:2px solid #b59461">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>
    <td style="${cell}">${esc(r.name||'-')}<div class="muted">${esc(r.registered||'')}</div></td>
    <td dir="ltr" style="${cell}">${esc(r.mobile||'-')}</td>
    <td style="${cell}">${esc(r.whatsapp||'-')}</td>
@@ -244,10 +244,23 @@ const EXT={
    <td style="${cell}"><span class="tag ${st[r.status]||''}">${esc(r.pay)}</span></td>
    <td style="${cell}">${esc(r.ordered||'-')}</td>
    <td style="${cell}">${esc(r.delivery||'-')}</td>
-   <td style="${cell}">${r.order_id?`${r.status!=='approved'?`<button class="b g" data-op="confirm" data-i="${esc(r.order_id)}">تأكيد الدفع</button> `:''}<button class="b o" data-op="paper" data-i="${esc(r.order_id)}">استلم ورقي</button> <button class="b o" data-op="reset_delivery" data-i="${esc(r.order_id)}">إلغاء التسليم</button>`:'-'}</td>
+   <td style="${cell}">${esc(r.want||'-')}</td>
+   <td style="${cell}">${r.copies?esc(r.copies):'-'}</td>
+   <td style="${cell}">${esc(r.gov||'-')}</td>
+   <td style="${cell}">${esc(r.city||'-')}</td>
+   <td style="${cell};white-space:normal;max-width:160px">${esc(r.street||'-')}</td>
+   <td style="${cell}">${esc(r.building||'-')}</td>
+   <td style="${cell};white-space:normal;max-width:140px">${esc(r.landmark||'-')}</td>
+   <td style="${cell}">${esc(r.paper||'-')}</td>
+   <td style="${cell}">${esc(r.paper_by||'-')}</td>
+   <td style="${cell}">${esc(r.paper_at||'-')}</td>
+   <td style="${cell}">${r.order_id?`${r.status!=='approved'?`<button class="b g" data-op="confirm" data-i="${esc(r.order_id)}">تأكيد الدفع</button> `:''}`+
+     (r.want==='PDF + ورقي'?`${r.paper!=='اتسلّم'?`<input class="pp" data-i="${esc(r.order_id)}" placeholder="مين سلّمها" style="width:110px;padding:4px;border:1px solid #ccc;border-radius:6px"> <button class="b g" data-done="${esc(r.order_id)}">تم التسليم الورقي</button> `:`<button class="b o" data-op="paper_pending" data-i="${esc(r.order_id)}">إرجاع لمستني التسليم</button>`}`:'')+
+     `<button class="b o" data-op="reset_delivery" data-i="${esc(r.order_id)}">إلغاء التسليم</button>`:'-'}</td>
   </tr>`).join('')}</tbody></table></div>`;
   document.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{try{navigator.clipboard.writeText(b.dataset.cp)}catch(e){}b.textContent='✓ تم';setTimeout(()=>{b.textContent=b.dataset.cp},1200)});
   document.querySelectorAll('[data-op]').forEach(b=>b.onclick=async()=>{await api({action:'order_act',id:b.dataset.i,op:b.dataset.op});toast('تم');EXT.board()});
+  document.querySelectorAll('[data-done]').forEach(b=>b.onclick=async()=>{const i=b.dataset.done;const inp=document.querySelector('.pp[data-i="'+i+'"]');const by=inp?inp.value.trim():'';await api({action:'order_act',id:i,op:'paper_done',by:by||'المكتب'});toast('تم تسجيل التسليم');EXT.board()});
   $('#csvb').onclick=async()=>{try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+TOKEN},body:JSON.stringify({action:'board_csv'})});const bl=await r.blob();const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='elhaqania-orders.csv';document.body.appendChild(a);a.click();a.remove();toast('تم تنزيل الشيت')}catch(e){toast('تعذر التنزيل')}}},
  async orders(){const it=await tl('orders');const st={awaiting:['wait','ينتظر الدفع'],provisional:['wait','تحميل مؤقت: أكد وصول المبلغ'],approved:['ok','مؤكد'],rejected:['no','مرفوض'],cheat:['no','لم يصل: حظر']};
   V().innerHTML=`<div class="card"><b>المدفوعات (${it.length})</b><div class="muted">"أكد وصول المبلغ" بعد ما تتأكد من حسابك. "لم يصل" يحظر الطالب نهائيًا بالرسالة المتفق عليها.</div></div>`+it.map(o=>`<div class="card row"><div style="flex:1;min-width:230px"><b>${esc(o.name)}</b> <span class="tag ${st[o.status]?st[o.status][0]:''}">${st[o.status]?st[o.status][1]:esc(o.status)}</span>${o.free?' <span class="tag ok">مجانية</span>':''}<div class="muted" dir="ltr">${esc(o.email)}</div><div>المبلغ المطلوب: <b dir="ltr">${esc(o.amount)}</b>${o.paid_amount?' | المُدخل: <span dir="ltr">'+esc(o.paid_amount)+'</span>':''}</div><div class="muted" dir="ltr">رقم العملية: ${esc(o.txn||'-')} | تنزيلات متبقية: ${o.dl_left}</div><div class="muted">${fdate(o.created)}</div>${o.shot?`<a href="${esc(o.shot)}" target="_blank"><img src="${esc(o.shot)}" style="max-width:160px;margin-top:6px;border:1px solid #ccc"></a>`:''}</div><div>${o.status==='provisional'||o.status==='awaiting'?`<button class="b g" data-op="confirm" data-i="${esc(o.id)}">أكد وصول المبلغ</button> <button class="b r" data-op="cheat" data-i="${esc(o.id)}">لم يصل: حظر</button> `:''}${o.status!=='rejected'&&o.status!=='approved'?`<button class="b o" data-op="reject" data-i="${esc(o.id)}">رفض (بدون حظر)</button> `:''}<button class="b o" data-op="reset_dl" data-i="${esc(o.id)}">تجديد الروابط</button></div></div>`).join('');

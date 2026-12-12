@@ -110,7 +110,7 @@
     el.innerHTML = '<h3>مذكرة المواريث</h3><p class="hqb-step">خطوة ١ من ٢ — بياناتك</p>' +
       '<label>الاسم (الأول والأخير)</label><input type="text" class="hqb-name" value="' + esc(me.name) + '">' +
       '<div class="hqb-two"><div><label>الموبايل</label><input type="text" class="hqb-mob" dir="ltr" value="' + esc(me.mobile) + '" placeholder="01xxxxxxxxx"></div>' +
-      '<div><label>عليه واتساب؟</label><select class="hqb-wa"><option value="1">أيوه</option><option value="0">لا</option></select></div></div>' +
+      '<div><label>رقم الواتساب (لازم)</label><input type="text" class="hqb-wan" dir="ltr" value="' + esc(me.whatsapp_no || me.mobile) + '" placeholder="01xxxxxxxxx"></div></div>' +
       '<div class="hqb-two"><div><label>المحافظة</label><input type="text" class="hqb-gov" value="' + esc(hint.gov) + '" placeholder="الإسكندرية"></div>' +
       '<div><label>المدينة / المركز</label><input type="text" class="hqb-city" value="' + esc(hint.city) + '" placeholder="سموحة"></div></div>' +
       '<label>عايز نسخة ورقية كمان؟</label><select class="hqb-deliv"><option value="pdf">لأ، PDF بس</option><option value="pdf_paper">أيوه، PDF + نسخة ورقية</option></select>' +
@@ -123,7 +123,6 @@
       '<div class="hqb-msg"></div>' +
       '<button type="button" class="hqb-go hqb-start">التالي: الدفع</button>';
 
-    if (me.whatsapp === false) el.querySelector('.hqb-wa').value = '0';
     var deliv = el.querySelector('.hqb-deliv');
     var paperBox = el.querySelector('.hqb-paper');
     deliv.onchange = function () { paperBox.style.display = deliv.value === 'pdf_paper' ? '' : 'none'; };
@@ -134,18 +133,20 @@
       var btn = this;
       var name = el.querySelector('.hqb-name').value.replace(/\s+/g, ' ').trim();
       var mob = el.querySelector('.hqb-mob').value.replace(/[^0-9+]/g, '');
+      var wan = el.querySelector('.hqb-wan').value.replace(/[^0-9+]/g, '');
       var gov = el.querySelector('.hqb-gov').value.trim();
       var city = el.querySelector('.hqb-city').value.trim();
       var paperOn = deliv.value === 'pdf_paper';
       if (name.split(' ').length < 2 || name.length < 5) { msg(box, 'اكتب اسمك الأول والأخير.', 'e'); return; }
       if (!/^\+?[0-9]{8,15}$/.test(mob)) { msg(box, 'رقم الموبايل مش مظبوط.', 'e'); return; }
+      if (!/^\+?[0-9]{8,15}$/.test(wan)) { msg(box, 'رقم الواتساب لازم ويكون مظبوط — ده الرقم اللي المكتب هيكلمك عليه.', 'e'); return; }
       if (!gov) { msg(box, 'اكتب المحافظة.', 'e'); return; }
       if (!city) { msg(box, 'اكتب المدينة أو المركز.', 'e'); return; }
       var street = el.querySelector('.hqb-street').value.trim();
       if (paperOn && !street) { msg(box, 'اكتب اسم الشارع عشان النسخة الورقية.', 'e'); return; }
       btn.disabled = true;
       msg(box, 'لحظة…', 'info');
-      api('profile_save', { profile: { name: name, mobile: mob, whatsapp_no: mob, whatsapp: el.querySelector('.hqb-wa').value === '1' } })
+      api('profile_save', { profile: { name: name, mobile: mob, whatsapp_no: wan, whatsapp: true } })
         .then(function () {
           return api('order_start', {
             want_paper: paperOn ? '1' : '',

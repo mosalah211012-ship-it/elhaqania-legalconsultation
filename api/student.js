@@ -377,6 +377,7 @@ module.exports = async function handler(req, res) {
       let copies = parseInt(b.copies, 10);
       if (!(copies >= 1)) copies = 1;
       if (copies > 10) copies = 10;
+      if (!me.whatsapp_no) return L.send(res, 400, { error: 'whatsapp' });
       if (!ship.gov) return L.send(res, 400, { error: 'gov' });
       if (!ship.city) return L.send(res, 400, { error: 'city' });
       if (wantPaper && !ship.street) return L.send(res, 400, { error: 'street' });

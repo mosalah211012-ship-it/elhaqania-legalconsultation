@@ -22,15 +22,25 @@
   }
   if (hasSession()) return;
 
-  /* lock the page from the first paint so nothing flashes before the card is ready */
-  document.documentElement.className += ' hq-gated';
+  /* only the gated blocks are hidden, and they are hidden as soon as this file runs */
+  var LOCKED_CSS = '#sSpecial,.hq-locked{display:none!important}';
+  try {
+    var _ls = document.createElement('style');
+    _ls.textContent = LOCKED_CSS;
+    (document.head || document.documentElement).appendChild(_ls);
+  } catch (e) {}
 
   var CSS =
-    'html.hq-gated body{overflow:hidden!important}' +
-    'html.hq-gated body > *:not(#hqGate){visibility:hidden!important}' +
+    'html.hq-cardopen body{overflow:hidden!important}' +
     '#hqGate{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;' +
-    'background:rgba(9,18,30,.78);font-family:Cairo,Tahoma,sans-serif;direction:rtl;visibility:visible!important}' +
-    '#hqGate *{box-sizing:border-box;visibility:visible!important}' +
+    'background:rgba(9,18,30,.55);font-family:Cairo,Tahoma,sans-serif;direction:rtl}' +
+    '#hqGate *{box-sizing:border-box}' +
+    '.hq-inline{max-width:560px;margin:26px auto;background:#fff;border:1px solid #e6d7bd;border-top:4px solid #b59461;border-radius:16px;' +
+    'padding:22px 18px;text-align:center;font-family:Cairo,Tahoma,sans-serif;direction:rtl;box-shadow:0 10px 30px rgba(15,42,71,.08)}' +
+    '.hq-inline .ic{font-size:2rem;line-height:1;margin-bottom:6px}' +
+    '.hq-inline h3{margin:0 0 8px;color:#0f2a47;font-size:1.05rem}' +
+    '.hq-inline p{margin:0 0 14px;color:#66707b;font-size:.87rem;line-height:1.9}' +
+    '.hq-inline button{border:0;border-radius:11px;background:#b59461;color:#fff;padding:11px 26px;font:700 .95rem Cairo,Tahoma,sans-serif;cursor:pointer}' +
     '#hqGate .hq-card{background:#fff;border-radius:18px;width:100%;max-width:430px;max-height:92vh;overflow:auto;padding:22px 20px 18px;' +
     'box-shadow:0 24px 70px rgba(0,0,0,.35);position:relative;border-top:4px solid #b59461}' +
     '#hqGate .hq-x{position:absolute;top:10px;left:10px;width:34px;height:34px;border:0;border-radius:50%;background:#f1f2f4;color:#41505f;font-size:20px;line-height:1;cursor:pointer}' +
@@ -83,15 +93,44 @@
 
     var sb = null, tsToken = '', tsWidget = null, mode = 'login', open = true;
 
-    function showLock() {
+    /* the floating card: opens over the page, dimming it but never blanking it */
+    function openCard() {
+      open = true;
+      root.style.display = 'flex';
+      document.documentElement.className += ' hq-cardopen';
+      showForm();
+    }
+    /* the X: the card and the veil go away completely and the page is usable again */
+    function closeCard() {
+      open = false;
+      root.style.display = 'none';
       root.innerHTML = '';
-      var card = el('div', 'hq-card hq-lock',
+      document.documentElement.className = document.documentElement.className.replace(/\s*hq-cardopen/g, '');
+    }
+
+    /* what stays locked when the card is closed: a small box where the content would be */
+    function buildInlineLock() {
+      var locked = [];
+      var sp = document.getElementById('sSpecial');
+      if (sp) locked.push(sp);
+      var secs = document.querySelectorAll('.container .calculator-section');
+      for (var i = 0; i < secs.length; i++) {
+        if (/مذكرات المادة/.test(secs[i].textContent || '')) locked.push(secs[i]);
+      }
+      if (!locked.length) { var c = document.querySelector('.container'); if (c) locked.push(c); }
+      if (!locked.length) return;
+      var box = el('div', 'hq-inline',
         '<div class="ic">🔒</div>' +
         '<h3>المحتوى ده لطلبة ركن الطلبة</h3>' +
-        '<p>سجّل دخولك وانت هتفضل في نفس الصفحة، وهترجع لنفس المكان بعد الدخول.</p>' +
-        '<button class="hq-open" type="button">سجّل دخولك</button>');
-      root.appendChild(card);
-      card.querySelector('.hq-open').onclick = function () { open = true; showForm(); };
+        '<p>سجّل دخولك تكمل — وهتفضل في نفس الصفحة ونفس المكان بعد الدخول.</p>' +
+        '<button type="button">سجّل دخولك</button>');
+      box.querySelector('button').onclick = function () { openCard(); };
+      var first = locked[0];
+      for (var j = 0; j < locked.length; j++) {
+        locked[j].style.display = 'none';
+        locked[j].className += ' hq-locked';
+      }
+      if (first && first.parentNode) first.parentNode.insertBefore(box, first);
     }
 
     function showForm() {
@@ -116,7 +155,7 @@
       var box = card.querySelector('.hq-msg');
       var go = card.querySelector('.hq-go');
 
-      card.querySelector('.hq-x').onclick = function () { open = false; showLock(); };
+      card.querySelector('.hq-x').onclick = closeCard;
       card.querySelectorAll('.hq-tabs button').forEach(function (b) {
         b.onclick = function () { mode = b.dataset.m; showForm(); };
       });
@@ -198,7 +237,8 @@
     });
     loadScript('https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit', function () {});
 
-    showForm();
+    buildInlineLock();
+    openCard();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

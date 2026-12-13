@@ -191,6 +191,13 @@ module.exports = async function handler(req, res) {
       return L.send(res, 200, { ok: true });
     }
 
+    if (action === 'stats_reset') {
+      // تصفير العدّاد المتراكم بس. العدّاد اليومي (st:views:YYYY-MM-DD) بيفضل زي ما هو
+      // عشان الرسم البياني والسجل اليومي ميضيعوش.
+      await L.pipeline([['DEL', 'st:views'], ['DEL', 'st:uv'], ['DEL', 'st:pages'], ['DEL', 'st:src'], ['DEL', 'st:geo'], ['DEL', 'st:dev'], ['DEL', 'st:views_int'], ['DEL', 'st:wa'], ['DEL', 'st:wapages']]);
+      return L.send(res, 200, { ok: true, reset: true });
+    }
+
     if (action === 'stats') {
       const days = [];
       for (let i = 13; i >= 0; i--) days.push(new Date(Date.now() - i * 86400000).toISOString().slice(0, 10));

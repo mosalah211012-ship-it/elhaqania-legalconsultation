@@ -115,12 +115,14 @@ async function bodyExtra(a, url) {
 
 module.exports = async function handler(req, res) {
   let html;
+  let found = false;
   try { html = readTemplate(); } catch (e) { res.statusCode = 500; return res.end('error'); }
   try {
     const id = String((req.query && req.query.id) || '').slice(0, 40);
     const items = await L.getAll('articles');
     const a = items.find(x => String(x.id) === id && L.isPublished(x, Date.now()));
     if (a) {
+      found = true;
       // مقال الأجانب بيتقدم إنجليزي من السيرفر نفسه: العنوان والوصف والاتجاه،
       // عشان جوجل وكل معاينة رابط تشوف إنجليزي قبل ما أي جافاسكريبت تشتغل.
       const foreign = isForeign(a) && !!String(a.content_en || '').trim();
@@ -156,7 +158,14 @@ module.exports = async function handler(req, res) {
       }
     }
   } catch (e) { /* fall back to the plain template */ }
-  res.statusCode = 200;
+  // رقم مقال مش موجود = 404 حقيقي، مش صفحة 200 فاضية (soft 404 بيدخّل جوجل في حيطة).
+  if (!found) {
+    html = html.replace(/<title[^>]*>[\s\S]*?<\/title>/, '<title>المقال غير موجود - الحقانية</title>');
+    html = html.replace('<head>', '<head>\n<meta name="robots" content="noindex">');
+    res.statusCode = 404;
+  } else {
+    res.statusCode = 200;
+  }
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
   res.end(html);

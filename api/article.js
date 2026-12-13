@@ -146,7 +146,9 @@ module.exports = async function handler(req, res) {
         '<meta name="twitter:image" content="' + i + '">'
       ].join('\n');
       html = html.replace('</head>', tags + '\n' + extraHead(a, url) + '</head>');
-      html = html.replace('<footer', (await bodyExtra(a, url)) + '<footer');
+      // البلوك بيتحط تحت المقال على طول (قبل زر المشاركة)، مش آخر الصفحة،
+      // عشان الزائر يشوف الفيديو من غير ما ينزل لآخر حاجة.
+      html = html.replace('<div class="share-page" id="shareSection"', (await bodyExtra(a, url)) + '<div class="share-page" id="shareSection"');
       if (foreign) {
         html = html.replace('<html lang="ar" dir="rtl" id="mainHtml">', '<html lang="en" dir="ltr" id="mainHtml">');
         html = html.replace('<meta property="og:locale" content="ar_AR"', '<meta property="og:locale" content="en_US"');

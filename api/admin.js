@@ -258,6 +258,12 @@ module.exports = async function handler(req, res) {
       if (cmds.length) await L.pipeline(cmds);
       return L.send(res, 200, { ok: true });
     }
+    if (action === 'consult_del') {
+      const id = L.clean(b.id, 40);
+      if (!id) return L.send(res, 400, { error: 'id' });
+      await L.pipeline([['DEL', 'consult:' + id], ['LREM', 'consult:list', 0, id]]);
+      return L.send(res, 200, { ok: true });
+    }
     if (action === 'consult_list') {
       const ids = await L.cmd('LRANGE', 'consult:list', 0, 199);
       const items = [];

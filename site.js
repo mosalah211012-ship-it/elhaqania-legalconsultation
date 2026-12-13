@@ -147,6 +147,40 @@
   }
   function closeBook() { if (bk) bk.classList.remove('on'); }
   window.HQ = window.HQ || {}; window.HQ.book = openBook;
+
+  // ---------- بلوك الدفع (صفحة الأجانب) ----------
+  // بيقرا اللينك من CFG.pay (قيمة واحدة على السيرفر: PAY_LINK في lib/handlers/site.js).
+  // لو مفيش لينك: بيقول الدفع بالاتفاق على واتساب، من غير أي زرار ميت.
+  function renderPay() {
+    var box = document.getElementById('hqPay');
+    if (!box) return;
+    var L = lang(), P = prices(), ar = L === 'ar', fr = L === 'fr';
+    var fee = ar ? nf(P.eg.wa) + ' ' + t('cur') : '$' + nf(P.foreign.wa);
+    var link = (CFG && CFG.pay) || '';
+    var wa = waLink(ar ? 'أريد حجز استشارة عادية (واتساب)' : 'Hello, I would like to book a consultation and arrange payment. (From the website, language: ' + L.toUpperCase() + ')');
+    var h = '';
+    h += '<div class="hq-pay-t">' + (ar ? 'الاستشارة مدفوعة' : fr ? 'La consultation est payante' : 'The consultation is paid') + '</div>';
+    h += '<p class="hq-pay-p">' + (ar
+      ? 'قيمة الاستشارة ' + fee + '، وبتتفق على الموعد مع المكتب. المكتب يرد عليك بعد وصول الدفع.'
+      : fr
+        ? 'Frais de consultation : ' + fee + '. Le rendez-vous est fixé avec le cabinet, qui vous répond dès réception du paiement.'
+        : 'The consultation fee is ' + fee + '. The appointment is set with the office, which replies once payment is received.') + '</p>';
+    if (link) {
+      h += '<a class="hq-pay-btn" target="_blank" rel="noopener" href="' + esc(link) + '">' + (ar ? 'ادفع الآن' : fr ? 'Payer maintenant' : 'Pay now') + '</a>';
+    } else {
+      h += '<p class="hq-pay-n">' + (ar
+        ? 'الدفع بيتم بالاتفاق مع المكتب على واتساب.'
+        : fr ? 'Le paiement se règle directement avec le cabinet sur WhatsApp.'
+             : 'Payment is arranged directly with the office on WhatsApp.') + '</p>';
+      h += '<a class="hq-pay-btn wa" target="_blank" rel="noopener" href="' + wa + '">' + (ar ? 'كلّم المكتب على واتساب' : fr ? 'Contacter le cabinet sur WhatsApp' : 'Contact the office on WhatsApp') + '</a>';
+    }
+    h += '<p class="hq-pay-note">' + (ar
+      ? 'الاستشارة رأي قانوني في حالتك، ومفيش وعد بنتيجة.'
+      : fr ? 'La consultation est un avis juridique sur votre situation. Aucun résultat n’est promis.'
+           : 'The consultation is legal advice on your situation. No outcome is promised.') + '</p>';
+    box.innerHTML = h;
+    box.setAttribute('dir', ar ? 'rtl' : 'ltr');
+  }
   // legacy hooks on old pages now open the single booking window
   window.openModal = function () { openBook('normal'); };
   window.closeModal = function () { closeBook(); };
@@ -291,7 +325,7 @@
     window.setLang = function (l) { orig.apply(this, arguments); try { localStorage.setItem('hq_lang_set', '1'); } catch (e) {} afterLang(); };
     window.setLang.__hq = 1;
   }
-  function afterLang() { renderCerts(); fixFooter(); if (bk && bk.classList.contains('on')) renderBook(); var a = document.querySelector('body>.hq-adm'); if (a) a.textContent = '⚙ ' + t('admin'); }
+  function afterLang() { renderCerts(); fixFooter(); renderPay(); if (bk && bk.classList.contains('on')) renderBook(); var a = document.querySelector('body>.hq-adm'); if (a) a.textContent = '⚙ ' + t('admin'); }
 
   // ---------- account avatar (students, all pages) ----------
   var ACC_KEY = 'sb-vjzhmbdkrsanzmedremg-auth-token';
@@ -418,7 +452,7 @@
       CFG = j; window.HQCFG = j;
       var first = false; try { first = !localStorage.getItem('siteLang') && !localStorage.getItem('hq_lang_set'); } catch (e) {}
       if (first && j.lang && j.lang !== lang() && typeof window.setLang === 'function') { try { window.setLang(j.lang); } catch (e) {} }
-      applyOverrides(); renderCerts();
+      applyOverrides(); renderCerts(); renderPay();
       if (bk && bk.classList.contains('on')) renderBook();
     }).catch(function () {});
     // admin pages: mark this device as owner device

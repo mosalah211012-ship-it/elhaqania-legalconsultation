@@ -1343,6 +1343,19 @@ header{padding:12px 5%!important;box-shadow:0 4px 12px rgba(0,0,0,.1)!important}
       </div>
     </div>
 
+    <!-- ✅ بلوك الدفع: بيتملا من site.js، ولينك الدفع من قيمة واحدة على السيرفر -->
+    <section class="pay-block" id="payment">
+      <div class="container">
+        <div id="hqPay" dir="rtl">
+          <div class="hq-pay-t">الاستشارة مدفوعة</div>
+          <p class="hq-pay-p">قيمة الاستشارة 300 جنيه، وبتتفق على الموعد مع المكتب. المكتب يرد عليك بعد وصول الدفع.</p>
+          <p class="hq-pay-n">الدفع بيتم بالاتفاق مع المكتب على واتساب.</p>
+          <a class="hq-pay-btn wa" target="_blank" rel="noopener" href="https://wa.me/201554797398?text=%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%AD%D8%AC%D8%B2%20%D8%A7%D8%B3%D8%AA%D8%B4%D8%A7%D8%B1%D8%A9%20%D8%B9%D8%A7%D8%AF%D9%8A%D8%A9%20(%D9%88%D8%A7%D8%AA%D8%B3%D8%A7%D8%A8)">كلّم المكتب على واتساب</a>
+          <p class="hq-pay-note">الاستشارة رأي قانوني في حالتك، ومفيش وعد بنتيجة.</p>
+        </div>
+      </div>
+    </section>
+
     <!-- CTA Section -->
     <div class="cta-section" id="consultation">
       <h2 data-ar="ماتسيبش حقوقك القانونية للصدفة" data-en="Don't Leave Your Legal Rights to Chance" data-fr="Ne laissez pas vos droits juridiques au hasard">ماتخليش حقوقك القانونية للصدفة</h2>
@@ -1390,6 +1403,17 @@ header{padding:12px 5%!important;box-shadow:0 4px 12px rgba(0,0,0,.1)!important}
 .share-page .share-item:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
 .share-page .share-note { color: #888; font-size: 0.75rem; line-height: 1.6; margin-top: 10px; text-align: center; }
 .share-page .share-toast { text-align: center; color: #1a7f37; font-size: 0.85rem; margin-top: 8px; min-height: 1.2em; }
+
+  .pay-block { padding: 40px 0 6px; }
+  .pay-block .container { max-width: 900px; }
+  #hqPay { background: #fff; border: 1px solid var(--gold); border-radius: 16px; padding: 22px 24px; box-shadow: 0 6px 24px rgba(15, 42, 71, .06); }
+  #hqPay .hq-pay-t { font-weight: 800; color: var(--primary); font-size: 1.15rem; margin-bottom: 8px; }
+  #hqPay .hq-pay-p { color: #31465e; margin: 0 0 10px; line-height: 1.9; }
+  #hqPay .hq-pay-n { color: #6b7a8c; margin: 0 0 14px; font-size: .95rem; }
+  #hqPay .hq-pay-btn { display: inline-block; background: var(--gold); color: #fff; font-weight: 700; padding: 12px 26px; border-radius: 26px; text-decoration: none; }
+  #hqPay .hq-pay-btn.wa { background: #25d366; }
+  #hqPay .hq-pay-note { color: #8a96a3; font-size: .8rem; margin: 12px 0 0; }
+  @media (max-width: 480px) { #hqPay { padding: 18px 16px; } #hqPay .hq-pay-btn { display: block; text-align: center; } }
 </style>
 
 <!-- ✅ زر المشاركة (نفس تصميم صفحة الفيديوهات: روابط مشاركة رسمية فقط، لا نشر تلقائي) -->

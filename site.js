@@ -298,7 +298,17 @@
         phoneEl = document.getElementById(p + 'Phone'), mailEl = document.getElementById(p + 'Mail'),
         sumEl = document.getElementById(p + 'Sum'), cntEl = document.getElementById(p + 'Count'),
         hpEl = document.getElementById(p + 'Hp');
-    var picked = [];
+    var picked = st.files || (st.files = []);
+    function drawFiles() {
+      listEl.innerHTML = picked.map(function (f, i) {
+        return '<div class="hq-pay-f">' + esc(f.name.slice(0, 46)) + ' · ' + Math.round(f.size / 1024) + ' KB <b data-rm="' + i + '">×</b></div>';
+      }).join('');
+      listEl.querySelectorAll('[data-rm]').forEach(function (b) {
+        b.onclick = function (ev) { ev.stopPropagation(); picked.splice(+b.getAttribute('data-rm'), 1); fileEl.value = ''; drawFiles(); };
+      });
+      drop.classList.toggle('on', picked.length > 0);
+    }
+    if (picked.length) drawFiles();
     var bookBtn = document.getElementById(p + 'Book');
     if (bookBtn) bookBtn.onclick = function () { openBook(aud === 'eg' ? st.tier : 'normal'); };
     box.querySelectorAll('[data-tier]').forEach(function (b) {
@@ -312,13 +322,7 @@
     fileEl.onchange = function () {
       var fs = [].slice.call(fileEl.files || []);
       fs.forEach(function (f) { if (picked.length < 6 && !picked.some(function (x) { return x.name === f.name && x.size === f.size; })) picked.push(f); });
-      listEl.innerHTML = picked.map(function (f, i) {
-        return '<div class="hq-pay-f">' + esc(f.name.slice(0, 46)) + ' · ' + Math.round(f.size / 1024) + ' KB <b data-rm="' + i + '">×</b></div>';
-      }).join('');
-      listEl.querySelectorAll('[data-rm]').forEach(function (b) {
-        b.onclick = function (ev) { ev.stopPropagation(); picked.splice(+b.getAttribute('data-rm'), 1); fileEl.value = ''; fileEl.onchange(); };
-      });
-      drop.classList.toggle('on', picked.length > 0);
+      drawFiles();
     };
     function readB64(f) {
       return new Promise(function (res2, rej) {

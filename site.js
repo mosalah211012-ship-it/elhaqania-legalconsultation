@@ -148,6 +148,9 @@
     '.hq-pc-btn.pp{background:#ffc439;color:#111}' +
     '.hq-pc-btn.rm{background:#0f2a47;color:#fff}' +
     '.hq-pc-btn.off{opacity:.45;cursor:default}' +
+    '.hq-pc-btn.oc{background:#ff7900;color:#fff}' +
+    '.hq-pc-btn.ip{background:#5b2d8e;color:#fff}' +
+    '.hq-pay-box .hq-pay-fact{color:#31465e;font-size:.9rem;line-height:1.7;margin:0 0 4px}' +
     '.hq-pc-qr{max-width:190px;width:100%;border:1px solid #eee7d8;border-radius:12px;padding:8px;background:#fff}' +
     '.hq-bk-sep{height:1px;background:#eee7d8;margin:18px 0 16px}' +
     '#hqPayBk.hq-pay-box{border:0;padding:0;box-shadow:none;background:transparent}' +
@@ -156,10 +159,20 @@
 
   // ---------- نافذة الدفع: بطاقة عائمة فيها القيمة وزر PayPal وخيار Remitly ----------
   // القيم دي هي المكان الوحيد اللي بيتغير فيه: لينك PayPal، ولينك Remitly أو صورة QR.
-  var PAY_LINKS = { paypal: '', remitly: '', qr: '' };
+  var PAY_LINKS = {
+    paypal: '', remitly: '', remitly_qr: '',          // الأجانب
+    orange: '', orange_qr: '', instapay: '', instapay_qr: ''   // المصريين
+  };
   var bk, mode = 'normal';
   function prices() { return (CFG && CFG.prices) || { eg: { wa: 300, call: 500, urgent_wa: 450, urgent_call: 750 }, foreign: { wa: 40, urgent: 60 }, urgent_promise_hours: 1 }; }
   function waLink(msg) { return 'https://wa.me/' + WA + '?text=' + encodeURIComponent(msg); }
+  function payCtl(label, link, qr, cls) {
+    var h = '';
+    if (qr) h += '<img class="hq-pc-qr" src="' + esc(qr) + '" alt="' + esc(label) + ' QR">';
+    if (link) h += '<a class="hq-pc-btn ' + cls + '" target="_blank" rel="noopener" href="' + esc(link) + '">' + esc(label) + '</a>';
+    else if (!qr) h += '<button type="button" class="hq-pc-btn ' + cls + ' off" disabled>' + esc(label) + '</button>';
+    return h;
+  }
   function pageAud() {
     var el = document.getElementById('hqPay');
     if (el) return el.getAttribute('data-aud') === 'eg' ? 'eg' : 'foreign';
@@ -170,13 +183,13 @@
     h += '<button class="x" aria-label="' + esc(t('close')) + '">×</button>';
     h += '<div class="hq-pc-fee">' + esc(T.fee) + '</div>';
     h += '<div class="hq-pc-btns">';
-    h += PAY_LINKS.paypal
-      ? '<a class="hq-pc-btn pp" target="_blank" rel="noopener" href="' + esc(PAY_LINKS.paypal) + '">PayPal</a>'
-      : '<button type="button" class="hq-pc-btn pp off" disabled>PayPal</button>';
-    if (PAY_LINKS.qr) h += '<img class="hq-pc-qr" src="' + esc(PAY_LINKS.qr) + '" alt="Remitly QR">';
-    h += PAY_LINKS.remitly
-      ? '<a class="hq-pc-btn rm" target="_blank" rel="noopener" href="' + esc(PAY_LINKS.remitly) + '">Remitly</a>'
-      : '<button type="button" class="hq-pc-btn rm off" disabled>Remitly</button>';
+    if (pageAud() === 'eg') {
+      h += payCtl('Orange Cash', PAY_LINKS.orange, PAY_LINKS.orange_qr, 'oc');
+      h += payCtl('InstaPay', PAY_LINKS.instapay, PAY_LINKS.instapay_qr, 'ip');
+    } else {
+      h += payCtl('PayPal', PAY_LINKS.paypal, '', 'pp');
+      h += payCtl('Remitly', PAY_LINKS.remitly, PAY_LINKS.remitly_qr, 'rm');
+    }
     h += '</div>';
     bk.querySelector('.box').innerHTML = h;
     bk.querySelector('.box').setAttribute('dir', ar ? 'rtl' : 'ltr');
@@ -217,6 +230,8 @@
         : (ar ? 'يمكن التحويل عبر PayPal، أو Remitly على حساب المكتب، أو Remitly على محفظة أورنج كاش (بيانات المحفظة نرسلها لك على واتساب).'
           : fr ? 'Le règlement se fait par PayPal, par Remitly sur le compte du cabinet, ou par Remitly sur le portefeuille Orange Cash du cabinet (nous envoyons les coordonnées du portefeuille sur WhatsApp).'
           : 'You can pay by PayPal, by Remitly to the office account, or by Remitly to the office Orange Cash wallet (we send the wallet details on WhatsApp).'),
+      fact1: ar ? 'الرد بيبدأ بعد وصول قيمة الاستشارة.' : fr ? 'La réponse commence dès réception des frais de consultation.' : 'The reply starts once the consultation fee is received.',
+      fact2: ar ? 'بيانات الدفع توصلك على بريدك بعد إرسال الطلب.' : fr ? 'Les coordonnées de paiement vous parviennent par e-mail après l’envoi.' : 'The payment details reach your email after you submit.',
       intro: ar ? 'املأ البيانات دي وارفع اللي معاك من أوراق، والمكتب يراجعها ويوصلك الرد بعد وصول قيمة الاستشارة.'
         : fr ? 'Remplissez ces champs et joignez vos pièces ; le cabinet les examine et vous répond dès réception des frais de consultation.'
         : 'Fill in the fields below and attach what you have; the office reviews it and replies once the consultation fee is received.',
@@ -262,6 +277,8 @@
     var h = '';
     h += '<div class="hq-pay-t">' + esc(T.head) + '</div>';
     h += '<p class="hq-pay-fee">' + esc(T.fee) + '</p>';
+    h += '<p class="hq-pay-fact">' + esc(T.fact1) + '</p>';
+    h += '<p class="hq-pay-fact">' + esc(T.fact2) + '</p>';
     h += '<button type="button" class="hq-pay-btn book" id="' + p + 'Book">' + esc(t('book')) + '</button>';
     if (st.done) {
       h += '<div class="hq-pay-ok"><b>' + esc(T.fee) + '</b>' + (st.ref ? '<br>' + esc(T.ref) + ': <b>' + esc(st.ref) + '</b>' : '') + '</div>';

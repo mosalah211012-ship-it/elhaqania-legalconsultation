@@ -7,12 +7,8 @@ const L = require('../lib/_lib');
 const MODEL = 'qwen/qwen3.8-27b';
 const MODEL_ALT = 'openai/gpt-oss-20b';
 
-// نفس أرقام lib/handlers/site.js — لو اتغيرت هناك تتغير هنا (أو من cfg في Redis).
-const DEFAULT_PRICES = {
-  eg: { wa: 300, call: 500, urgent_wa: 450, urgent_call: 750 },
-  foreign: { wa: 50, urgent: 100 },
-  urgent_promise_hours: 1
-};
+// الأسعار من مصدر واحد: lib/_prices.js (ونفس القيمة اللي /api/site بيقراها).
+const { DEFAULT_PRICES } = require('../lib/_prices');
 
 const OFFICE = [
   'الاسم: الحقانية للاستشارات القانونية — الأستاذ محمد صلاح.',

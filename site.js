@@ -255,6 +255,8 @@
   var bk, mode = 'normal';
   // كود آخر طلب: بيتحط في لينك PayPal كـ custom، فيوصل في إيصال المكتب ويتطابق فورًا.
   var LAST_REF = '';
+  // الأسعار بتيجي من /api/site (مصدرها site:prices في السيرفر، وبتتعدل من لوحة التحكم).
+  // الأرقام اللي تحت مجرد احتياطي لو الإعدادات مش وصلت.
   function prices() { return (CFG && CFG.prices) || { eg: { wa: 300, call: 500, urgent_wa: 450, urgent_call: 750 }, foreign: { wa: 50, urgent: 100 }, urgent_promise_hours: 1 }; }
   function waLink(msg) { return 'https://wa.me/' + WA + '?text=' + encodeURIComponent(msg); }
   function payCtl(label, link, qr, cls) {

@@ -181,12 +181,13 @@
     '.hq-wal-c{border:0;background:#0f2a47;color:#fff;font-family:inherit;font-weight:700;font-size:.85rem;padding:8px 20px;border-radius:999px;cursor:pointer}' +
     '.hq-wal-l{font-size:.8rem;color:#6b7a8c;line-height:1.7;text-align:center}' +
     /* وجهة التحويل للمصري: اللينك والكود والعنوان والرقم والمبلغ */
-    '.hq-dest{display:flex;flex-direction:column;align-items:center;gap:9px;margin:12px 0 4px;padding:12px 14px;border:1px dashed #d8c9a8;border-radius:14px;background:#fffdf7}' +
+    '.hq-dest{display:flex;flex-direction:column;align-items:center;gap:9px;margin:12px 0 4px;padding:12px 14px;border:1px dashed #d8c9a8;border-radius:14px;background:#fffdf7;width:100%}' +
     '.hq-dest-open{display:block;text-align:center;text-decoration:none}' +
     '.hq-dest-top{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;width:100%}' +
     '.hq-dest-qr{width:150px;height:150px;border:1px solid #eee7d8;border-radius:12px;padding:8px;background:#fff}' +
-    '.hq-dest-row{display:flex;align-items:center;gap:10px;justify-content:space-between;width:100%;max-width:340px;font-size:.85rem;color:#33475b}' +
-    '.hq-dest-row b{font-size:.98rem;color:#0f2a47;letter-spacing:.02em;word-break:break-all}' +
+    '.hq-dest-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;justify-content:space-between;width:100%;max-width:360px;font-size:.85rem;color:#33475b}' +
+    '.hq-dest-row>span{flex:0 0 auto;color:#6b7a8c;font-size:.8rem;white-space:nowrap}' +
+    '.hq-dest-row>b{flex:1 1 auto;text-align:center;font-size:.95rem;color:#0f2a47;letter-spacing:.02em;white-space:nowrap}' +
     '.hq-dest-c{border:0;background:#0f2a47;color:#fff;font-family:inherit;font-weight:700;font-size:.76rem;padding:6px 13px;border-radius:999px;cursor:pointer;white-space:nowrap}' +
     '.hq-dest-c.on{background:#2e7d32}' +
     '.hq-dest-amt{width:100%;max-width:340px;text-align:center;font-weight:700;color:#7a5200;background:#fff4e0;border:1px solid #f0c36b;border-radius:10px;padding:7px 10px;font-size:.85rem}' +

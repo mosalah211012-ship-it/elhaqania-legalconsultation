@@ -142,37 +142,45 @@
     '.hq-pay-box .hq-pay-tiers button{flex:1;min-width:130px;padding:10px 12px;border:1px solid #dcd3c0;background:#fff;border-radius:10px;font-family:inherit;font-size:.88rem;cursor:pointer;color:#31465e}' +
     '.hq-pay-box .hq-pay-tiers button.on{background:#0f2a47;border-color:#0f2a47;color:#fff;font-weight:700}' +
     '.hq-pay-box .hq-pay-urg{background:#fff8e6;border:1px solid #f0d79a;border-radius:10px;padding:8px 12px;font-size:.83rem;color:#7a5c1e;line-height:1.7}' +
+    '.hq-pc-fee{font-size:1.35rem;font-weight:800;color:#9c7e4d;text-align:center;margin:6px 0 18px}' +
+    '.hq-pc-btns{display:grid;gap:10px;justify-items:center}' +
+    '.hq-pc-btn{display:block;width:100%;max-width:320px;text-align:center;text-decoration:none;font-weight:800;font-family:Cairo,Tahoma,sans-serif;font-size:1rem;padding:13px 20px;border-radius:26px;border:0;cursor:pointer}' +
+    '.hq-pc-btn.pp{background:#ffc439;color:#111}' +
+    '.hq-pc-btn.rm{background:#0f2a47;color:#fff}' +
+    '.hq-pc-btn.off{opacity:.45;cursor:default}' +
+    '.hq-pc-qr{max-width:190px;width:100%;border:1px solid #eee7d8;border-radius:12px;padding:8px;background:#fff}' +
     '.hq-bk-sep{height:1px;background:#eee7d8;margin:18px 0 16px}' +
     '#hqPayBk.hq-pay-box{border:0;padding:0;box-shadow:none;background:transparent}' +
     '@media(max-width:480px){.hq-pay-box{padding:18px 16px}.hq-pay-box .hq-pay-btn{display:block;text-align:center}}';
   document.head.appendChild(css);
 
-  // ---------- booking popup ----------
+  // ---------- نافذة الدفع: بطاقة عائمة فيها القيمة وزر PayPal وخيار Remitly ----------
+  // القيم دي هي المكان الوحيد اللي بيتغير فيه: لينك PayPal، ولينك Remitly أو صورة QR.
+  var PAY_LINKS = { paypal: '', remitly: '', qr: '' };
   var bk, mode = 'normal';
   function prices() { return (CFG && CFG.prices) || { eg: { wa: 300, call: 500, urgent_wa: 450, urgent_call: 750 }, foreign: { wa: 40, urgent: 60 }, urgent_promise_hours: 1 }; }
   function waLink(msg) { return 'https://wa.me/' + WA + '?text=' + encodeURIComponent(msg); }
+  function pageAud() {
+    var el = document.getElementById('hqPay');
+    if (el) return el.getAttribute('data-aud') === 'eg' ? 'eg' : 'foreign';
+    return 'eg';
+  }
   function renderBook() {
-    var L = lang(), P = prices(), ar = L === 'ar', u = mode === 'urgent', h = '';
-    h += '<button class="x" aria-label="' + esc(t('close')) + '">×</button><h3>' + esc(t('title')) + '</h3>';
-    h += '<div class="tabs"><button data-m="normal" class="' + (u ? '' : 'on') + '">' + esc(t('normal')) + '</button><button data-m="urgent" class="' + (u ? 'on' : '') + '">' + esc(t('urgent')) + '</button></div>';
-    if (u) h += '<div class="urg">' + esc(t('urgentNote').replace(/ساعة|one hour|une heure/, function (m) { var n = P.urgent_promise_hours || 1; return n === 1 ? m : (ar ? n + ' ساعات' : n + ' hours'); })) + '</div>';
-    h += '<div class="pr">';
-    if (ar) {
-      var a = u ? P.eg.urgent_wa : P.eg.wa, c = u ? P.eg.urgent_call : P.eg.call;
-      h += '<div class="opt"><span>' + t('wa') + '<br><b>' + nf(a) + ' ' + t('cur') + '</b></span><a target="_blank" rel="noopener" href="' + waLink(u ? t('waMsgU') + ' (واتساب)' : t('waMsgN') + ' (واتساب)') + '">' + t('bookWa') + '</a></div>';
-      h += '<div class="opt"><span>' + t('call') + '<br><b>' + nf(c) + ' ' + t('cur') + '</b></span><a class="c" target="_blank" rel="noopener" href="' + waLink(u ? t('waMsgU') + ' (مكالمة)' : t('waMsgN') + ' (مكالمة)') + '">' + t('bookCall') + '</a></div>';
-    } else {
-      var f = u ? P.foreign.urgent : P.foreign.wa;
-      h += '<div class="opt"><span>' + t('wa') + '<br><b>$' + nf(f) + '</b></span><a target="_blank" rel="noopener" href="' + waLink(u ? 'Hello, I am a foreign client and I would like to book an URGENT consultation (WhatsApp message). Please confirm availability and payment details. (Booked from the website, language: '+L.toUpperCase()+')' : 'Hello, I am a foreign client and I would like to book a STANDARD consultation (WhatsApp message). Please confirm availability and payment details. (Booked from the website, language: '+L.toUpperCase()+')') + '">' + t('bookWa') + '</a></div>';
-      h += '<div class="note">' + esc(t('callOnly')) + '</div>';
-    }
-    h += '</div><div class="note">' + esc(t('after')) + '</div>';
-    h += '<div class="hq-bk-sep"></div><div id="hqPayBk" data-aud="eg"></div>';
+    var L = lang(), ar = L === 'ar', T = payTxt(L, pageAud(), mode), h = '';
+    h += '<button class="x" aria-label="' + esc(t('close')) + '">×</button>';
+    h += '<div class="hq-pc-fee">' + esc(T.fee) + '</div>';
+    h += '<div class="hq-pc-btns">';
+    h += PAY_LINKS.paypal
+      ? '<a class="hq-pc-btn pp" target="_blank" rel="noopener" href="' + esc(PAY_LINKS.paypal) + '">PayPal</a>'
+      : '<button type="button" class="hq-pc-btn pp off" disabled>PayPal</button>';
+    if (PAY_LINKS.qr) h += '<img class="hq-pc-qr" src="' + esc(PAY_LINKS.qr) + '" alt="Remitly QR">';
+    h += PAY_LINKS.remitly
+      ? '<a class="hq-pc-btn rm" target="_blank" rel="noopener" href="' + esc(PAY_LINKS.remitly) + '">Remitly</a>'
+      : '<button type="button" class="hq-pc-btn rm off" disabled>Remitly</button>';
+    h += '</div>';
     bk.querySelector('.box').innerHTML = h;
     bk.querySelector('.box').setAttribute('dir', ar ? 'rtl' : 'ltr');
     bk.querySelector('.x').onclick = closeBook;
-    bk.querySelectorAll('.tabs button').forEach(function (b) { b.onclick = function () { mode = b.dataset.m; renderBook(); }; });
-    renderPay('hqPayBk', 'eg');
   }
   function openBook(m) {
     if (!bk) { bk = document.createElement('div'); bk.className = 'hq-bk'; bk.innerHTML = '<div class="box"></div>'; bk.addEventListener('click', function (e) { if (e.target === bk) closeBook(); }); document.body.appendChild(bk); }
@@ -254,11 +262,9 @@
     var h = '';
     h += '<div class="hq-pay-t">' + esc(T.head) + '</div>';
     h += '<p class="hq-pay-fee">' + esc(T.fee) + '</p>';
-    h += '<p class="hq-pay-p">' + esc(T.intro) + '</p>';
-    h += '<p class="hq-pay-ways">' + esc(T.ways) + '</p>';
+    h += '<button type="button" class="hq-pay-btn book" id="' + p + 'Book">' + esc(t('book')) + '</button>';
     if (st.done) {
-      h += '<div class="hq-pay-ok">' + esc(T.ok) + (st.ref ? '<br><b>' + esc(T.ref) + ': ' + esc(st.ref) + '</b>' : '') + '</div>';
-      h += '<a class="hq-pay-btn wa" target="_blank" rel="noopener" href="' + waConsult(st, L) + '">' + esc(T.wa) + '</a>';
+      h += '<div class="hq-pay-ok"><b>' + esc(T.fee) + '</b>' + (st.ref ? '<br>' + esc(T.ref) + ': <b>' + esc(st.ref) + '</b>' : '') + '</div>';
     } else {
       h += '<div class="hq-pay-form">';
       if (aud === 'eg') {
@@ -293,6 +299,8 @@
         sumEl = document.getElementById(p + 'Sum'), cntEl = document.getElementById(p + 'Count'),
         hpEl = document.getElementById(p + 'Hp');
     var picked = [];
+    var bookBtn = document.getElementById(p + 'Book');
+    if (bookBtn) bookBtn.onclick = function () { openBook(aud === 'eg' ? st.tier : 'normal'); };
     box.querySelectorAll('[data-tier]').forEach(function (b) {
       b.onclick = function () { st.tier = b.getAttribute('data-tier'); renderPay(mountId, aud); };
     });

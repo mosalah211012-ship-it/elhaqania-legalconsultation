@@ -861,6 +861,11 @@
     var dev = window.HQDEV;
     fetch('/api/site?dev=' + encodeURIComponent(dev)).then(function (r) { return r.json(); }).then(function (j) {
       CFG = j; window.HQCFG = j;
+      // بيانات الدفع بتيجي من السيرفر (/api/site)، والكود هنا احتياطي لو السيرفر رجّع فاضي.
+      if (j.pay) PAY_LINKS.paypal = j.pay;
+      if (j.pay_urgent) PAY_LINKS.paypal_urgent = j.pay_urgent;
+      if (j.remitly) PAY_LINKS.remitly = j.remitly;
+      if (j.wallet) PAY_LINKS.wallet = j.wallet;
       var first = false; try { first = !localStorage.getItem('siteLang') && !localStorage.getItem('hq_lang_set'); } catch (e) {}
       if (first && j.lang && j.lang !== lang() && typeof window.setLang === 'function') { try { window.setLang(j.lang); } catch (e) {} }
       // أول وصول بس: الزائر من بره مصر يبدأ من صفحة الأجانب. بعد ما يختار بنفسه، الاختيار بيلغي الـ IP.

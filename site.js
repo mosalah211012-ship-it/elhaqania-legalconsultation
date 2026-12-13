@@ -221,11 +221,10 @@
     if (aud === 'eg') return L === 'ar' ? 'قيمة الاستشارة ' + n + ' ' + t('cur') + '.' : (L === 'fr' ? 'Frais de consultation : ' + n + ' EGP.' : 'The fee is ' + n + ' EGP.');
     return L === 'ar' ? 'قيمة الاستشارة ' + n + ' دولار.' : (L === 'fr' ? 'Frais de consultation : ' + n + ' USD.' : 'The fee is $' + n + '.');
   }
+  // الزرار بيقول النوع بس من غير رقم؛ الرقم بيظهر في البطاقة اللي بتفتح.
   function tierLabel(aud, tier, L) {
-    var ar = L === 'ar', fr = L === 'fr', n = nf(payFeeN(aud, tier)), u = tier === 'urgent';
-    var base = ar ? (u ? 'مستعجلة' : 'عادية') : fr ? (u ? 'Urgente' : 'Standard') : (u ? 'Urgent' : 'Standard');
-    var money = aud === 'eg' ? (ar ? n + ' ' + t('cur') : n + ' EGP') : (ar ? n + ' دولار' : '$' + n);
-    return base + ' — ' + money;
+    var ar = L === 'ar', fr = L === 'fr', u = tier === 'urgent';
+    return ar ? (u ? 'مستعجلة' : 'عادية') : fr ? (u ? 'Urgente' : 'Standard') : (u ? 'Urgent' : 'Standard');
   }
   function payTxt(L, aud, tier) {
     var ar = L === 'ar', fr = L === 'fr', n = payFeeN(aud, tier);
@@ -339,7 +338,11 @@
     var bookBtn = document.getElementById(p + 'Book');
     if (bookBtn) bookBtn.onclick = function () { openBook(st.tier); };
     box.querySelectorAll('[data-tier]').forEach(function (b) {
-      b.onclick = function () { st.tier = b.getAttribute('data-tier'); renderPay(mountId, aud); };
+      b.onclick = function () {
+        st.tier = b.getAttribute('data-tier');
+        renderPay(mountId, aud);
+        openBook(st.tier);
+      };
     });
     sumEl.oninput = function () { st.draft.summary = sumEl.value; cntEl.textContent = sumEl.value.length + ' / ' + PAY_MAX; };
     nameEl.oninput = function () { st.draft.name = nameEl.value; };

@@ -59,6 +59,8 @@
     });
   }
   function msg(box, text, kind) {
+    // كل رسالة للطالب بتيجي كبطاقة عائمة زي بطاقة الدفع.
+    if (window.HQ && window.HQ.card) { window.HQ.card({ kind: kind === 'e' ? 'err' : '', lines: [text] }); return; }
     if (!box) return;
     box.className = 'hqb-msg ' + (kind || '');
     box.textContent = text;
@@ -253,8 +255,9 @@
           ? 'النسخة الورقية اتسلّمت.'
           : 'النسخة الورقية (' + esc(o.copies || 1) + ') هتتسلّم على العنوان اللي كتبته، والمكتب هيتواصل معاك.') + '</p>'
       : '';
+    var okLine = done ? 'تم اعتماد الدفع. المذكرة جاهزة.' : 'استلمنا بيانات الدفع والتحميل متاح الآن. المكتب بيراجع وصول المبلغ.';
+    if (window.HQ && window.HQ.card) window.HQ.card({ title: okLine });
     el.innerHTML = '<h3>التحميل</h3>' +
-      '<div class="hqb-msg ok">' + (done ? 'تم اعتماد الدفع. المذكرة جاهزة.' : 'استلمنا بيانات الدفع والتحميل متاح الآن. المكتب بيراجع وصول المبلغ.') + '</div>' +
       paperLine +
       '<p>روابط التحميل المتبقية: <b>' + esc(o.dl_left) + '</b> — كل رابط يشتغل مرة واحدة ولمدة ١٥ دقيقة، والنسخة تحمل اسمك.</p>' +
       '<button type="button" class="hqb-dl"' + (o.dl_left < 1 ? ' disabled' : '') + '>تحميل المذكرة</button>' +

@@ -154,6 +154,17 @@
     '.hq-pc-qr{max-width:190px;width:100%;border:1px solid #eee7d8;border-radius:12px;padding:8px;background:#fff}' +
     '.hq-bk-sep{height:1px;background:#eee7d8;margin:18px 0 16px}' +
     '#hqPayBk.hq-pay-box{border:0;padding:0;box-shadow:none;background:transparent}' +
+    '.hq-msg .box{max-width:430px}' +
+    '.hq-msg-t{font-weight:800;color:#0f2a47;font-size:1.05rem;margin:6px 0 4px}' +
+    '.hq-msg-code{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0 4px;flex-wrap:wrap}' +
+    '.hq-msg-code b{font-size:1.75rem;letter-spacing:.1em;color:#0f2a47}' +
+    '.hq-msg-copy{border:0;background:#0f2a47;color:#fff;font-family:inherit;font-weight:700;font-size:.82rem;padding:8px 18px;border-radius:999px;cursor:pointer}' +
+    '.hq-msg-copy.on{background:#1e8e5a}' +
+    '.hq-msg-l{font-size:.87rem;color:#5b6b7c;line-height:1.85;margin:6px 0}' +
+    '.hq-msg-ok{margin-top:16px;border:0;background:#b59461;color:#fff;font-family:inherit;font-weight:700;padding:11px 28px;border-radius:24px;cursor:pointer}' +
+    '.hq-msg.err .hq-msg-t{color:#a32222}' +
+    '.hq-pay-state{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0 4px;font-size:.9rem;color:#5b6b7c}' +
+    '.hq-pay-state b{font-size:1.25rem;letter-spacing:.1em;color:#0f2a47}' +
     '.hq-ref-lab{margin-top:10px;font-size:.85rem;color:#3f6b4f}' +
     '.hq-ref-code{font-size:1.7rem;font-weight:800;letter-spacing:.12em;color:#0f2a47;margin:4px 0 6px}' +
     '.hq-ref-line{font-size:.82rem;color:#3f6b4f;line-height:1.8}' +
@@ -295,7 +306,54 @@
     mode = m === 'urgent' ? 'urgent' : 'normal'; renderBook(); bk.classList.add('on');
   }
   function closeBook() { if (bk) bk.classList.remove('on'); }
-  window.HQ = window.HQ || {}; window.HQ.book = openBook;
+  // ---------- كل رسالة للزائر بتيجي كبطاقة عائمة زي بطاقة الدفع، وأي كود أو رقم جوّاها ليه زرار نسخ ----------
+  var MSG_LAB = {
+    ar: { code: 'نسخ الكود', num: 'نسخ الرقم', done: 'اتنسخ ✓', close: 'تمام', shut: 'إغلاق' },
+    en: { code: 'Copy code', num: 'Copy the number', done: 'Copied ✓', close: 'Done', shut: 'Close' },
+    fr: { code: 'Copier le code', num: 'Copier le numéro', done: 'Copié ✓', close: 'OK', shut: 'Fermer' }
+  };
+  function copyText(txt, btn, lab) {
+    var val = String(txt);
+    function done() { btn.textContent = lab.done; btn.classList.add('on'); }
+    function fb() {
+      try {
+        var t = document.createElement('textarea'); t.value = val; t.setAttribute('readonly', '');
+        t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t);
+        t.select(); document.execCommand('copy'); document.body.removeChild(t); done();
+      } catch (e) {}
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(val).then(done).catch(fb);
+    else fb();
+  }
+  function msgCard(o) {
+    o = o || {};
+    var L = lang(), lab = MSG_LAB[L] || MSG_LAB.ar, ar = L === 'ar';
+    var wrap = document.createElement('div');
+    wrap.className = 'hq-bk on hq-msg' + (o.kind === 'err' ? ' err' : '');
+    var h = '<div class="box"><button class="x" aria-label="' + esc(lab.shut) + '">×</button>';
+    if (o.title) h += '<div class="hq-msg-t">' + esc(o.title) + '</div>';
+    if (o.code) {
+      h += '<div class="hq-msg-code"><b dir="ltr">' + esc(o.code) + '</b>' +
+        '<button type="button" class="hq-msg-copy" data-copy="' + esc(o.code) + '">' + esc(o.copyLabel || lab.code) + '</button></div>';
+    }
+    (o.lines || []).forEach(function (t) { if (t) h += '<div class="hq-msg-l">' + esc(t) + '</div>'; });
+    h += '<button type="button" class="hq-msg-ok">' + esc(o.closeLabel || lab.close) + '</button></div>';
+    wrap.innerHTML = h;
+    document.body.appendChild(wrap);
+    wrap.querySelector('.box').setAttribute('dir', ar ? 'rtl' : 'ltr');
+    function shut() {
+      wrap.classList.remove('on');
+      setTimeout(function () { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }, 220);
+      if (typeof o.onClose === 'function') o.onClose();
+    }
+    wrap.querySelector('.x').onclick = shut;
+    wrap.querySelector('.hq-msg-ok').onclick = shut;
+    wrap.addEventListener('click', function (e) { if (e.target === wrap) shut(); });
+    var cb = wrap.querySelector('.hq-msg-copy');
+    if (cb) cb.onclick = function () { copyText(cb.getAttribute('data-copy'), cb, lab); };
+    return { close: shut };
+  }
+  window.HQ = window.HQ || {}; window.HQ.book = openBook; window.HQ.card = msgCard; window.HQ.copy = copyText;
 
   // ---------- نموذج الاستشارة المدفوعة: نفس النموذج على مسار الأجانب وعلى المسار المصري ----------
   // البيانات + الملخص + ملفات (صور/PDF/صوت) → تخزين خاص في Redis، ومفيش لينك عام للملفات.
@@ -392,7 +450,7 @@
     h += '<p class="hq-pay-fact">' + esc(T.fact2) + '</p>';
     h += '<button type="button" class="hq-pay-btn book" id="' + p + 'Book">' + esc(t('book')) + '</button>';
     if (st.done) {
-      h += '<div class="hq-pay-ok"><b>' + esc(T.fee) + '</b>' + (st.ref ? '<div class="hq-ref-lab">' + esc(T.ref) + '</div><div class="hq-ref-code">' + esc(st.ref) + '</div><div class="hq-ref-line">' + esc(T.refLine) + '</div>' : '') + '</div>';
+      h += '<div class="hq-pay-state"><span>' + esc(T.ref) + '</span> <b dir="ltr">' + esc(st.ref) + '</b> <button type="button" class="hq-msg-copy" data-copy="' + esc(st.ref) + '">' + esc((MSG_LAB[L] || MSG_LAB.ar).code) + '</button></div>';
     } else {
       h += '<div class="hq-pay-form">';
       {
@@ -445,6 +503,10 @@
       drop.classList.toggle('on', picked.length > 0);
     }
     if (picked.length) drawFiles();
+    function fail(t) { msgCard({ kind: 'err', lines: [t] }); }
+    box.querySelectorAll('.hq-pay-state [data-copy]').forEach(function (b) {
+      b.onclick = function () { copyText(b.getAttribute('data-copy'), b, MSG_LAB[L] || MSG_LAB.ar); };
+    });
     box.querySelectorAll('[data-method]').forEach(function (b) {
       b.onclick = function () { st.method = b.getAttribute('data-method'); st.payer = ''; renderPay(mountId, aud); };
     });
@@ -488,15 +550,15 @@
       var name = String(nameEl.value || '').trim(), phone = String(phoneEl.value || '').trim();
       var mail = String(mailEl.value || '').trim(), summary = String(sumEl.value || '').trim();
       msg.className = 'hq-pay-msg';
-      if (name.length < 3) { msg.textContent = T.errName; msg.className = 'hq-pay-msg e'; return; }
-      if (phone.replace(/\D/g, '').length < 8) { msg.textContent = T.errPhone; msg.className = 'hq-pay-msg e'; return; }
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { msg.textContent = T.errMail; msg.className = 'hq-pay-msg e'; return; }
-      if (summary.length < 20) { msg.textContent = T.errSum; msg.className = 'hq-pay-msg e'; return; }
+      if (name.length < 3) { fail(T.errName); return; }
+      if (phone.replace(/\D/g, '').length < 8) { fail(T.errPhone); return; }
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { fail(T.errMail); return; }
+      if (summary.length < 20) { fail(T.errSum); return; }
       var payer = String((payerEl && payerEl.value) || st.payer || '').trim();
-      if (st.method === 'paypal') { if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(payer)) { msg.textContent = T.errPayer; msg.className = 'hq-pay-msg e'; return; } }
-      else if (payer.replace(/\D/g, '').length < 9) { msg.textContent = T.errPayer; msg.className = 'hq-pay-msg e'; return; }
-      if (!picked.length) { msg.textContent = T.errFile; msg.className = 'hq-pay-msg e'; return; }
-      if (picked.some(function (f) { return f.size > 2.5 * 1024 * 1024; })) { msg.textContent = T.errBig; msg.className = 'hq-pay-msg e'; return; }
+      if (st.method === 'paypal') { if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(payer)) { fail(T.errPayer); return; } }
+      else if (payer.replace(/\D/g, '').length < 9) { fail(T.errPayer); return; }
+      if (!picked.length) { fail(T.errFile); return; }
+      if (picked.some(function (f) { return f.size > 2.5 * 1024 * 1024; })) { fail(T.errBig); return; }
       st.busy = true; send.disabled = true;
       try {
         var r = await fetch('/api/content?__q=1', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'start', name: name, phone: phone, email: mail, summary: summary, lang: L, aud: aud, tier: st.tier, method: st.method, payer: payer, hp: hpEl ? hpEl.value : '' }) });
@@ -516,9 +578,10 @@
         st.id = j.id; st.token = j.token; st.ref = j.ref || ''; st.name = name; st.done = true; st.busy = false;
         LAST_REF = st.ref || '';
         renderPay(mountId, aud);
+        msgCard({ title: T.fee, code: st.ref, lines: [T.refLine] });
       } catch (e) {
         st.busy = false; send.disabled = false; send.textContent = T.send;
-        msg.textContent = T.errUp; msg.className = 'hq-pay-msg e';
+        fail(T.errUp);
       }
     };
   }

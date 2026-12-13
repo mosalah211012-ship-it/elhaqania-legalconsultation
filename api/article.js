@@ -129,8 +129,11 @@ module.exports = async function handler(req, res) {
     const items = await L.getAll('articles');
     const a = items.find(x => String(x.id) === id && L.isPublished(x, Date.now()));
     if (a) {
-      const title = plain(String(a.title_ar || a.title_en || '').replace(/^\s*#+\s*/, ''), 110);
-      const desc = plain(a.content_ar || a.content_en || '', 200);
+      // مقال الأجانب بيتقدم إنجليزي من السيرفر نفسه: العنوان والوصف والاتجاه،
+      // عشان جوجل وكل معاينة رابط تشوف إنجليزي قبل ما أي جافاسكريبت تشتغل.
+      const foreign = isForeign(a) && !!String(a.content_en || '').trim();
+      const title = plain(String((foreign ? (a.title_en || a.title_ar) : (a.title_ar || a.title_en)) || '').replace(/^\s*#+\s*/, ''), 110);
+      const desc = plain((foreign ? (a.content_en || a.content_ar) : (a.content_ar || a.content_en)) || '', 200);
       const img = /^https:\/\//.test(String(a.image || '')) ? a.image : CARD;
       const url = SITE + '/article-detail?id=' + encodeURIComponent(id);
       const t = esc(title + ' - الحقانية'), d = esc(desc), i = esc(img), u = esc(url);
@@ -152,6 +155,11 @@ module.exports = async function handler(req, res) {
       ].join('\n');
       html = html.replace('</head>', tags + '\n' + extraHead(a, url) + '</head>');
       html = html.replace('<footer', (await bodyExtra(a, url)) + '<footer');
+      if (foreign) {
+        html = html.replace('<html lang="ar" dir="rtl" id="mainHtml">', '<html lang="en" dir="ltr" id="mainHtml">');
+        html = html.replace('<meta property="og:locale" content="ar_AR"', '<meta property="og:locale" content="en_US"');
+        html = html.replace('<head>', '<head>\n<script>window.HQ_DEF_LANG="en";</script>');
+      }
     }
   } catch (e) { /* fall back to the plain template */ }
   res.statusCode = 200;

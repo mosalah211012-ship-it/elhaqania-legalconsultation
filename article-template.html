@@ -171,16 +171,16 @@ footer { background: var(--dark); color: white; padding: 50px 8% 30px; text-alig
 <script>
 const API_URL = '/api/content';
 let currentArticleId = null;
-let currentLang = localStorage.getItem('siteLang') || 'ar';
+let currentLang = window.HQ_DEF_LANG || localStorage.getItem('siteLang') || 'ar';
 let currentArticleData = {};
 
 document.addEventListener('copy', e => e.preventDefault());
 document.addEventListener('cut', e => e.preventDefault());
 document.addEventListener('contextmenu', e => { if (e.target.tagName !== 'A') e.preventDefault(); });
 
-function setLang(lang) {
+function setLang(lang, keepStored) {
   currentLang = lang;
-  localStorage.setItem('siteLang', lang);
+  if (!keepStored) localStorage.setItem('siteLang', lang);
   document.getElementById('mainHtml').lang = lang;
   document.getElementById('mainHtml').dir = lang === 'ar' ? 'rtl' : 'ltr';
   document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
@@ -305,7 +305,7 @@ function copyLink() {
 })();
 
 window.addEventListener('DOMContentLoaded', () => { 
-  setLang(currentLang); 
+  setLang(currentLang, !!window.HQ_DEF_LANG); 
   loadArticle(); 
 });
 </script>

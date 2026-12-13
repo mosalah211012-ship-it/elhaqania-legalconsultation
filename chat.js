@@ -65,7 +65,7 @@
     });
   }).catch(function () {});
 
-  fetch('/api/content?type=articles').then(function (r) { return r.ok ? r.json() : []; }).then(function (list) {
+  fetch('/api/content?type=articles&slim=1').then(function (r) { return r.ok ? r.json() : []; }).then(function (list) {
     (list || []).forEach(function (a) {
       var t = String(a.title_ar || a.title_en || '').trim();
       if (!t) return;

@@ -154,6 +154,11 @@
     '.hq-pc-qr{max-width:190px;width:100%;border:1px solid #eee7d8;border-radius:12px;padding:8px;background:#fff}' +
     '.hq-bk-sep{height:1px;background:#eee7d8;margin:18px 0 16px}' +
     '#hqPayBk.hq-pay-box{border:0;padding:0;box-shadow:none;background:transparent}' +
+    '.hq-wal{display:none;flex-direction:column;align-items:center;gap:8px;margin:14px 0 2px;padding:14px 16px;border:1px dashed #d8c9a8;border-radius:14px;background:#fffdf7}' +
+    '.hq-wal.on{display:flex}' +
+    '.hq-wal-n{font-size:1.35rem;font-weight:800;color:#0f2a47;letter-spacing:.06em}' +
+    '.hq-wal-c{border:0;background:#0f2a47;color:#fff;font-family:inherit;font-weight:700;font-size:.85rem;padding:8px 20px;border-radius:999px;cursor:pointer}' +
+    '.hq-wal-l{font-size:.8rem;color:#6b7a8c;line-height:1.7;text-align:center}' +
     '.hq-rm{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 2px}' +
     '.hq-rm img{width:112px;height:112px;object-fit:contain;background:#fff;border:1px solid #eee7d8;border-radius:10px;padding:5px;display:block}' +
     '.hq-rm div{font-size:.78rem;color:#6b7a8c;line-height:1.65;max-width:190px}' +
@@ -173,6 +178,9 @@
     // Remitly: نفس اللينك زرار وكود QR (الكود اللي المكتب بعته، وصورته في /img/remitly-qr.jpg).
     remitly: 'https://www.remitly.com/pay/mohamedr3914',
     remitly_qr: '/img/remitly-qr.jpg',                 // الأجانب
+    // رقم واحد للمصريين: أورنج كاش وإنستاباي، وRemitly بيوصل على نفس المحفظة.
+    // مفيش لينك دفع متأكد لأورنج كاش ولا إنستاباي، فالطريق هو الرقم + تعليمات التحويل من التطبيق.
+    wallet: '01278683280',
     orange: '', orange_qr: '', instapay: '', instapay_qr: ''   // المصريين
   };
 
@@ -224,20 +232,58 @@
     h += '<div class="hq-pc-fee">' + esc(T.fee) + '</div>';
     h += '<div class="hq-pc-btns">';
     if (pageAud() === 'eg') {
-      h += payCtl('Orange Cash', PAY_LINKS.orange, PAY_LINKS.orange_qr, 'oc');
-      h += payCtl('InstaPay', PAY_LINKS.instapay, PAY_LINKS.instapay_qr, 'ip');
+      if (PAY_LINKS.wallet) {
+        h += '<button type="button" class="hq-pc-btn oc" data-wal="oc">Orange Cash</button>';
+        h += '<button type="button" class="hq-pc-btn ip" data-wal="ip">InstaPay</button>';
+      } else {
+        h += payCtl('Orange Cash', PAY_LINKS.orange, PAY_LINKS.orange_qr, 'oc');
+        h += payCtl('InstaPay', PAY_LINKS.instapay, PAY_LINKS.instapay_qr, 'ip');
+      }
     } else {
       h += payCtl('PayPal', (mode === 'urgent' ? PAY_LINKS.paypal_urgent : PAY_LINKS.paypal) || PAY_LINKS.paypal, '', 'pp');
       h += payCtl('Remitly', PAY_LINKS.remitly, '', 'rm');
       h += remitlyQr(L);
     }
     h += '</div>';
+    if (pageAud() === 'eg' && PAY_LINKS.wallet) h += '<div class="hq-wal" id="hqWal"></div>';
     bk.querySelector('.box').innerHTML = h;
     bk.querySelector('.box').setAttribute('dir', ar ? 'rtl' : 'ltr');
     bk.querySelector('.x').onclick = closeBook;
     bk.querySelectorAll('[data-aud-set]').forEach(function (b) {
       b.onclick = function () { audSet(b.getAttribute('data-aud-set')); renderAllPay(); renderBook(); };
     });
+    bk.querySelectorAll('[data-wal]').forEach(function (b) {
+      b.onclick = function () { showWallet(b.getAttribute('data-wal')); };
+    });
+  }
+  // رقم المحفظة بيظهر مرة واحدة بس، في البطاقة، ومعاه زرار نسخ وسطر واحد يشرح الطريق.
+  function showWallet(kind) {
+    var box = bk && bk.querySelector('#hqWal'); if (!box) return;
+    var L = lang(), ar = L === 'ar', fr = L === 'fr';
+    var app = kind === 'ip' ? 'InstaPay' : 'Orange Cash';
+    var lab = ar ? 'حوّل المبلغ من تطبيق ' + app + ' على الرقم ده.'
+      : fr ? 'Envoyez le montant depuis l’application ' + app + ' à ce numéro.'
+      : 'Send the amount from the ' + app + ' app to this number.';
+    var copy = ar ? 'نسخ الرقم' : fr ? 'Copier le numéro' : 'Copy the number';
+    box.innerHTML = '<div class="hq-wal-n" dir="ltr">' + esc(PAY_LINKS.wallet) + '</div>' +
+      '<button type="button" class="hq-wal-c">' + esc(copy) + '</button>' +
+      '<div class="hq-wal-l">' + esc(lab) + '</div>';
+    box.classList.add('on');
+    var cb = box.querySelector('.hq-wal-c');
+    function done() { cb.textContent = ar ? 'اتنسخ ✓' : fr ? 'Copié ✓' : 'Copied ✓'; }
+    cb.onclick = function () {
+      var num = String(PAY_LINKS.wallet);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(num).then(done).catch(function () { fallback(); });
+      } else fallback();
+      function fallback() {
+        try {
+          var t = document.createElement('textarea'); t.value = num;
+          t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+          document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); done();
+        } catch (e) {}
+      }
+    };
   }
   function openBook(m) {
     if (!bk) { bk = document.createElement('div'); bk.className = 'hq-bk'; bk.innerHTML = '<div class="box"></div>'; bk.addEventListener('click', function (e) { if (e.target === bk) closeBook(); }); document.body.appendChild(bk); }
@@ -277,9 +323,9 @@
       head: ar ? 'الاستشارة مدفوعة' : fr ? 'La consultation est payante' : 'The consultation is paid',
       fee: fee,
       ways: aud === 'eg'
-        ? (ar ? 'المكتب يبعتلك بيانات التحويل على واتساب، وأول ما توصل قيمة الاستشارة نبدأ فيها.'
-          : fr ? 'Le cabinet vous envoie les coordonnées de paiement sur WhatsApp, et la consultation démarre dès réception des frais.'
-          : 'The office sends you the payment details on WhatsApp, and the consultation starts as soon as the fee arrives.')
+        ? (ar ? 'التحويل على أورنج كاش أو إنستاباي على رقم المكتب اللي في البطاقة، وأول ما توصل قيمة الاستشارة نبدأ فيها.'
+          : fr ? 'Le règlement se fait par Orange Cash ou InstaPay sur le numéro du cabinet indiqué dans la carte, et la consultation démarre dès réception des frais.'
+          : 'Pay by Orange Cash or InstaPay to the office number in the card, and the consultation starts as soon as the fee arrives.')
         : (ar ? 'يمكن التحويل عبر PayPal، أو Remitly على حساب المكتب، أو Remitly على محفظة أورنج كاش (بيانات المحفظة نرسلها لك على واتساب).'
           : fr ? 'Le règlement se fait par PayPal, par Remitly sur le compte du cabinet, ou par Remitly sur le portefeuille Orange Cash du cabinet (nous envoyons les coordonnées du portefeuille sur WhatsApp).'
           : 'You can pay by PayPal, by Remitly to the office account, or by Remitly to the office Orange Cash wallet (we send the wallet details on WhatsApp).'),

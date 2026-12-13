@@ -211,7 +211,7 @@
       h += '<div class="hq-pay-lab">' + esc(T.sum) + '</div>';
       h += '<textarea class="hq-pay-in hq-pay-ta" id="hqPaySum" maxlength="1200" rows="4"></textarea>';
       h += '<div class="hq-pay-guide">' + esc(T.guide1) + '<br>' + esc(T.guide2) + '</div>';
-      h += '<div class="hq-pay-count" id="hqPayCount">0 / 1200</div>';
+      h += '<div class="hq-pay-count" id="hqPayCount" dir="ltr">0 / 1200</div>';
       h += '<input type="text" id="hqPayHp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">';
       h += '<div class="hq-pay-drop" id="hqPayDrop">📎 ' + esc(T.drop) + '<div class="hq-pay-files" id="hqPayFiles"></div></div>';
       h += '<div class="hq-pay-hint">' + esc(T.files) + '</div>';

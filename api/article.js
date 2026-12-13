@@ -22,15 +22,7 @@ function readTemplate() {
 // فيديو واحد بس لكل مقال، وبيتحط لما الفيديو يشرح نفس النقطة اللي في المقال.
 // مقال من غير فيديو بيفضل من غير بلوك: فيديو غلط أسوأ من مفيش فيديو.
 // كل الفيديوهات هنا عامة على القناة (بتظهر في RSS بتاع القناة = مش خاصة ومش unlisted).
-const VIDEOS = {
-  '1': 'r1bBHaZ2tzI', // ما هي نفقة العدة → نفقة العدة والمتعة للمطلقة
-  '5': 'OPYt9djKVRQ', // قائمة المنقولات → إمضاء الزوج على قائمة المنقولات
-  '16': 'i6C1NSpo0aA', // نصيب الزوجة والبنات في الميراث → نفس الموضوع
-  '17': 'OPYt9djKVRQ', // إمضاء الزوج على قائمة المنقولات → نفس الموضوع
-  '18': 'taCnQ8Oi_0I', // مصاريف المدرسة والنفقة → نفس الموضوع
-  '19': 'cDqdRJjiaGA', '20': 'vIFAP-zM0hc', '21': '2VrQAMBys7I', '22': 'cV-Phhn3pzk',
-  '23': '5XHDHNt1YWo', '24': 'r1bBHaZ2tzI', '25': 'IviveblVQpw'
-};
+const VIDEOS = require('../lib/_videos');
 
 // Real titles from the channel feed, so the article links the video by its own name.
 let VT = { at: 0, map: {} };

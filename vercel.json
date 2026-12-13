@@ -6,6 +6,11 @@
       "destination": "/api/article"
     },
     {
+      "source": "/articles",
+      "has": [{ "type": "query", "key": "id" }],
+      "destination": "/api/article"
+    },
+    {
       "source": "/sitemap.xml",
       "destination": "/api/content?__s=1"
     },

@@ -164,7 +164,7 @@
     orange: '', orange_qr: '', instapay: '', instapay_qr: ''   // المصريين
   };
   var bk, mode = 'normal';
-  function prices() { return (CFG && CFG.prices) || { eg: { wa: 300, call: 500, urgent_wa: 450, urgent_call: 750 }, foreign: { wa: 40, urgent: 60 }, urgent_promise_hours: 1 }; }
+  function prices() { return (CFG && CFG.prices) || { eg: { wa: 300, call: 500, urgent_wa: 450, urgent_call: 750 }, foreign: { wa: 50, urgent: 100 }, urgent_promise_hours: 1 }; }
   function waLink(msg) { return 'https://wa.me/' + WA + '?text=' + encodeURIComponent(msg); }
   function payCtl(label, link, qr, cls) {
     var h = '';
@@ -210,16 +210,26 @@
     if (!PAY[id]) PAY[id] = { id: '', token: '', ref: '', name: '', busy: false, done: false, tier: 'normal', draft: { name: '', phone: '', email: '', summary: '' } };
     return PAY[id];
   }
+  // السعر بيتبع القسم اللي الزائر فيه، مش لغة الواجهة: الأجانب بالدولار، المصريين بالجنيه.
   function payFeeN(aud, tier) {
     var P = prices();
     if (aud === 'eg') return tier === 'urgent' ? (P.eg.urgent_wa || 450) : (P.eg.wa || 300);
-    return P.foreign.wa || 40;
+    return tier === 'urgent' ? (P.foreign.urgent || 100) : (P.foreign.wa || 50);
+  }
+  function feeLine(aud, tier, L) {
+    var n = nf(payFeeN(aud, tier));
+    if (aud === 'eg') return L === 'ar' ? 'قيمة الاستشارة ' + n + ' ' + t('cur') + '.' : (L === 'fr' ? 'Frais de consultation : ' + n + ' EGP.' : 'The fee is ' + n + ' EGP.');
+    return L === 'ar' ? 'قيمة الاستشارة ' + n + ' دولار.' : (L === 'fr' ? 'Frais de consultation : ' + n + ' USD.' : 'The fee is $' + n + '.');
+  }
+  function tierLabel(aud, tier, L) {
+    var ar = L === 'ar', fr = L === 'fr', n = nf(payFeeN(aud, tier)), u = tier === 'urgent';
+    var base = ar ? (u ? 'مستعجلة' : 'عادية') : fr ? (u ? 'Urgente' : 'Standard') : (u ? 'Urgent' : 'Standard');
+    var money = aud === 'eg' ? (ar ? n + ' ' + t('cur') : n + ' EGP') : (ar ? n + ' دولار' : '$' + n);
+    return base + ' — ' + money;
   }
   function payTxt(L, aud, tier) {
     var ar = L === 'ar', fr = L === 'fr', n = payFeeN(aud, tier);
-    var fee = aud === 'eg'
-      ? (ar ? 'قيمة الاستشارة ' + nf(n) + ' ' + t('cur') + '.' : fr ? 'Frais de consultation : ' + nf(n) + ' EGP.' : 'The fee is ' + nf(n) + ' EGP.')
-      : (ar ? 'قيمة الاستشارة ' + nf(prices().eg.wa || 300) + ' ' + t('cur') + '.' : fr ? 'Frais de consultation : $' + nf(prices().foreign.wa || 40) + '.' : 'The fee is $' + nf(prices().foreign.wa || 40) + '.');
+    var fee = feeLine(aud, tier, L);
     return {
       head: ar ? 'الاستشارة مدفوعة' : fr ? 'La consultation est payante' : 'The consultation is paid',
       fee: fee,
@@ -236,8 +246,8 @@
         : fr ? 'Remplissez ces champs et joignez vos pièces ; le cabinet les examine et vous répond dès réception des frais de consultation.'
         : 'Fill in the fields below and attach what you have; the office reviews it and replies once the consultation fee is received.',
       tierLab: ar ? 'نوع الاستشارة' : fr ? 'Type de consultation' : 'Consultation type',
-      tierN: ar ? 'عادية — ' + nf(prices().eg.wa || 300) + ' ' + t('cur') : fr ? 'Standard — ' + nf(prices().eg.wa || 300) + ' EGP' : 'Standard — ' + nf(prices().eg.wa || 300) + ' EGP',
-      tierU: ar ? 'مستعجلة — ' + nf(prices().eg.urgent_wa || 450) + ' ' + t('cur') : fr ? 'Urgente — ' + nf(prices().eg.urgent_wa || 450) + ' EGP' : 'Urgent — ' + nf(prices().eg.urgent_wa || 450) + ' EGP',
+      tierN: tierLabel(aud, 'normal', L),
+      tierU: tierLabel(aud, 'urgent', L),
       name: ar ? 'الاسم' : fr ? 'Nom' : 'Name',
       phone: ar ? 'رقم الواتساب' : fr ? 'Numéro WhatsApp' : 'WhatsApp number',
       email: ar ? 'البريد الإلكتروني' : fr ? 'E-mail' : 'Email',
@@ -284,7 +294,7 @@
       h += '<div class="hq-pay-ok"><b>' + esc(T.fee) + '</b>' + (st.ref ? '<br>' + esc(T.ref) + ': <b>' + esc(st.ref) + '</b>' : '') + '</div>';
     } else {
       h += '<div class="hq-pay-form">';
-      if (aud === 'eg') {
+      {
         h += '<div class="hq-pay-lab">' + esc(T.tierLab) + '</div>';
         h += '<div class="hq-pay-tiers"><button type="button" data-tier="normal" class="' + (st.tier === 'urgent' ? '' : 'on') + '">' + esc(T.tierN) + '</button><button type="button" data-tier="urgent" class="' + (st.tier === 'urgent' ? 'on' : '') + '">' + esc(T.tierU) + '</button></div>';
         if (st.tier === 'urgent') h += '<div class="hq-pay-urg">' + esc(t('urgentNote').replace(/ساعة|one hour|une heure/, function (m) { var nn = prices().urgent_promise_hours || 1; return nn === 1 ? m : (ar ? nn + ' ساعات' : nn + ' hours'); })) + '</div>';
@@ -327,7 +337,7 @@
     }
     if (picked.length) drawFiles();
     var bookBtn = document.getElementById(p + 'Book');
-    if (bookBtn) bookBtn.onclick = function () { openBook(aud === 'eg' ? st.tier : 'normal'); };
+    if (bookBtn) bookBtn.onclick = function () { openBook(st.tier); };
     box.querySelectorAll('[data-tier]').forEach(function (b) {
       b.onclick = function () { st.tier = b.getAttribute('data-tier'); renderPay(mountId, aud); };
     });
@@ -362,7 +372,7 @@
       if (picked.some(function (f) { return f.size > 2.5 * 1024 * 1024; })) { msg.textContent = T.errBig; msg.className = 'hq-pay-msg e'; return; }
       st.busy = true; send.disabled = true;
       try {
-        var r = await fetch('/api/content?__q=1', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'start', name: name, phone: phone, email: mail, summary: summary, lang: L, aud: aud, tier: aud === 'eg' ? st.tier : 'normal', hp: hpEl ? hpEl.value : '' }) });
+        var r = await fetch('/api/content?__q=1', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'start', name: name, phone: phone, email: mail, summary: summary, lang: L, aud: aud, tier: st.tier, hp: hpEl ? hpEl.value : '' }) });
         var j = await r.json();
         if (!j || !j.token) throw new Error('start');
         for (var i = 0; i < picked.length; i++) {

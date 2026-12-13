@@ -1773,8 +1773,7 @@ function buildPageShare(wrap, panel) {
     grid.setAttribute('dir', L === 'ar' ? 'rtl' : 'ltr');
     grid.innerHTML = items.map(function (a) {
       var t = L === 'ar' ? (a.title_ar || a.title_en || '') : L === 'en' ? (a.title_en || a.title_ar || '') : (a.title_fr || a.title_en || a.title_ar || '');
-      var c = L === 'ar' ? (a.content_ar || a.content_en || '') : L === 'en' ? (a.content_en || a.content_ar || '') : (a.content_fr || a.content_en || a.content_ar || '');
-      var d = plain(c); if (d.length > 150) d = d.slice(0, 150).replace(/\s+\S*$/, '') + '…';
+      var d = plain(a.excerpt || ''); if (d.length > 150) d = d.slice(0, 150).replace(/\s+\S*$/, '') + '…';
       t = plain(t).replace(/^\s*(Title|Titre)\s*:\s*/i, '').replace(/^\s*#+\s*/, '');
       return '<a class="hq-art" href="/article-detail?id=' + encodeURIComponent(a.id) + '">' +
         (a.image ? '<img src="' + esc(a.image) + '" alt="" loading="lazy">' : '') +
@@ -1783,8 +1782,8 @@ function buildPageShare(wrap, panel) {
         '<span class="hq-art-l">' + esc(READ[L] || READ.en) + (L === 'ar' ? ' ←' : ' →') + '</span></div></a>';
     }).join('');
   }
-  fetch('/api/content?type=articles').then(function (r) { return r.json(); }).then(function (d) {
-    cache = (d || []).filter(function (a) { return a && a.status === 'active'; });
+  fetch('/api/content?type=articles&slim=1').then(function (r) { return r.json(); }).then(function (d) {
+    cache = Array.isArray(d) ? d : [];
     render();
   }).catch(function () {});
   document.addEventListener('hq:lang', render);

@@ -149,35 +149,47 @@
   window.HQ = window.HQ || {}; window.HQ.book = openBook;
 
   // ---------- بلوك الدفع (صفحة الأجانب) ----------
-  // بيقرا اللينك من CFG.pay (قيمة واحدة على السيرفر: PAY_LINK في lib/handlers/site.js).
-  // لو مفيش لينك: بيقول الدفع بالاتفاق على واتساب، من غير أي زرار ميت.
+  // PayPal: اللينك من CFG.pay (قيمة واحدة على السيرفر: PAY_LINK في lib/handlers/site.js).
+  // Remitly على حساب المكتب: CFG.remitly فاضية = العميل يسأل المكتب، مليانة = بنعرض الاسم والرقم زي ما هما.
+  // Remitly على محفظة أورنج كاش: مفيش أي بيانات محفظة في الكود ولا في الكونفيج، العميل بياخدها من المكتب على واتساب.
   function renderPay() {
     var box = document.getElementById('hqPay');
     if (!box) return;
     var L = lang(), P = prices(), ar = L === 'ar', fr = L === 'fr';
     var fee = ar ? nf(P.eg.wa) + ' ' + t('cur') : '$' + nf(P.foreign.wa);
     var link = (CFG && CFG.pay) || '';
+    var direct = (CFG && CFG.remitly) || '';
+    var X = function (a, e, f) { return ar ? a : fr ? f : e; };
     var wa = waLink(ar ? 'أريد حجز استشارة عادية (واتساب)' : 'Hello, I would like to book a consultation and arrange payment. (From the website, language: ' + L.toUpperCase() + ')');
     var h = '';
-    h += '<div class="hq-pay-t">' + (ar ? 'الاستشارة مدفوعة' : fr ? 'La consultation est payante' : 'The consultation is paid') + '</div>';
+    h += '<div class="hq-pay-t">' + X('الاستشارة مدفوعة', 'The consultation is paid', 'La consultation est payante') + '</div>';
     h += '<p class="hq-pay-p">' + (ar
       ? 'قيمة الاستشارة ' + fee + '. المكتب يرد عليك بعد وصول الدفع.'
-      : fr
-        ? 'Frais de consultation : ' + fee + '. Le cabinet vous répond dès réception du paiement.'
-        : 'The consultation fee is ' + fee + '. The office replies once payment is received.') + '</p>';
+      : fr ? 'Frais de consultation : ' + fee + '. Le cabinet vous répond dès réception du paiement.'
+           : 'The consultation fee is ' + fee + '. The office replies once payment is received.') + '</p>';
+    h += '<div class="hq-pay-h">' + X('طرق الدفع', 'Ways to pay', 'Moyens de paiement') + '</div>';
+    h += '<ol class="hq-pay-list">';
+    // 1) PayPal
+    h += '<li><b>PayPal</b><span>' + X('لو عندك حساب PayPal، ادفع من صفحة الدفع.', 'If you have a PayPal account, pay from the payment page.', 'Si vous avez un compte PayPal, payez depuis la page de paiement.') + '</span>';
     if (link) {
-      h += '<a class="hq-pay-btn" target="_blank" rel="noopener" href="' + esc(link) + '">' + (ar ? 'ادفع الآن' : fr ? 'Payer maintenant' : 'Pay now') + '</a>';
+      h += '<a class="hq-pay-mini" target="_blank" rel="noopener" href="' + esc(link) + '">' + X('ادفع بـ PayPal', 'Pay with PayPal', 'Payer avec PayPal') + '</a>';
     } else {
-      h += '<p class="hq-pay-n">' + (ar
-        ? 'الدفع بيتم بالاتفاق مع المكتب على واتساب.'
-        : fr ? 'Le paiement se règle directement avec le cabinet sur WhatsApp.'
-             : 'Payment is arranged directly with the office on WhatsApp.') + '</p>';
-      h += '<a class="hq-pay-btn wa" target="_blank" rel="noopener" href="' + wa + '">' + (ar ? 'كلّم المكتب على واتساب' : fr ? 'Contacter le cabinet sur WhatsApp' : 'Contact the office on WhatsApp') + '</a>';
+      h += '<em>' + X('الدفع على PayPal بالاتفاق مع المكتب على واتساب.', 'PayPal payment is arranged with the office on WhatsApp.', 'Le paiement PayPal se règle avec le cabinet sur WhatsApp.') + '</em>';
     }
-    h += '<p class="hq-pay-note">' + (ar
-      ? 'الاستشارة رأي قانوني في حالتك، ومفيش وعد بنتيجة.'
-      : fr ? 'La consultation est un avis juridique sur votre situation. Aucun résultat n’est promis.'
-           : 'The consultation is legal advice on your situation. No outcome is promised.') + '</p>';
+    h += '</li>';
+    // 2) Remitly على حساب المكتب
+    h += '<li><b>' + X('Remitly على حساب المكتب', 'Remitly to the office account', 'Remitly sur le compte du cabinet') + '</b><span>' + X('Remitly خدمة تحويل فلوس من برّه مصر: بتحوّل من حسابك، والمكتب يستلم هنا.', 'Remitly is a money-transfer service: you send from your country and the office receives the money in Egypt.', 'Remitly est un service de transfert d’argent : vous envoyez depuis votre pays et le cabinet reçoit l’argent en Égypte.') + '</span>';
+    if (direct) {
+      h += '<em>' + esc(X('ابعت المبلغ على: ', 'Send it to: ', 'Envoyez-le à : ') + direct) + '</em>';
+    } else {
+      h += '<em>' + X('كلّم المكتب على واتساب وهو يبعتلك اسم المستلم ورقمه.', 'Message the office on WhatsApp and they will send you the recipient name and number.', 'Écrivez au cabinet sur WhatsApp, il vous enverra le nom et le numéro du destinataire.') + '</em>';
+    }
+    h += '</li>';
+    // 3) Remitly على محفظة أورنج كاش — البيانات من المكتب بس
+    h += '<li><b>' + X('Remitly على محفظة أورنج كاش', 'Remitly to the office Orange Cash wallet', 'Remitly sur le portefeuille Orange Cash du cabinet') + '</b><span>' + X('نفس الخدمة، بس التحويل على محفظة أورنج كاش.', 'Same service, but the transfer goes to the office Orange Cash wallet.', 'Même service, mais le transfert va sur le portefeuille Orange Cash du cabinet.') + '</span><em>' + X('كلّم المكتب على واتساب الأول عشان يبعتلك بيانات المحفظة، وبعد كده حوّل.', 'Message the office on WhatsApp first to get the wallet details, then send the money.', 'Contactez d’abord le cabinet sur WhatsApp pour obtenir les coordonnées du portefeuille, puis envoyez l’argent.') + '</em></li>';
+    h += '</ol>';
+    h += '<a class="hq-pay-btn wa" target="_blank" rel="noopener" href="' + wa + '">' + X('كلّم المكتب على واتساب', 'Contact the office on WhatsApp', 'Contacter le cabinet sur WhatsApp') + '</a>';
+    h += '<p class="hq-pay-note">' + X('الاستشارة رأي قانوني في حالتك، ومفيش وعد بنتيجة.', 'The consultation is legal advice on your situation. No outcome is promised.', 'La consultation est un avis juridique sur votre situation. Aucun résultat n’est promis.') + '</p>';
     box.innerHTML = h;
     box.setAttribute('dir', ar ? 'rtl' : 'ltr');
   }

@@ -148,10 +148,9 @@
   function closeBook() { if (bk) bk.classList.remove('on'); }
   window.HQ = window.HQ || {}; window.HQ.book = openBook;
 
-  // ---------- بلوك الاستشارة المدفوعة (صفحة الأجانب) ----------
-  // الخطوات: قيمة الاستشارة → رفع إثبات التحويل (نفس مسار /api/upload بتاع مذكرة الطلبة) → زر واتساب.
-  // PayPal من CFG.pay، وRemitly على حساب المكتب من CFG.remitly، ومحفظة أورنج بياناتها من المكتب بس.
-  var payState = { id: '', token: '', url: '', name: '', busy: false };
+  // ---------- نموذج الاستشارة المدفوعة (صفحة الأجانب) ----------
+  // البيانات + الملخص + ملفات (صور/PDF/صوت) → تخزين خاص في Redis، ومفيش لينك عام للملفات.
+  var payState = { id: '', token: '', ref: '', name: '', busy: false, done: false };
   function payTxt(L) {
     var ar = L === 'ar', fr = L === 'fr';
     return {
@@ -160,34 +159,36 @@
       ways: ar ? 'يمكن التحويل عبر PayPal، أو Remitly على حساب المكتب، أو Remitly على محفظة أورنج كاش (بيانات المحفظة نرسلها لك على واتساب).'
         : fr ? 'Le règlement se fait par PayPal, par Remitly sur le compte du cabinet, ou par Remitly sur le portefeuille Orange Cash du cabinet (nous envoyons les coordonnées du portefeuille sur WhatsApp).'
         : 'You can pay by PayPal, by Remitly to the office account, or by Remitly to the office Orange Cash wallet (we send the wallet details on WhatsApp).',
-      step1: ar ? 'بعد إتمام التحويل، يُرجى رفع صورة إثبات الدفع بالأسفل مع كتابة الاسم ورقم الهاتف.'
-        : fr ? 'Après le virement, veuillez téléverser ci-dessous une capture d’écran du paiement, avec votre nom et votre numéro de téléphone.'
-        : 'Once you have transferred the fee, please upload a screenshot of the payment below, with your name and phone number.',
-      step2: ar ? 'وبمجرد وصول الإثبات يظهر لك زر التواصل مع المكتب على واتساب، لتعرض موضوعك وتتلقى الرد.'
-        : fr ? 'Dès réception de la preuve, un bouton apparaît pour contacter le cabinet sur WhatsApp, où vous exposez votre dossier et recevez notre réponse.'
-        : 'As soon as the proof reaches us, a button appears to contact the office on WhatsApp, where you present your matter and receive our reply.',
+      intro: ar ? 'املأ البيانات دي وارفع اللي معاك من أوراق، والمكتب يراجعها ويوصلك الرد بعد وصول قيمة الاستشارة.'
+        : fr ? 'Remplissez ces champs et joignez vos pièces ; le cabinet les examine et vous répond dès réception des frais de consultation.'
+        : 'Fill in the fields below and attach what you have; the office reviews it and replies once the consultation fee is received.',
       name: ar ? 'الاسم' : fr ? 'Nom' : 'Name',
-      phone: ar ? 'رقم الهاتف' : fr ? 'Numéro de téléphone' : 'Phone number',
-      drop: ar ? 'اضغط هنا لاختيار صورة إثبات التحويل' : fr ? 'Cliquez ici pour choisir une capture d’écran du paiement' : 'Click here to choose a screenshot of the payment',
-      send: ar ? 'إرسال الإثبات' : fr ? 'Envoyer la preuve' : 'Send the proof',
-      sending: ar ? 'جاري الرفع…' : fr ? 'Envoi en cours…' : 'Uploading…',
-      ok: ar ? 'وصلنا إثبات التحويل، والمكتب يراجعه الآن. يمكنك التواصل مع المكتب على واتساب لعرض موضوعك.'
-        : fr ? 'Nous avons bien reçu votre preuve de paiement et le cabinet la vérifie. Vous pouvez dès maintenant le contacter sur WhatsApp pour exposer votre dossier.'
-        : 'We have received your payment proof and the office is reviewing it. You can contact the office on WhatsApp now to present your matter.',
+      phone: ar ? 'رقم الواتساب' : fr ? 'Numéro WhatsApp' : 'WhatsApp number',
+      email: ar ? 'البريد الإلكتروني' : fr ? 'E-mail' : 'Email',
+      sum: ar ? 'ملخص المشكلة' : fr ? 'Résumé du problème' : 'Summary of the problem',
+      guide1: ar ? 'اكتب مين حضرتك، وإيه اللي حصل، وإيه اللي عايز توصله.' : fr ? 'Qui vous êtes, ce qui s’est passé, et ce que vous souhaitez.' : 'Who you are, what happened, and what you want.',
+      guide2: ar ? 'خلّيها مختصرة في حدود ١٢٠٠ حرف — التفاصيل والملفات تحت.' : fr ? 'Restez dans la limite de 1 200 caractères ; les détails et les pièces viennent en dessous.' : 'Keep it within 1,200 characters; the details and the files go below.',
+      files: ar ? 'أضف صورًا أو ملفات PDF أو تسجيلًا صوتيًا (حتى ٦ ملفات، ٢.٥ ميجا للملف، ٩ ميجا للطلب).' : fr ? 'Ajoutez des images, des PDF ou un enregistrement audio (6 fichiers maximum, 2,5 Mo par fichier, 9 Mo au total).' : 'Add images, PDFs or an audio recording (up to 6 files, 2.5 MB each, 9 MB in total).',
+      drop: ar ? 'اضغط هنا لاختيار الملفات' : fr ? 'Cliquez ici pour choisir les fichiers' : 'Click here to choose the files',
+      send: ar ? 'إرسال الطلب' : fr ? 'Envoyer la demande' : 'Send the request',
+      sending: ar ? 'جاري الإرسال…' : fr ? 'Envoi en cours…' : 'Sending…',
+      ok: ar ? 'وصلنا طلبك وملفاته. المكتب يراجعه ويوصلك الرد بعد وصول قيمة الاستشارة.' : fr ? 'Nous avons reçu votre demande et vos pièces. Le cabinet l’examine et vous répond dès réception des frais.' : 'We have received your request and your files. The office is reviewing it and replies once the consultation fee is received.',
+      ref: ar ? 'رقم طلبك' : fr ? 'Votre référence' : 'Your reference',
       wa: ar ? 'تواصل مع المكتب على واتساب' : fr ? 'Contacter le cabinet sur WhatsApp' : 'Contact the office on WhatsApp',
-      note: ar ? 'شكرًا لثقتك، ونحن في خدمتك. الاستشارة رأي قانوني في حالتك، ولا نَعِدُ بنتيجة.'
-        : fr ? 'Merci de votre confiance. La consultation est un avis juridique sur votre situation et nous ne promettons aucun résultat.'
-        : 'Thank you for your trust. The consultation is legal advice on your situation, and we do not promise an outcome.',
+      note: ar ? 'شكرًا لثقتك، ونحن في خدمتك. الاستشارة رأي قانوني في حالتك، ولا نَعِدُ بنتيجة.' : fr ? 'Merci de votre confiance. La consultation est un avis juridique sur votre situation et nous ne promettons aucun résultat.' : 'Thank you for your trust. The consultation is legal advice on your situation, and we do not promise an outcome.',
       errName: ar ? 'اكتب اسمك من فضلك.' : fr ? 'Veuillez indiquer votre nom.' : 'Please enter your name.',
-      errPhone: ar ? 'اكتب رقم هاتف صحيح.' : fr ? 'Veuillez indiquer un numéro valide.' : 'Please enter a valid phone number.',
-      errFile: ar ? 'اختار صورة الإثبات الأول.' : fr ? 'Choisissez d’abord la capture du paiement.' : 'Please choose the payment screenshot first.',
-      errUp: ar ? 'الرفع ماحصلش. جرّب تاني.' : fr ? 'L’envoi a échoué. Réessayez.' : 'The upload did not go through. Please try again.'
+      errPhone: ar ? 'اكتب رقم واتساب صحيح.' : fr ? 'Veuillez indiquer un numéro WhatsApp valide.' : 'Please enter a valid WhatsApp number.',
+      errMail: ar ? 'اكتب بريد إلكتروني صحيح.' : fr ? 'Veuillez indiquer un e-mail valide.' : 'Please enter a valid email.',
+      errSum: ar ? 'اكتب ملخص من ٢٠ حرف على الأقل.' : fr ? 'Écrivez un résumé d’au moins 20 caractères.' : 'Please write at least 20 characters.',
+      errFile: ar ? 'أضف ملف واحد على الأقل.' : fr ? 'Ajoutez au moins un fichier.' : 'Please add at least one file.',
+      errUp: ar ? 'الإرسال ماحصلش. جرّب تاني.' : fr ? 'L’envoi a échoué. Réessayez.' : 'The upload did not go through. Please try again.',
+      errBig: ar ? 'في ملف أكبر من المسموح (٢.٥ ميجا للملف).' : fr ? 'Un fichier dépasse 2,5 Mo.' : 'One file is larger than 2.5 MB.'
     };
   }
   function waConsult(rec, L) {
     var msg = L === 'ar'
-      ? 'السلام عليكم، أنا ' + rec.name + '. رفعت إثبات تحويل الاستشارة. رقم الطلب: ' + rec.id
-      : 'Hello, I am ' + rec.name + '. I have uploaded my consultation payment proof. Reference: ' + rec.id;
+      ? 'السلام عليكم، أنا ' + rec.name + '. أرسلت طلب استشارة على الموقع. رقم الطلب: ' + (rec.ref || rec.id)
+      : 'Hello, I am ' + rec.name + '. I submitted a consultation request on the website. Reference: ' + (rec.ref || rec.id);
     return waLink(msg);
   }
   function renderPay() {
@@ -197,62 +198,92 @@
     var h = '';
     h += '<div class="hq-pay-t">' + esc(T.head) + '</div>';
     h += '<p class="hq-pay-fee">' + esc(T.fee) + '</p>';
-    h += '<p class="hq-pay-p">' + esc(T.step1) + '</p>';
-    h += '<p class="hq-pay-p">' + esc(T.step2) + '</p>';
+    h += '<p class="hq-pay-p">' + esc(T.intro) + '</p>';
     h += '<p class="hq-pay-ways">' + esc(T.ways) + '</p>';
-    if (payState.url) {
-      h += '<div class="hq-pay-ok">' + esc(T.ok) + '</div>';
+    if (payState.done) {
+      h += '<div class="hq-pay-ok">' + esc(T.ok) + (payState.ref ? '<br><b>' + esc(T.ref) + ': ' + esc(payState.ref) + '</b>' : '') + '</div>';
       h += '<a class="hq-pay-btn wa" target="_blank" rel="noopener" href="' + waConsult(payState, L) + '">' + esc(T.wa) + '</a>';
     } else {
       h += '<div class="hq-pay-form">';
       h += '<input class="hq-pay-in" id="hqPayName" placeholder="' + esc(T.name) + '" autocomplete="name">';
       h += '<input class="hq-pay-in" id="hqPayPhone" placeholder="' + esc(T.phone) + '" inputmode="tel" autocomplete="tel">';
-      h += '<div class="hq-pay-drop" id="hqPayDrop">📷 ' + esc(T.drop) + '</div>';
-      h += '<input type="file" id="hqPayFile" accept="image/*" style="display:none">';
-      h += '<button type="button" class="hq-pay-btn" id="hqPaySend" disabled>' + esc(T.send) + '</button>';
+      h += '<input class="hq-pay-in" id="hqPayMail" placeholder="' + esc(T.email) + '" inputmode="email" autocomplete="email">';
+      h += '<div class="hq-pay-lab">' + esc(T.sum) + '</div>';
+      h += '<textarea class="hq-pay-in hq-pay-ta" id="hqPaySum" maxlength="1200" rows="4"></textarea>';
+      h += '<div class="hq-pay-guide">' + esc(T.guide1) + '<br>' + esc(T.guide2) + '</div>';
+      h += '<div class="hq-pay-count" id="hqPayCount">0 / 1200</div>';
+      h += '<input type="text" id="hqPayHp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">';
+      h += '<div class="hq-pay-drop" id="hqPayDrop">📎 ' + esc(T.drop) + '<div class="hq-pay-files" id="hqPayFiles"></div></div>';
+      h += '<div class="hq-pay-hint">' + esc(T.files) + '</div>';
+      h += '<input type="file" id="hqPayFile" multiple accept="image/*,application/pdf,audio/*" style="display:none">';
+      h += '<button type="button" class="hq-pay-btn" id="hqPaySend">' + esc(T.send) + '</button>';
       h += '<div class="hq-pay-msg" id="hqPayMsg"></div>';
       h += '</div>';
     }
     h += '<p class="hq-pay-note">' + esc(T.note) + '</p>';
     box.innerHTML = h;
     box.setAttribute('dir', ar ? 'rtl' : 'ltr');
-    if (payState.url) return;
+    if (payState.done) return;
 
     var fileEl = document.getElementById('hqPayFile'), drop = document.getElementById('hqPayDrop'),
-        send = document.getElementById('hqPaySend'), msg = document.getElementById('hqPayMsg'),
-        nameEl = document.getElementById('hqPayName'), phoneEl = document.getElementById('hqPayPhone');
-    if (!fileEl) return;
-    drop.onclick = function () { fileEl.click(); };
+        listEl = document.getElementById('hqPayFiles'), send = document.getElementById('hqPaySend'),
+        msg = document.getElementById('hqPayMsg'), nameEl = document.getElementById('hqPayName'),
+        phoneEl = document.getElementById('hqPayPhone'), mailEl = document.getElementById('hqPayMail'),
+        sumEl = document.getElementById('hqPaySum'), cntEl = document.getElementById('hqPayCount'),
+        hpEl = document.getElementById('hqPayHp');
+    var picked = [];
+    sumEl.oninput = function () { cntEl.textContent = sumEl.value.length + ' / 1200'; };
+    drop.onclick = function (e) { if (e.target === drop || e.target === listEl) fileEl.click(); };
     fileEl.onchange = function () {
-      var f = fileEl.files && fileEl.files[0];
-      if (f) { drop.textContent = '✅ ' + f.name.slice(0, 40); drop.classList.add('on'); }
-      send.disabled = !f;
+      var fs = [].slice.call(fileEl.files || []);
+      fs.forEach(function (f) { if (picked.length < 6 && !picked.some(function (x) { return x.name === f.name && x.size === f.size; })) picked.push(f); });
+      listEl.innerHTML = picked.map(function (f, i) {
+        return '<div class="hq-pay-f">' + esc(f.name.slice(0, 46)) + ' · ' + Math.round(f.size / 1024) + ' KB <b data-rm="' + i + '">×</b></div>';
+      }).join('');
+      listEl.querySelectorAll('[data-rm]').forEach(function (b) {
+        b.onclick = function (ev) { ev.stopPropagation(); picked.splice(+b.getAttribute('data-rm'), 1); fileEl.value = ''; fileEl.onchange(); };
+      });
+      drop.classList.toggle('on', picked.length > 0);
     };
+    function readB64(f) {
+      return new Promise(function (res2, rej) {
+        var r = new FileReader();
+        r.onload = function () { res2(String(r.result).split(',')[1] || ''); };
+        r.onerror = rej;
+        r.readAsDataURL(f);
+      });
+    }
     send.onclick = async function () {
       if (payState.busy) return;
       var name = String(nameEl.value || '').trim(), phone = String(phoneEl.value || '').trim();
-      var f = fileEl.files && fileEl.files[0];
+      var mail = String(mailEl.value || '').trim(), summary = String(sumEl.value || '').trim();
       msg.className = 'hq-pay-msg';
       if (name.length < 3) { msg.textContent = T.errName; msg.className = 'hq-pay-msg e'; return; }
-      if (phone.replace(/\D/g, '').length < 6) { msg.textContent = T.errPhone; msg.className = 'hq-pay-msg e'; return; }
-      if (!f) { msg.textContent = T.errFile; msg.className = 'hq-pay-msg e'; return; }
-      payState.busy = true; send.disabled = true; send.textContent = T.sending;
+      if (phone.replace(/\D/g, '').length < 8) { msg.textContent = T.errPhone; msg.className = 'hq-pay-msg e'; return; }
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { msg.textContent = T.errMail; msg.className = 'hq-pay-msg e'; return; }
+      if (summary.length < 20) { msg.textContent = T.errSum; msg.className = 'hq-pay-msg e'; return; }
+      if (!picked.length) { msg.textContent = T.errFile; msg.className = 'hq-pay-msg e'; return; }
+      if (picked.some(function (f) { return f.size > 2.5 * 1024 * 1024; })) { msg.textContent = T.errBig; msg.className = 'hq-pay-msg e'; return; }
+      payState.busy = true; send.disabled = true;
       try {
-        var r = await fetch('/api/content?__q=1', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'start', name: name, phone: phone, lang: L }) });
+        var r = await fetch('/api/content?__q=1', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'start', name: name, phone: phone, email: mail, summary: summary, lang: L, hp: hpEl ? hpEl.value : '' }) });
         var j = await r.json();
         if (!j || !j.token) throw new Error('start');
-        var ext = (f.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 4) || 'jpg';
-        var mod = await import('https://esm.sh/@vercel/blob@1.0.2/client');
-        var up = await mod.upload('consult-' + j.id + '.' + ext, f, { access: 'public', handleUploadUrl: '/api/upload', clientPayload: 'C:' + j.token });
-        var r2 = await fetch('/api/content?__q=1', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'proof', id: j.id, token: j.token, url: up.url }) });
-        var j2 = await r2.json();
-        if (!j2 || !j2.ok) throw new Error('proof');
-        payState.id = j.id; payState.token = j.token; payState.url = up.url; payState.name = name;
-        payState.busy = false;
+        for (var i = 0; i < picked.length; i++) {
+          send.textContent = T.sending + ' ' + (i + 1) + '/' + picked.length;
+          var f = picked[i];
+          var b64 = await readB64(f);
+          var r2 = await fetch('/api/content?__q=1', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'file', id: j.id, token: j.token, name: f.name, mime: f.type || 'application/octet-stream', data: b64 }) });
+          var j2 = await r2.json();
+          if (!j2 || !j2.ok) throw new Error('file');
+        }
+        var r3 = await fetch('/api/content?__q=1', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'done', id: j.id, token: j.token }) });
+        var j3 = await r3.json();
+        if (!j3 || !j3.ok) throw new Error('done');
+        payState.id = j.id; payState.token = j.token; payState.ref = j.ref || ''; payState.name = name; payState.done = true; payState.busy = false;
         renderPay();
       } catch (e) {
-        payState.busy = false;
-        send.disabled = false; send.textContent = T.send;
+        payState.busy = false; send.disabled = false; send.textContent = T.send;
         msg.textContent = T.errUp; msg.className = 'hq-pay-msg e';
       }
     };

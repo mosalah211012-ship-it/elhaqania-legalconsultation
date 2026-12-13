@@ -258,10 +258,39 @@ module.exports = async function handler(req, res) {
       if (cmds.length) await L.pipeline(cmds);
       return L.send(res, 200, { ok: true });
     }
+    if (action === 'consult_paid') {
+      const id = L.clean(b.id, 40);
+      if (!id) return L.send(res, 400, { error: 'id' });
+      const raw = await L.cmd('GET', 'consult:' + id);
+      if (!raw) return L.send(res, 400, { error: 'notfound' });
+      const rec = JSON.parse(raw);
+      rec.paid = !!b.paid;
+      rec.status = rec.paid ? 'paid' : 'awaiting_payment';
+      rec.paid_at = rec.paid ? Date.now() : 0;
+      await L.cmd('SET', 'consult:' + id, JSON.stringify(rec), 'EX', 90 * 86400);
+      return L.send(res, 200, { ok: true, paid: rec.paid });
+    }
+    if (action === 'consult_links') {
+      const id = L.clean(b.id, 40);
+      if (!id) return L.send(res, 400, { error: 'id' });
+      const raw = await L.cmd('GET', 'consult:' + id);
+      if (!raw) return L.send(res, 400, { error: 'notfound' });
+      const rec = JSON.parse(raw);
+      if (!rec.paid) return L.send(res, 403, { error: 'unpaid' });
+      const out = (rec.files || []).map(f => ({
+        i: f.i, name: f.name, mime: f.mime, size: f.size,
+        url: '/api/content?__f=' + encodeURIComponent(L.sign({ p: 'cfile', id: id, i: f.i, exp: Date.now() + 5 * 60 * 1000 }))
+      }));
+      return L.send(res, 200, { files: out });
+    }
     if (action === 'consult_del') {
       const id = L.clean(b.id, 40);
       if (!id) return L.send(res, 400, { error: 'id' });
-      await L.pipeline([['DEL', 'consult:' + id], ['LREM', 'consult:list', 0, id]]);
+      let n = 0;
+      try { const raw = await L.cmd('GET', 'consult:' + id); n = (JSON.parse(raw).files || []).length; } catch (e) {}
+      const cmds = [['DEL', 'consult:' + id], ['LREM', 'consult:list', 0, id]];
+      for (let i = 0; i < n; i++) cmds.push(['DEL', 'consult:' + id + ':f:' + i]);
+      await L.pipeline(cmds);
       return L.send(res, 200, { ok: true });
     }
     if (action === 'consult_list') {

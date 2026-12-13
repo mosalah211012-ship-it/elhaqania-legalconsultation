@@ -10,5 +10,6 @@ module.exports = async function handler(req, res) {
   if (s.__s) return require('../lib/handlers/sitemap')(req, res);
   if (s.__k) return require('../lib/handlers/corner')(req, res);
   if (s.__q) return require('../lib/handlers/consult')(req, res);
+  if (s.__f) return require('../lib/handlers/consult')(req, res);
   return require('../lib/handlers/content')(req, res);
 };

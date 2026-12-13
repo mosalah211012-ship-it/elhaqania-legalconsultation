@@ -180,6 +180,17 @@
     '.hq-wal-n{font-size:1.35rem;font-weight:800;color:#0f2a47;letter-spacing:.06em}' +
     '.hq-wal-c{border:0;background:#0f2a47;color:#fff;font-family:inherit;font-weight:700;font-size:.85rem;padding:8px 20px;border-radius:999px;cursor:pointer}' +
     '.hq-wal-l{font-size:.8rem;color:#6b7a8c;line-height:1.7;text-align:center}' +
+    /* وجهة التحويل للمصري: اللينك والكود والعنوان والرقم والمبلغ */
+    '.hq-dest{display:flex;flex-direction:column;align-items:center;gap:9px;margin:12px 0 4px;padding:12px 14px;border:1px dashed #d8c9a8;border-radius:14px;background:#fffdf7}' +
+    '.hq-dest-open{display:block;text-align:center;text-decoration:none}' +
+    '.hq-dest-top{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;width:100%}' +
+    '.hq-dest-qr{width:150px;height:150px;border:1px solid #eee7d8;border-radius:12px;padding:8px;background:#fff}' +
+    '.hq-dest-row{display:flex;align-items:center;gap:10px;justify-content:space-between;width:100%;max-width:340px;font-size:.85rem;color:#33475b}' +
+    '.hq-dest-row b{font-size:.98rem;color:#0f2a47;letter-spacing:.02em;word-break:break-all}' +
+    '.hq-dest-c{border:0;background:#0f2a47;color:#fff;font-family:inherit;font-weight:700;font-size:.76rem;padding:6px 13px;border-radius:999px;cursor:pointer;white-space:nowrap}' +
+    '.hq-dest-c.on{background:#2e7d32}' +
+    '.hq-dest-amt{width:100%;max-width:340px;text-align:center;font-weight:700;color:#7a5200;background:#fff4e0;border:1px solid #f0c36b;border-radius:10px;padding:7px 10px;font-size:.85rem}' +
+    '.hq-dest-hint{font-size:.78rem;color:#6b7a8c;line-height:1.7;text-align:center}' +
     '.hq-rm{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 2px}' +
     '.hq-rm img{width:112px;height:112px;object-fit:contain;background:#fff;border:1px solid #eee7d8;border-radius:10px;padding:5px;display:block}' +
     '.hq-rm div{font-size:.78rem;color:#6b7a8c;line-height:1.65;max-width:190px}' +
@@ -202,7 +213,11 @@
     // رقم واحد للمصريين: أورنج كاش وإنستاباي، وRemitly بيوصل على نفس المحفظة.
     // مفيش لينك دفع متأكد لأورنج كاش ولا إنستاباي، فالطريق هو الرقم + تعليمات التحويل من التطبيق.
     wallet: '01278683280',
-    orange: '', orange_qr: '', instapay: '', instapay_qr: ''   // المصريين
+    // إنستاباي: لينك رسمي + عنوان دفع + كود. القيم بتيجي من السيرفر (/api/site) ودي احتياطي.
+    instapay: 'https://ipn.eg/S/mosalah221995/instapay/7JpKDX',
+    instapay_addr: 'mosalah221995@instapay',
+    instapay_qr: '/img/instapay-qr.png',
+    orange: '', orange_qr: ''
   };
 
   // ---------- الجمهور: مصري / أجنبي ----------
@@ -247,6 +262,43 @@
     return h;
   }
   function pageAud() { return audOf(document.getElementById('hqPay')); }
+  // وجهة التحويل للمصري: المبلغ مكتوب صريح (العميل هو اللي بيكتبه في التطبيق)،
+  // والرقم والعنوان ظاهرين وكل واحد جنبه زرار نسخ. إنستاباي بياخد كمان اللينك والكود.
+  function egDest(L, method, tier) {
+    var ar = L === 'ar', fr = L === 'fr', ip = method === 'instapay';
+    var lab = MSG_LAB[L] || MSG_LAB.ar;
+    var amt = nf(payFeeN('eg', tier));
+    function row(name, val) {
+      return '<div class="hq-dest-row"><span>' + esc(name) + '</span><b dir="ltr">' + esc(val) + '</b>' +
+        '<button type="button" class="hq-dest-c" data-copyv="' + esc(val) + '">' + esc(lab.num) + '</button></div>';
+    }
+    var h = '<div class="hq-dest">';
+    if (ip) {
+      h += '<div class="hq-dest-top">';
+      if (PAY_LINKS.instapay) {
+        h += '<a class="hq-pc-btn ip hq-dest-open" target="_blank" rel="noopener" href="' + esc(PAY_LINKS.instapay) + '">' +
+          esc(ar ? 'افتح إنستاباي' : fr ? 'Ouvrir InstaPay' : 'Open InstaPay') + '</a>';
+      }
+      if (PAY_LINKS.instapay_qr) h += '<img class="hq-dest-qr" src="' + esc(PAY_LINKS.instapay_qr) + '" alt="InstaPay QR">';
+      h += '</div>';
+    }
+    if (ip && PAY_LINKS.instapay_addr) h += row(ar ? 'عنوان الدفع' : fr ? 'Adresse de paiement' : 'Payment address', PAY_LINKS.instapay_addr);
+    if (PAY_LINKS.wallet) h += row(ip ? (ar ? 'رقم المحفظة (أورنج كاش)' : fr ? 'Numéro du portefeuille (Orange Cash)' : 'Wallet number (Orange Cash)')
+      : (ar ? 'رقم المحفظة' : fr ? 'Numéro du portefeuille' : 'Wallet number'), PAY_LINKS.wallet);
+    h += '<div class="hq-dest-amt">' + esc(ar ? 'المبلغ: ' + amt + ' ' + t('cur') + ' — اكتبه بنفسك في التطبيق.'
+      : fr ? 'Montant : ' + amt + ' EGP — saisissez-le vous-même dans l’application.'
+      : 'Amount: ' + amt + ' EGP — type it yourself in the app.') + '</div>';
+    h += '<div class="hq-dest-hint">' + esc(ip
+      ? (ar ? 'افتح إنستاباي أو امسح الكود، وحوّل المبلغ على العنوان أو رقم المحفظة.' : fr ? 'Ouvrez InstaPay ou scannez le code, puis envoyez le montant à l’adresse ou au numéro du portefeuille.' : 'Open InstaPay or scan the code, then send the amount to the address or the wallet number.')
+      : (ar ? 'حوّل المبلغ من تطبيق أورنج كاش على الرقم ده.' : fr ? 'Envoyez le montant depuis l’application Orange Cash à ce numéro.' : 'Send the amount from the Orange Cash app to this number.')) + '</div>';
+    h += '</div>';
+    return h;
+  }
+  function wireCopy(root) {
+    root.querySelectorAll('[data-copyv]').forEach(function (b) {
+      b.onclick = function () { copyText(b.getAttribute('data-copyv'), b, MSG_LAB[lang()] || MSG_LAB.ar); };
+    });
+  }
   // الكود ده نفس لينك Remitly، مش طريق تاني: الزرار بيفتح اللينك، والكود للّي فاتح من كمبيوتر.
   function remitlyQr(L) {
     if (!PAY_LINKS.remitly_qr) return '';
@@ -291,31 +343,9 @@
   // رقم المحفظة بيظهر مرة واحدة بس، في البطاقة، ومعاه زرار نسخ وسطر واحد يشرح الطريق.
   function showWallet(kind) {
     var box = bk && bk.querySelector('#hqWal'); if (!box) return;
-    var L = lang(), ar = L === 'ar', fr = L === 'fr';
-    var app = kind === 'ip' ? 'InstaPay' : 'Orange Cash';
-    var lab = ar ? 'حوّل المبلغ من تطبيق ' + app + ' على الرقم ده.'
-      : fr ? 'Envoyez le montant depuis l’application ' + app + ' à ce numéro.'
-      : 'Send the amount from the ' + app + ' app to this number.';
-    var copy = ar ? 'نسخ الرقم' : fr ? 'Copier le numéro' : 'Copy the number';
-    box.innerHTML = '<div class="hq-wal-n" dir="ltr">' + esc(PAY_LINKS.wallet) + '</div>' +
-      '<button type="button" class="hq-wal-c">' + esc(copy) + '</button>' +
-      '<div class="hq-wal-l">' + esc(lab) + '</div>';
+    box.innerHTML = egDest(lang(), kind === 'ip' ? 'instapay' : 'orange', mode);
     box.classList.add('on');
-    var cb = box.querySelector('.hq-wal-c');
-    function done() { cb.textContent = ar ? 'اتنسخ ✓' : fr ? 'Copié ✓' : 'Copied ✓'; }
-    cb.onclick = function () {
-      var num = String(PAY_LINKS.wallet);
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(num).then(done).catch(function () { fallback(); });
-      } else fallback();
-      function fallback() {
-        try {
-          var t = document.createElement('textarea'); t.value = num;
-          t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
-          document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); done();
-        } catch (e) {}
-      }
-    };
+    wireCopy(box);
   }
   function openBook(m) {
     if (!bk) { bk = document.createElement('div'); bk.className = 'hq-bk'; bk.innerHTML = '<div class="box"></div>'; bk.addEventListener('click', function (e) { if (e.target === bk) closeBook(); }); document.body.appendChild(bk); }
@@ -477,7 +507,8 @@
         h += '<div class="hq-pay-tiers">' + METH.map(function (m) {
           return '<button type="button" data-method="' + m[0] + '" class="' + (st.method === m[0] ? 'on' : '') + '">' + esc(m[1]) + '</button>';
         }).join('') + '</div>';
-        h += '<input class="hq-pay-in" id="' + p + 'Payer" autocomplete="off" placeholder="' + esc(st.method === 'paypal' ? T.payerPaypal : T.payerWallet) + '" value="' + esc(st.payer) + '">';
+        if (aud === 'eg') h += egDest(L, st.method, st.tier);
+        else h += '<input class="hq-pay-in" id="' + p + 'Payer" autocomplete="off" placeholder="' + esc(st.method === 'paypal' ? T.payerPaypal : T.payerWallet) + '" value="' + esc(st.payer) + '">';
         if (st.tier === 'urgent') h += '<div class="hq-pay-urg">' + esc(t('urgentNote').replace(/ساعة|one hour|une heure/, function (m) { var nn = prices().urgent_promise_hours || 1; return nn === 1 ? m : (ar ? nn + ' ساعات' : nn + ' hours'); })) + '</div>';
       }
       h += '<input class="hq-pay-in" id="' + p + 'Name" placeholder="' + esc(T.name) + '" autocomplete="name" value="' + esc(st.draft.name) + '">';
@@ -521,6 +552,7 @@
     box.querySelectorAll('.hq-pay-state [data-copy]').forEach(function (b) {
       b.onclick = function () { copyText(b.getAttribute('data-copy'), b, MSG_LAB[L] || MSG_LAB.ar); };
     });
+    wireCopy(box);
     box.querySelectorAll('[data-method]').forEach(function (b) {
       b.onclick = function () { st.method = b.getAttribute('data-method'); st.payer = ''; renderPay(mountId, aud); };
     });
@@ -569,8 +601,11 @@
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { fail(T.errMail); return; }
       if (summary.length < 20) { fail(T.errSum); return; }
       var payer = String((payerEl && payerEl.value) || st.payer || '').trim();
-      if (st.method === 'paypal') { if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(payer)) { fail(T.errPayer); return; } }
-      else if (payer.replace(/\D/g, '').length < 9) { fail(T.errPayer); return; }
+      // المصري مش مطالب يكتب الحساب اللي هيحوّل منه؛ ده للأجانب بس.
+      if (aud !== 'eg') {
+        if (st.method === 'paypal') { if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(payer)) { fail(T.errPayer); return; } }
+        else if (payer.replace(/\D/g, '').length < 9) { fail(T.errPayer); return; }
+      }
       if (!picked.length) { fail(T.errFile); return; }
       if (picked.some(function (f) { return f.size > 2.5 * 1024 * 1024; })) { fail(T.errBig); return; }
       st.busy = true; send.disabled = true;
@@ -880,6 +915,9 @@
       if (j.pay_urgent) PAY_LINKS.paypal_urgent = j.pay_urgent;
       if (j.remitly) PAY_LINKS.remitly = j.remitly;
       if (j.wallet) PAY_LINKS.wallet = j.wallet;
+      if (j.instapay) PAY_LINKS.instapay = j.instapay;
+      if (j.instapay_addr) PAY_LINKS.instapay_addr = j.instapay_addr;
+      if (j.instapay_qr) PAY_LINKS.instapay_qr = j.instapay_qr;
       var first = false; try { first = !localStorage.getItem('siteLang') && !localStorage.getItem('hq_lang_set'); } catch (e) {}
       if (first && j.lang && j.lang !== lang() && typeof window.setLang === 'function') { try { window.setLang(j.lang); } catch (e) {} }
       // أول وصول بس: الزائر من بره مصر يبدأ من صفحة الأجانب. بعد ما يختار بنفسه، الاختيار بيلغي الـ IP.

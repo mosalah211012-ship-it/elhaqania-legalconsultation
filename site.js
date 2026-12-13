@@ -161,10 +161,10 @@
     var h = '';
     h += '<div class="hq-pay-t">' + (ar ? 'الاستشارة مدفوعة' : fr ? 'La consultation est payante' : 'The consultation is paid') + '</div>';
     h += '<p class="hq-pay-p">' + (ar
-      ? 'قيمة الاستشارة ' + fee + '، وبتتفق على الموعد مع المكتب. المكتب يرد عليك بعد وصول الدفع.'
+      ? 'قيمة الاستشارة ' + fee + '. المكتب يرد عليك بعد وصول الدفع.'
       : fr
-        ? 'Frais de consultation : ' + fee + '. Le rendez-vous est fixé avec le cabinet, qui vous répond dès réception du paiement.'
-        : 'The consultation fee is ' + fee + '. The appointment is set with the office, which replies once payment is received.') + '</p>';
+        ? 'Frais de consultation : ' + fee + '. Le cabinet vous répond dès réception du paiement.'
+        : 'The consultation fee is ' + fee + '. The office replies once payment is received.') + '</p>';
     if (link) {
       h += '<a class="hq-pay-btn" target="_blank" rel="noopener" href="' + esc(link) + '">' + (ar ? 'ادفع الآن' : fr ? 'Payer maintenant' : 'Pay now') + '</a>';
     } else {

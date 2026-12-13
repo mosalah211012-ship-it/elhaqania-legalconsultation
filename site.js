@@ -71,7 +71,14 @@
     '.nav-menu a.active{color:#b59461!important;background:#f1f2f4!important;border-radius:8px}'+
     /* HQ_HEADER_FIX: same header metrics everywhere */
     'header .nav-menu{margin:0!important;padding:0!important}'+
-    '@media(min-width:769px){header{min-height:163px}}'+
+    /* HQ_HEADER_TIGHT: الهيدر الأبيض كان بياخد جزء كبير من الشاشة، فبقى أقصر
+       من غير ما اللوجو أو المنيو يتقطعوا */
+    'header:has(.logo-box){padding:8px 5%!important;min-height:0!important}'+
+    'header:has(.logo-box) .logo-box img{height:58px!important;width:58px!important}'+
+    'header:has(.logo-box) .logo-text{font-size:1rem!important;line-height:1.25}'+
+    'header:has(.logo-box) .logo-sub{font-size:.78rem!important}'+
+    'header:has(.logo-box) .nav-menu a{font-size:.82rem!important;padding:6px 9px!important}'+
+    '@media(min-width:769px){header:has(.logo-box){min-height:112px}}'+
     '.cross-link-section a{color:#b59461!important;text-decoration:none!important;font-weight:700;border-bottom:1px solid rgba(181,148,97,.45)}'+
     '.cross-link-section a:hover{color:#0f2a47!important}'+
     /* HQ_FLOAT_ONE: on phones a single small WhatsApp button floats; call and
@@ -94,9 +101,9 @@
     '.hq-burger[aria-expanded="true"] span:nth-child(1){transform:translateY(7px) rotate(45deg)}'+
     '.hq-burger[aria-expanded="true"] span:nth-child(2){opacity:0}'+
     '.hq-burger[aria-expanded="true"] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}'+
-    '@media(max-width:768px){header{padding:10px 4%!important;min-height:0!important;align-items:center;flex-direction:row!important;justify-content:space-between!important;flex-wrap:nowrap!important;gap:8px!important}'+
-    '.logo-box img{width:52px!important;height:52px!important}'+
-    '.logo-text{font-size:.95rem!important;line-height:1.2}'+
+    '@media(max-width:768px){header{padding:8px 4%!important;min-height:0!important;align-items:center;flex-direction:row!important;justify-content:space-between!important;flex-wrap:nowrap!important;gap:8px!important}'+
+    'header:has(.logo-box) .logo-box img{width:46px!important;height:46px!important}'+
+    'header:has(.logo-box) .logo-text{font-size:.92rem!important;line-height:1.2}'+
     '.logo-sub{font-size:.72rem!important}'+
     '.hq-burger{display:flex}'+
     '.nav-menu{display:none!important;position:absolute;top:100%;left:0;right:0;background:#fff;flex-direction:column;align-items:stretch;gap:0;padding:10px 14px 14px;border-bottom:2px solid #b59461;box-shadow:0 16px 30px rgba(0,0,0,.14);max-height:calc(100vh - 122px);overflow-y:auto;z-index:1002;flex-wrap:nowrap;padding-bottom:6px}'+
@@ -206,11 +213,20 @@
   function audSet(v) { try { localStorage.setItem(AUD_KEY, v === 'eg' ? 'eg' : 'foreign'); } catch (e) {} }
   function audDefault() { return (CFG && CFG.country && CFG.country !== 'EG') ? 'foreign' : 'eg'; }
   function audOf(el) {
+    var lk = audLock(); if (lk) return lk;
     var st = audStored(); if (st) return st;
     if (el) { var a = el.getAttribute('data-aud'); if (a === 'eg' || a === 'foreign') return a; }
     return audDefault();
   }
+  // صفحة بتتكلم عن جمهور واحد بس (صفحة الأجانب) بتقفل الجمهور عليه: مفيش اختيار
+  // مصري/أجنبي جواها، والفورم بيحجز للأجانب على طول.
+  function audLock() {
+    var el = document.getElementById('hqPay') || document.getElementById('hqPayBk');
+    var v = el && el.getAttribute('data-aud-lock');
+    return (v === 'eg' || v === 'foreign') ? v : '';
+  }
   function audSwitch(L, aud) {
+    if (audLock()) return '';
     var ar = L === 'ar', fr = L === 'fr';
     var eg = ar ? 'مصري' : fr ? 'Égyptien' : 'Egyptian';
     var fo = ar ? 'أجنبي' : fr ? 'Étranger' : 'Foreign';
@@ -398,10 +414,9 @@
         : fr ? 'Remplissez ces champs et joignez vos pièces ; le cabinet les examine et vous répond dès réception des frais de consultation.'
         : 'Fill in the fields below and attach what you have; the office reviews it and replies once the consultation fee is received.',
       tierLab: ar ? 'نوع الاستشارة' : fr ? 'Type de consultation' : 'Consultation type',
-      methodLab: ar ? 'هتحوّل إزاي؟' : fr ? 'Comment allez-vous payer ?' : 'How will you pay?',
+      methodLab: ar ? 'تقدر تدفع ب' : fr ? 'Vous pouvez payer par' : 'You can pay with',
       payerPaypal: ar ? 'البريد اللي هتحوّل منه على PayPal' : fr ? 'L’e-mail depuis lequel vous paierez sur PayPal' : 'The email you will pay from on PayPal',
       payerWallet: ar ? 'الرقم اللي هتحوّل منه' : fr ? 'Le numéro depuis lequel vous transférerez' : 'The number you will transfer from',
-      payerWhy: ar ? 'لازم نعرف الحساب اللي هييجي منه التحويل عشان المكتب يطابقه بملفك.' : fr ? 'Nous devons connaître le compte d’où viendra le virement pour le rattacher à votre dossier.' : 'We need the account the transfer will come from so the office can match it to your file.',
       errPayer: ar ? 'اكتب الحساب اللي هتحوّل منه.' : fr ? 'Indiquez le compte depuis lequel vous transférerez.' : 'Please enter the account you will pay from.',
       refLine: ar ? 'اكتب الكود ده في خانة الملاحظات أو المرجع عند التحويل، وحوّل من نفس الحساب اللي كتبته فوق.' : fr ? 'Indiquez ce code dans le champ note ou référence du virement, et payez depuis le compte indiqué ci-dessus.' : 'Write this code in the note or reference field of the transfer, and pay from the account you entered above.',
       tierN: tierLabel(aud, 'normal', L),
@@ -410,8 +425,8 @@
       phone: ar ? 'رقم الواتساب' : fr ? 'Numéro WhatsApp' : 'WhatsApp number',
       email: ar ? 'البريد الإلكتروني' : fr ? 'E-mail' : 'Email',
       sum: ar ? 'ملخص المشكلة' : fr ? 'Résumé du problème' : 'Summary of the problem',
-      guide1: ar ? 'اكتب مين حضرتك، وإيه اللي حصل، وإيه اللي عايز توصله.' : fr ? 'Qui vous êtes, ce qui s’est passé, et ce que vous souhaitez.' : 'Who you are, what happened, and what you want.',
-      guide2: ar ? 'خلّيها مختصرة في حدود 6000 حرف — التفاصيل والملفات تحت.' : fr ? 'Restez dans la limite de 6 000 caractères ; les détails et les pièces viennent en dessous.' : 'Keep it within 6,000 characters; the details and the files go below.',
+      guide1: ar ? 'اكتب مشكلتك لحجز الاستشارة' : fr ? 'Écrivez votre problème pour réserver la consultation' : 'Write your problem to book the consultation',
+      guide2: ar ? 'خلّيها مختصرة في حدود 6000 حرف.' : fr ? 'Restez dans la limite de 6 000 caractères.' : 'Keep it within 6,000 characters.',
       files: ar ? 'أضف صورًا أو ملفات PDF أو تسجيلًا صوتيًا (حتى ٦ ملفات، ٢.٥ ميجا للملف، ٩ ميجا للطلب).' : fr ? 'Ajoutez des images, des PDF ou un enregistrement audio (6 fichiers maximum, 2,5 Mo par fichier, 9 Mo au total).' : 'Add images, PDFs or an audio recording (up to 6 files, 2.5 MB each, 9 MB in total).',
       drop: ar ? 'اضغط هنا لاختيار الملفات' : fr ? 'Cliquez ici pour choisir les fichiers' : 'Click here to choose the files',
       send: ar ? 'إرسال الطلب' : fr ? 'Envoyer la demande' : 'Send the request',
@@ -419,7 +434,7 @@
       ok: ar ? 'وصلنا طلبك وملفاته. المكتب يراجعه ويوصلك الرد بعد وصول قيمة الاستشارة.' : fr ? 'Nous avons reçu votre demande et vos pièces. Le cabinet l’examine et vous répond dès réception des frais.' : 'We have received your request and your files. The office is reviewing it and replies once the consultation fee is received.',
       ref: ar ? 'رقم طلبك' : fr ? 'Votre référence' : 'Your reference',
       wa: ar ? 'تواصل مع المكتب على واتساب' : fr ? 'Contacter le cabinet sur WhatsApp' : 'Contact the office on WhatsApp',
-      note: ar ? 'شكرًا لثقتك، ونحن في خدمتك. الاستشارة رأي قانوني في حالتك، ولا نَعِدُ بنتيجة.' : fr ? 'Merci de votre confiance. La consultation est un avis juridique sur votre situation et nous ne promettons aucun résultat.' : 'Thank you for your trust. The consultation is legal advice on your situation, and we do not promise an outcome.',
+      note: ar ? 'شكرًا لثقتك، ونحن في خدمتك. الاستشارة رأي قانوني في حالتك.' : fr ? 'Merci de votre confiance. La consultation est un avis juridique sur votre situation.' : 'Thank you for your trust. The consultation is legal advice on your situation.',
       errName: ar ? 'اكتب اسمك من فضلك.' : fr ? 'Veuillez indiquer votre nom.' : 'Please enter your name.',
       errPhone: ar ? 'اكتب رقم واتساب صحيح.' : fr ? 'Veuillez indiquer un numéro WhatsApp valide.' : 'Please enter a valid WhatsApp number.',
       errMail: ar ? 'اكتب بريد إلكتروني صحيح.' : fr ? 'Veuillez indiquer un e-mail valide.' : 'Please enter a valid email.',
@@ -463,7 +478,6 @@
           return '<button type="button" data-method="' + m[0] + '" class="' + (st.method === m[0] ? 'on' : '') + '">' + esc(m[1]) + '</button>';
         }).join('') + '</div>';
         h += '<input class="hq-pay-in" id="' + p + 'Payer" autocomplete="off" placeholder="' + esc(st.method === 'paypal' ? T.payerPaypal : T.payerWallet) + '" value="' + esc(st.payer) + '">';
-        h += '<div class="hq-pay-guide">' + esc(T.payerWhy) + '</div>';
         if (st.tier === 'urgent') h += '<div class="hq-pay-urg">' + esc(t('urgentNote').replace(/ساعة|one hour|une heure/, function (m) { var nn = prices().urgent_promise_hours || 1; return nn === 1 ? m : (ar ? nn + ' ساعات' : nn + ' hours'); })) + '</div>';
       }
       h += '<input class="hq-pay-in" id="' + p + 'Name" placeholder="' + esc(T.name) + '" autocomplete="name" value="' + esc(st.draft.name) + '">';

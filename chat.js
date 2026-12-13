@@ -136,10 +136,7 @@
         fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: q, matched: matched || '' }) }).catch(function () {});
       } catch (e) {}
     }
-    function ask(q) {
-      q = String(q || '').trim();
-      if (q.length < 3) return;
-      say(esc(q), true);
+    function localAnswer(q) {
       if (LEGAL.test(norm(q)) && /(حالتي|قضيتي|رأي|راي|استشارة|استشاره|موكل|حكم)/.test(norm(q))) {
         say(handoff(q)); log(q, 'legal'); return;
       }
@@ -158,6 +155,41 @@
         '<a href="https://wa.me/' + WA + '?text=' + encodeURIComponent('سؤال من الموقع: ' + q) + '" target="_blank" rel="noopener">كلّمنا على واتساب</a></div>';
       say(html);
       log(q, best.t);
+    }
+    // المساعد الذكي: بيرد من محتوى الموقع على السيرفر. لو وقع أو اتأخر، المطابقة المحلية بتكمّل.
+    function aiAsk(q, cb) {
+      var done = false;
+      var t = setTimeout(function () { if (!done) { done = true; cb(null); } }, 12000);
+      try {
+        fetch('/api/ai', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: q }) })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (j) { if (done) return; done = true; clearTimeout(t); cb(j && j.answer ? j : null); })
+          .catch(function () { if (done) return; done = true; clearTimeout(t); cb(null); });
+      } catch (e) { if (!done) { done = true; clearTimeout(t); cb(null); } }
+    }
+    function fmtAi(j, q) {
+      var txt = esc(String(j.answer || '')).replace(/\n+/g, '<br>');
+      var html = txt;
+      (j.links || []).slice(0, 2).forEach(function (l) {
+        html += '<div style="margin-top:8px"><a href="' + esc(l.u) + '">' + esc(l.t) + '</a></div>';
+      });
+      html += '<div style="font-size:.85rem;color:#6b7a8c;margin-top:8px">محتاج تفصيل أكتر؟ ' +
+        '<a href="https://wa.me/' + WA + '?text=' + encodeURIComponent('سؤال من الموقع: ' + q) + '" target="_blank" rel="noopener">كلّمنا على واتساب</a></div>';
+      return html;
+    }
+    function ask(q) {
+      q = String(q || '').trim();
+      if (q.length < 3) return;
+      say(esc(q), true);
+      var wait = document.createElement('div');
+      wait.className = 'm'; wait.textContent = 'بكتب الرد...';
+      var bd2 = document.getElementById('hqChatBd');
+      bd2.appendChild(wait); bd2.scrollTop = bd2.scrollHeight;
+      aiAsk(q, function (j) {
+        if (wait.parentNode) wait.parentNode.removeChild(wait);
+        if (j) { say(fmtAi(j, q)); log(q, 'ai'); }
+        else { localAnswer(q); }
+      });
     }
     b.onclick = function () {
       p.classList.toggle('on');

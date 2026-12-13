@@ -97,7 +97,7 @@ async function bodyExtra(a, url) {
   const T = foreign
     ? { vh: 'Video on the same topic', vs: 'A short explainer on the same point.', ch: 'Need advice on the same point?', cb: 'Message us on WhatsApp and the office will reply with the appointment and the consultation fee.', bt: 'Request a consultation on WhatsApp', nt: 'This content is general information, not a substitute for legal advice on a specific case.' }
     : { vh: 'فيديو على نفس الموضوع', vs: 'شرح مختصر لنفس النقطة على قناة الحقانية.', ch: 'محتاج استشارة في نفس الموضوع؟', cb: 'ابعتلنا على واتساب، والمكتب يرد عليك بموعد وتكلفة الاستشارة.', bt: 'اطلب استشارة على واتساب', nt: 'المحتوى ده شرح عام ومش بديل عن رأي قانوني في واقعة معينة.' };
-  let h = '<section style="max-width:900px;margin:26px auto;padding:0 16px;font-family:Cairo,Tahoma,sans-serif">';
+  let h = '<section id="hqVidBlock" style="max-width:900px;margin:26px auto;padding:0 16px;font-family:Cairo,Tahoma,sans-serif">';
   if (vid) {
     const label = plain(String(a.video_title || ''), 90) || (foreign ? name : ((await videoTitles())[vid] || name || ''));
     h += '<div style="background:#fff;border:1px solid #e3dccb;border-radius:14px;padding:12px 18px;margin-bottom:14px">' +

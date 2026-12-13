@@ -240,6 +240,10 @@ async function loadArticle() {
       <div class="article-body">${content}</div>
     `;
     
+    // بلوك الفيديو بيتحط جوه المقال نفسه، تحت النص على طول، قبل صندوق
+    // الإعجاب والتعليقات — عشان الزائر يشوفه من غير ما ينزل لآخر الصفحة.
+    const vb = document.getElementById('hqVidBlock');
+    if (vb) container.appendChild(vb);
     document.getElementById('articleShareWrap').dataset.title = title;
     document.getElementById('shareSection').style.display = 'block';
     

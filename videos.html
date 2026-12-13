@@ -344,7 +344,8 @@ async function loadVideos() {
       if (data.reason === 'channel_id_not_set') { currentVideos = VIDEOS; currentBanner = ''; renderVideos(currentVideos, ''); return; }
       const vids = (data.videos || []).filter(v => v && v.id).slice(0, MAX_VIDEOS).map(v => ({
         id: String(v.id),
-        title_ar: String(v.title || '')
+        title_ar: String(v.title || ''),
+        article: v.article || null
       }));
       if (vids.length) {
         currentVideos = vids; currentBanner = '';

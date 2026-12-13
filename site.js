@@ -230,8 +230,8 @@
   function audDefault() { return (CFG && CFG.country && CFG.country !== 'EG') ? 'foreign' : 'eg'; }
   function audOf(el) {
     var lk = audLock(); if (lk) return lk;
-    var st = audStored(); if (st) return st;
     if (el) { var a = el.getAttribute('data-aud'); if (a === 'eg' || a === 'foreign') return a; }
+    var st = audStored(); if (st) return st;
     return audDefault();
   }
   // صفحة بتتكلم عن جمهور واحد بس (صفحة الأجانب) بتقفل الجمهور عليه: مفيش اختيار
@@ -242,7 +242,9 @@
     return (v === 'eg' || v === 'foreign') ? v : '';
   }
   function audSwitch(L, aud) {
-    if (audLock()) return '';
+    // الجمهور بيتحدد من الصفحة اللي الزائر واقف عليها، مش باختيار جوّه الفورم:
+    // صفحة خدماتنا للمصري، وصفحة الأجانب للأجنبي، وكل واحد مش شايف التاني.
+    return '';
     var ar = L === 'ar', fr = L === 'fr';
     var eg = ar ? 'مصري' : fr ? 'Égyptien' : 'Egyptian';
     var fo = ar ? 'أجنبي' : fr ? 'Étranger' : 'Foreign';
@@ -269,9 +271,9 @@
     var ar = L === 'ar', fr = L === 'fr', ip = method === 'instapay';
     var lab = MSG_LAB[L] || MSG_LAB.ar;
     var amt = nf(payFeeN('eg', tier));
-    function row(name, val) {
+    function row(name, val, btnLab) {
       return '<div class="hq-dest-row"><span>' + esc(name) + '</span><b dir="ltr">' + esc(val) + '</b>' +
-        '<button type="button" class="hq-dest-c" data-copyv="' + esc(val) + '">' + esc(lab.num) + '</button></div>';
+        '<button type="button" class="hq-dest-c" data-copyv="' + esc(val) + '">' + esc(btnLab || lab.num) + '</button></div>';
     }
     var h = '<div class="hq-dest">';
     if (ip) {
@@ -283,12 +285,9 @@
       if (PAY_LINKS.instapay_qr) h += '<img class="hq-dest-qr" src="' + esc(PAY_LINKS.instapay_qr) + '" alt="InstaPay QR">';
       h += '</div>';
     }
-    if (ip && PAY_LINKS.instapay_addr) h += row(ar ? 'عنوان الدفع' : fr ? 'Adresse de paiement' : 'Payment address', PAY_LINKS.instapay_addr);
-    if (PAY_LINKS.wallet) h += row(ip ? (ar ? 'رقم المحفظة (أورنج كاش)' : fr ? 'Numéro du portefeuille (Orange Cash)' : 'Wallet number (Orange Cash)')
+    if (ip && PAY_LINKS.instapay_addr) h += row(ar ? 'عنوان الدفع' : fr ? 'Adresse de paiement' : 'Payment address', PAY_LINKS.instapay_addr, ar ? 'نسخ' : fr ? 'Copier' : 'Copy');
+    if (PAY_LINKS.wallet) h += row(ip ? (ar ? 'رقم الإنستا' : fr ? 'Numéro InstaPay' : 'InstaPay number')
       : (ar ? 'رقم المحفظة' : fr ? 'Numéro du portefeuille' : 'Wallet number'), PAY_LINKS.wallet);
-    h += '<div class="hq-dest-amt">' + esc(ar ? 'المبلغ: ' + amt + ' ' + t('cur') + ' — اكتبه بنفسك في التطبيق.'
-      : fr ? 'Montant : ' + amt + ' EGP — saisissez-le vous-même dans l’application.'
-      : 'Amount: ' + amt + ' EGP — type it yourself in the app.') + '</div>';
     h += '<div class="hq-dest-hint">' + esc(ip
       ? (ar ? 'افتح إنستاباي أو امسح الكود، وحوّل المبلغ على العنوان أو رقم المحفظة.' : fr ? 'Ouvrez InstaPay ou scannez le code, puis envoyez le montant à l’adresse ou au numéro du portefeuille.' : 'Open InstaPay or scan the code, then send the amount to the address or the wallet number.')
       : (ar ? 'حوّل المبلغ من تطبيق أورنج كاش على الرقم ده.' : fr ? 'Envoyez le montant depuis l’application Orange Cash à ce numéro.' : 'Send the amount from the Orange Cash app to this number.')) + '</div>';

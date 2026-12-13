@@ -154,15 +154,42 @@
     '.hq-pc-qr{max-width:190px;width:100%;border:1px solid #eee7d8;border-radius:12px;padding:8px;background:#fff}' +
     '.hq-bk-sep{height:1px;background:#eee7d8;margin:18px 0 16px}' +
     '#hqPayBk.hq-pay-box{border:0;padding:0;box-shadow:none;background:transparent}' +
+    '.hq-aud{display:inline-flex;gap:4px;background:#f1ece1;border-radius:999px;padding:4px;margin:0 0 14px}' +
+    '.hq-aud button{border:0;background:transparent;font-family:inherit;font-weight:700;font-size:.88rem;padding:7px 20px;border-radius:999px;color:#6b7a8c;cursor:pointer}' +
+    '.hq-aud button.on{background:#0f2a47;color:#fff}' +
     '@media(max-width:480px){.hq-pay-box{padding:18px 16px}.hq-pay-box .hq-pay-btn{display:block;text-align:center}}';
   document.head.appendChild(css);
 
   // ---------- نافذة الدفع: بطاقة عائمة فيها القيمة وزر PayPal وخيار Remitly ----------
   // القيم دي هي المكان الوحيد اللي بيتغير فيه: لينك PayPal، ولينك Remitly أو صورة QR.
   var PAY_LINKS = {
-    paypal: '', remitly: '', remitly_qr: '',          // الأجانب
+    // أزرار PayPal للاستشارة الأجنبية: العادية 50 دولار والمستعجلة 100 دولار (اتأكدنا منهم لايف).
+    paypal: 'https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=NZ58WNL6JH77A&return=https://wa.me/201554797398',
+    paypal_urgent: 'https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=LRPGJFH7KVCBQ&return=https://wa.me/201554797398',
+    remitly: '', remitly_qr: '',                      // الأجانب
     orange: '', orange_qr: '', instapay: '', instapay_qr: ''   // المصريين
   };
+
+  // ---------- الجمهور: مصري / أجنبي ----------
+  // اختيار الزائر بيتحفظ على متصفحه، فبيسأل مرة واحدة وبيفضل بعد تغيير اللغة.
+  // الـ IP بيحدد أول وصول بس (خارج مصر → صفحة الأجانب)، وبعد كده اختيار الزائر هو اللي يحكم.
+  var AUD_KEY = 'hq_aud';
+  function audStored() { try { var v = localStorage.getItem(AUD_KEY); return v === 'eg' || v === 'foreign' ? v : ''; } catch (e) { return ''; } }
+  function audSet(v) { try { localStorage.setItem(AUD_KEY, v === 'eg' ? 'eg' : 'foreign'); } catch (e) {} }
+  function audDefault() { return (CFG && CFG.country && CFG.country !== 'EG') ? 'foreign' : 'eg'; }
+  function audOf(el) {
+    var st = audStored(); if (st) return st;
+    if (el) { var a = el.getAttribute('data-aud'); if (a === 'eg' || a === 'foreign') return a; }
+    return audDefault();
+  }
+  function audSwitch(L, aud) {
+    var ar = L === 'ar', fr = L === 'fr';
+    var eg = ar ? 'مصري' : fr ? 'Égyptien' : 'Egyptian';
+    var fo = ar ? 'أجنبي' : fr ? 'Étranger' : 'Foreign';
+    return '<div class="hq-aud" role="group" aria-label="' + esc(ar ? 'الجمهور' : fr ? 'Public' : 'Audience') + '">' +
+      '<button type="button" data-aud-set="eg" class="' + (aud === 'eg' ? 'on' : '') + '">' + esc(eg) + '</button>' +
+      '<button type="button" data-aud-set="foreign" class="' + (aud === 'foreign' ? 'on' : '') + '">' + esc(fo) + '</button></div>';
+  }
   var bk, mode = 'normal';
   function prices() { return (CFG && CFG.prices) || { eg: { wa: 300, call: 500, urgent_wa: 450, urgent_call: 750 }, foreign: { wa: 50, urgent: 100 }, urgent_promise_hours: 1 }; }
   function waLink(msg) { return 'https://wa.me/' + WA + '?text=' + encodeURIComponent(msg); }
@@ -173,27 +200,27 @@
     else if (!qr) h += '<button type="button" class="hq-pc-btn ' + cls + ' off" disabled>' + esc(label) + '</button>';
     return h;
   }
-  function pageAud() {
-    var el = document.getElementById('hqPay');
-    if (el) return el.getAttribute('data-aud') === 'eg' ? 'eg' : 'foreign';
-    return 'eg';
-  }
+  function pageAud() { return audOf(document.getElementById('hqPay')); }
   function renderBook() {
     var L = lang(), ar = L === 'ar', T = payTxt(L, pageAud(), mode), h = '';
     h += '<button class="x" aria-label="' + esc(t('close')) + '">×</button>';
+    h += audSwitch(L, pageAud());
     h += '<div class="hq-pc-fee">' + esc(T.fee) + '</div>';
     h += '<div class="hq-pc-btns">';
     if (pageAud() === 'eg') {
       h += payCtl('Orange Cash', PAY_LINKS.orange, PAY_LINKS.orange_qr, 'oc');
       h += payCtl('InstaPay', PAY_LINKS.instapay, PAY_LINKS.instapay_qr, 'ip');
     } else {
-      h += payCtl('PayPal', PAY_LINKS.paypal, '', 'pp');
+      h += payCtl('PayPal', (mode === 'urgent' ? PAY_LINKS.paypal_urgent : PAY_LINKS.paypal) || PAY_LINKS.paypal, '', 'pp');
       h += payCtl('Remitly', PAY_LINKS.remitly, PAY_LINKS.remitly_qr, 'rm');
     }
     h += '</div>';
     bk.querySelector('.box').innerHTML = h;
     bk.querySelector('.box').setAttribute('dir', ar ? 'rtl' : 'ltr');
     bk.querySelector('.x').onclick = closeBook;
+    bk.querySelectorAll('[data-aud-set]').forEach(function (b) {
+      b.onclick = function () { audSet(b.getAttribute('data-aud-set')); renderAllPay(); renderBook(); };
+    });
   }
   function openBook(m) {
     if (!bk) { bk = document.createElement('div'); bk.className = 'hq-bk'; bk.innerHTML = '<div class="box"></div>'; bk.addEventListener('click', function (e) { if (e.target === bk) closeBook(); }); document.body.appendChild(bk); }
@@ -279,11 +306,12 @@
   function renderPay(mountId, aud) {
     var box = document.getElementById(mountId);
     if (!box) return;
-    aud = aud === 'eg' ? 'eg' : 'foreign';
+    aud = audOf(box);
     box.classList.add('hq-pay-box');
     var L = lang(), ar = L === 'ar', st = payState(mountId), T = payTxt(L, aud, st.tier);
     var p = mountId + '_';
     var h = '';
+    h += audSwitch(L, aud);
     h += '<div class="hq-pay-t">' + esc(T.head) + '</div>';
     h += '<p class="hq-pay-fee">' + esc(T.fee) + '</p>';
     h += '<p class="hq-pay-fact">' + esc(T.fact1) + '</p>';
@@ -335,6 +363,13 @@
       drop.classList.toggle('on', picked.length > 0);
     }
     if (picked.length) drawFiles();
+    box.querySelectorAll('[data-aud-set]').forEach(function (b) {
+      b.onclick = function () {
+        audSet(b.getAttribute('data-aud-set'));
+        renderAllPay();
+        if (bk && bk.classList.contains('on')) renderBook();
+      };
+    });
     var bookBtn = document.getElementById(p + 'Book');
     if (bookBtn) bookBtn.onclick = function () { openBook(st.tier); };
     box.querySelectorAll('[data-tier]').forEach(function (b) {
@@ -675,6 +710,11 @@
       CFG = j; window.HQCFG = j;
       var first = false; try { first = !localStorage.getItem('siteLang') && !localStorage.getItem('hq_lang_set'); } catch (e) {}
       if (first && j.lang && j.lang !== lang() && typeof window.setLang === 'function') { try { window.setLang(j.lang); } catch (e) {} }
+      // أول وصول بس: الزائر من بره مصر يبدأ من صفحة الأجانب. بعد ما يختار بنفسه، الاختيار بيلغي الـ IP.
+      try {
+        var pth = location.pathname.replace(/\.html$/, '');
+        if (!audStored() && j.country && j.country !== 'EG' && (pth === '/' || pth === '/index' || pth === '')) { location.replace('/foreigners-services'); return; }
+      } catch (e) {}
       applyOverrides(); renderCerts(); renderAllPay();
       if (bk && bk.classList.contains('on')) renderBook();
     }).catch(function () {});

@@ -107,7 +107,7 @@ async function bodyExtra(a, url) {
     : { vh: 'فيديو على نفس الموضوع', vs: 'شرح مختصر لنفس النقطة على قناة الحقانية.', ch: 'محتاج استشارة في نفس الموضوع؟', cb: 'ابعتلنا على واتساب، والمكتب يرد عليك بموعد وتكلفة الاستشارة.', bt: 'اطلب استشارة على واتساب', nt: 'المحتوى ده شرح عام ومش بديل عن رأي قانوني في واقعة معينة.' };
   let h = '<section style="max-width:900px;margin:26px auto;padding:0 16px;font-family:Cairo,Tahoma,sans-serif">';
   if (vid) {
-    const label = foreign ? name : ((await videoTitles())[vid] || name || '');
+    const label = plain(String(a.video_title || ''), 90) || (foreign ? name : ((await videoTitles())[vid] || name || ''));
     h += '<div style="background:#fff;border:1px solid #e3dccb;border-radius:14px;padding:12px 18px;margin-bottom:14px">' +
       '<div style="font-weight:700;color:#0f2a47;font-size:.95rem"' + tr('فيديو على نفس الموضوع', 'Video on the same topic', 'Vidéo sur le même sujet') + '>' + T.vh + '</div>' +
       '<div style="color:#6b7a8c;font-size:.8rem;margin:3px 0 7px"' + tr('شرح مختصر لنفس النقطة على قناة الحقانية.', 'A short explainer on the same point.', 'Une courte explication sur le même point.') + '>' + T.vs + '</div>' +

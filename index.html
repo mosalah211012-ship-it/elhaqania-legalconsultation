@@ -317,15 +317,14 @@ function setLang(lang) {
 async function loadLatestArticles() {
   const container = document.getElementById('latestArticles');
   try {
-    const res = await fetch(`${API_URL}?action=get_data&sheet=articles`);
+    const res = await fetch(`${API_URL}?type=articles&slim=1`);
     const data = await res.json();
-    const articles = data.filter(a => a.status === 'active').slice(0, 3);
+    const articles = (Array.isArray(data) ? data : []).slice(0, 3);
     if(articles.length === 0) { container.innerHTML = '<p style="grid-column:1/-1; text-align:center;">لا توجد مقالات حالياً</p>'; return; }
     let html = '';
     articles.forEach(art => {
       const title = currentLang === 'ar' ? (art.title_ar||art.title) : currentLang === 'en' ? (art.title_en||art.title) : (art.title_fr||art.title);
-      const content = currentLang === 'ar' ? (art.content_ar||art.content) : currentLang === 'en' ? (art.content_en||art.content) : (art.content_fr||art.content);
-      const short = content ? content.substring(0, 100) + '...' : '';
+      const short = art.excerpt ? art.excerpt.substring(0, 100) + '...' : '';
       html += `<div class="dynamic-card" onclick="window.location.href='/article-detail?id=${art.id}'"><h4>${title}</h4><p>${short}</p><div class="meta">${art.date || ''}</div></div>`;
     });
     container.innerHTML = html;
@@ -350,7 +349,7 @@ async function loadLatestProducts() {
 }
 
 
-(function(){ var c=localStorage.getItem('haqania_visitor_count')||0; c++; localStorage.setItem('haqania_visitor_count',c); var el=document.getElementById('visitorCounter'); if(el) el.textContent=c; })();
+// عدّاد الزوار الحقيقي بيجي من /api/hit في engage.js — مفيش عدّاد محلي وهمي.
 
 window.addEventListener('DOMContentLoaded', () => { setLang(currentLang); loadLatestArticles(); loadLatestProducts(); });
 </script>

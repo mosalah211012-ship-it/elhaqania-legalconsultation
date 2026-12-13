@@ -24,6 +24,17 @@ module.exports = async function handler(req, res) {
             allowedContentTypes: isAvatar ? ['image/jpeg', 'image/png', 'image/webp'] : ['image/jpeg', 'image/png', 'image/webp', 'image/heic']
           };
         }
+        if (cp.startsWith('C:')) {
+          const t = L.verify(cp.slice(2));
+          if (!t || t.p !== 'consult') throw new Error('auth');
+          const pn2 = String(pathname);
+          if (!/^consult-/.test(pn2)) throw new Error('auth');
+          return {
+            maximumSizeInBytes: 6 * 1024 * 1024,
+            addRandomSuffix: true,
+            allowedContentTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/heic']
+          };
+        }
         if (!L.verify(cp)) throw new Error('auth');
         return {
           maximumSizeInBytes: 100 * 1024 * 1024,

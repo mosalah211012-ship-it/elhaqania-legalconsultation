@@ -148,50 +148,114 @@
   function closeBook() { if (bk) bk.classList.remove('on'); }
   window.HQ = window.HQ || {}; window.HQ.book = openBook;
 
-  // ---------- بلوك الدفع (صفحة الأجانب) ----------
-  // PayPal: اللينك من CFG.pay (قيمة واحدة على السيرفر: PAY_LINK في lib/handlers/site.js).
-  // Remitly على حساب المكتب: CFG.remitly فاضية = العميل يسأل المكتب، مليانة = بنعرض الاسم والرقم زي ما هما.
-  // Remitly على محفظة أورنج كاش: مفيش أي بيانات محفظة في الكود ولا في الكونفيج، العميل بياخدها من المكتب على واتساب.
+  // ---------- بلوك الاستشارة المدفوعة (صفحة الأجانب) ----------
+  // الخطوات: قيمة الاستشارة → رفع إثبات التحويل (نفس مسار /api/upload بتاع مذكرة الطلبة) → زر واتساب.
+  // PayPal من CFG.pay، وRemitly على حساب المكتب من CFG.remitly، ومحفظة أورنج بياناتها من المكتب بس.
+  var payState = { id: '', token: '', url: '', name: '', busy: false };
+  function payTxt(L) {
+    var ar = L === 'ar', fr = L === 'fr';
+    return {
+      head: ar ? 'الاستشارة مدفوعة' : fr ? 'La consultation est payante' : 'The consultation is paid',
+      fee: ar ? 'قيمة الاستشارة ' + nf(prices().eg.wa) + ' ' + t('cur') + '.' : fr ? 'Frais de consultation : $' + nf(prices().foreign.wa) + '.' : 'The fee is $' + nf(prices().foreign.wa) + '.',
+      ways: ar ? 'يمكن التحويل عبر PayPal، أو Remitly على حساب المكتب، أو Remitly على محفظة أورنج كاش (بيانات المحفظة نرسلها لك على واتساب).'
+        : fr ? 'Le règlement se fait par PayPal, par Remitly sur le compte du cabinet, ou par Remitly sur le portefeuille Orange Cash du cabinet (nous envoyons les coordonnées du portefeuille sur WhatsApp).'
+        : 'You can pay by PayPal, by Remitly to the office account, or by Remitly to the office Orange Cash wallet (we send the wallet details on WhatsApp).',
+      step1: ar ? 'بعد إتمام التحويل، يُرجى رفع صورة إثبات الدفع بالأسفل مع كتابة الاسم ورقم الهاتف.'
+        : fr ? 'Après le virement, veuillez téléverser ci-dessous une capture d’écran du paiement, avec votre nom et votre numéro de téléphone.'
+        : 'Once you have transferred the fee, please upload a screenshot of the payment below, with your name and phone number.',
+      step2: ar ? 'وبمجرد وصول الإثبات يظهر لك زر التواصل مع المكتب على واتساب، لتعرض موضوعك وتتلقى الرد.'
+        : fr ? 'Dès réception de la preuve, un bouton apparaît pour contacter le cabinet sur WhatsApp, où vous exposez votre dossier et recevez notre réponse.'
+        : 'As soon as the proof reaches us, a button appears to contact the office on WhatsApp, where you present your matter and receive our reply.',
+      name: ar ? 'الاسم' : fr ? 'Nom' : 'Name',
+      phone: ar ? 'رقم الهاتف' : fr ? 'Numéro de téléphone' : 'Phone number',
+      drop: ar ? 'اضغط هنا لاختيار صورة إثبات التحويل' : fr ? 'Cliquez ici pour choisir une capture d’écran du paiement' : 'Click here to choose a screenshot of the payment',
+      send: ar ? 'إرسال الإثبات' : fr ? 'Envoyer la preuve' : 'Send the proof',
+      sending: ar ? 'جاري الرفع…' : fr ? 'Envoi en cours…' : 'Uploading…',
+      ok: ar ? 'وصلنا إثبات التحويل، والمكتب يراجعه الآن. يمكنك التواصل مع المكتب على واتساب لعرض موضوعك.'
+        : fr ? 'Nous avons bien reçu votre preuve de paiement et le cabinet la vérifie. Vous pouvez dès maintenant le contacter sur WhatsApp pour exposer votre dossier.'
+        : 'We have received your payment proof and the office is reviewing it. You can contact the office on WhatsApp now to present your matter.',
+      wa: ar ? 'تواصل مع المكتب على واتساب' : fr ? 'Contacter le cabinet sur WhatsApp' : 'Contact the office on WhatsApp',
+      note: ar ? 'شكرًا لثقتك، ونحن في خدمتك. الاستشارة رأي قانوني في حالتك، ولا نَعِدُ بنتيجة.'
+        : fr ? 'Merci de votre confiance. La consultation est un avis juridique sur votre situation et nous ne promettons aucun résultat.'
+        : 'Thank you for your trust. The consultation is legal advice on your situation, and we do not promise an outcome.',
+      errName: ar ? 'اكتب اسمك من فضلك.' : fr ? 'Veuillez indiquer votre nom.' : 'Please enter your name.',
+      errPhone: ar ? 'اكتب رقم هاتف صحيح.' : fr ? 'Veuillez indiquer un numéro valide.' : 'Please enter a valid phone number.',
+      errFile: ar ? 'اختار صورة الإثبات الأول.' : fr ? 'Choisissez d’abord la capture du paiement.' : 'Please choose the payment screenshot first.',
+      errUp: ar ? 'الرفع ماحصلش. جرّب تاني.' : fr ? 'L’envoi a échoué. Réessayez.' : 'The upload did not go through. Please try again.'
+    };
+  }
+  function waConsult(rec, L) {
+    var msg = L === 'ar'
+      ? 'السلام عليكم، أنا ' + rec.name + '. رفعت إثبات تحويل الاستشارة. رقم الطلب: ' + rec.id
+      : 'Hello, I am ' + rec.name + '. I have uploaded my consultation payment proof. Reference: ' + rec.id;
+    return waLink(msg);
+  }
   function renderPay() {
     var box = document.getElementById('hqPay');
     if (!box) return;
-    var L = lang(), P = prices(), ar = L === 'ar', fr = L === 'fr';
-    var fee = ar ? nf(P.eg.wa) + ' ' + t('cur') : '$' + nf(P.foreign.wa);
-    var link = (CFG && CFG.pay) || '';
-    var direct = (CFG && CFG.remitly) || '';
-    var X = function (a, e, f) { return ar ? a : fr ? f : e; };
-    var wa = waLink(ar ? 'أريد حجز استشارة عادية (واتساب)' : 'Hello, I would like to book a consultation and arrange payment. (From the website, language: ' + L.toUpperCase() + ')');
+    var L = lang(), ar = L === 'ar', T = payTxt(L);
     var h = '';
-    h += '<div class="hq-pay-t">' + X('الاستشارة مدفوعة', 'The consultation is paid', 'La consultation est payante') + '</div>';
-    h += '<p class="hq-pay-p">' + (ar
-      ? 'قيمة الاستشارة ' + fee + '. المكتب يرد عليك بعد وصول الدفع.'
-      : fr ? 'Frais de consultation : ' + fee + '. Le cabinet vous répond dès réception du paiement.'
-           : 'The consultation fee is ' + fee + '. The office replies once payment is received.') + '</p>';
-    h += '<div class="hq-pay-h">' + X('طرق الدفع', 'Ways to pay', 'Moyens de paiement') + '</div>';
-    h += '<ol class="hq-pay-list">';
-    // 1) PayPal
-    h += '<li><b>PayPal</b><span>' + X('لو عندك حساب PayPal، ادفع من صفحة الدفع.', 'If you have a PayPal account, pay from the payment page.', 'Si vous avez un compte PayPal, payez depuis la page de paiement.') + '</span>';
-    if (link) {
-      h += '<a class="hq-pay-mini" target="_blank" rel="noopener" href="' + esc(link) + '">' + X('ادفع بـ PayPal', 'Pay with PayPal', 'Payer avec PayPal') + '</a>';
+    h += '<div class="hq-pay-t">' + esc(T.head) + '</div>';
+    h += '<p class="hq-pay-fee">' + esc(T.fee) + '</p>';
+    h += '<p class="hq-pay-p">' + esc(T.step1) + '</p>';
+    h += '<p class="hq-pay-p">' + esc(T.step2) + '</p>';
+    h += '<p class="hq-pay-ways">' + esc(T.ways) + '</p>';
+    if (payState.url) {
+      h += '<div class="hq-pay-ok">' + esc(T.ok) + '</div>';
+      h += '<a class="hq-pay-btn wa" target="_blank" rel="noopener" href="' + waConsult(payState, L) + '">' + esc(T.wa) + '</a>';
     } else {
-      h += '<em>' + X('الدفع على PayPal بالاتفاق مع المكتب على واتساب.', 'PayPal payment is arranged with the office on WhatsApp.', 'Le paiement PayPal se règle avec le cabinet sur WhatsApp.') + '</em>';
+      h += '<div class="hq-pay-form">';
+      h += '<input class="hq-pay-in" id="hqPayName" placeholder="' + esc(T.name) + '" autocomplete="name">';
+      h += '<input class="hq-pay-in" id="hqPayPhone" placeholder="' + esc(T.phone) + '" inputmode="tel" autocomplete="tel">';
+      h += '<div class="hq-pay-drop" id="hqPayDrop">📷 ' + esc(T.drop) + '</div>';
+      h += '<input type="file" id="hqPayFile" accept="image/*" style="display:none">';
+      h += '<button type="button" class="hq-pay-btn" id="hqPaySend" disabled>' + esc(T.send) + '</button>';
+      h += '<div class="hq-pay-msg" id="hqPayMsg"></div>';
+      h += '</div>';
     }
-    h += '</li>';
-    // 2) Remitly على حساب المكتب
-    h += '<li><b>' + X('Remitly على حساب المكتب', 'Remitly to the office account', 'Remitly sur le compte du cabinet') + '</b><span>' + X('Remitly خدمة تحويل فلوس من برّه مصر: بتحوّل من حسابك، والمكتب يستلم هنا.', 'Remitly is a money-transfer service: you send from your country and the office receives the money in Egypt.', 'Remitly est un service de transfert d’argent : vous envoyez depuis votre pays et le cabinet reçoit l’argent en Égypte.') + '</span>';
-    if (direct) {
-      h += '<em>' + esc(X('ابعت المبلغ على: ', 'Send it to: ', 'Envoyez-le à : ') + direct) + '</em>';
-    } else {
-      h += '<em>' + X('كلّم المكتب على واتساب وهو يبعتلك اسم المستلم ورقمه.', 'Message the office on WhatsApp and they will send you the recipient name and number.', 'Écrivez au cabinet sur WhatsApp, il vous enverra le nom et le numéro du destinataire.') + '</em>';
-    }
-    h += '</li>';
-    // 3) Remitly على محفظة أورنج كاش — البيانات من المكتب بس
-    h += '<li><b>' + X('Remitly على محفظة أورنج كاش', 'Remitly to the office Orange Cash wallet', 'Remitly sur le portefeuille Orange Cash du cabinet') + '</b><span>' + X('نفس الخدمة، بس التحويل على محفظة أورنج كاش.', 'Same service, but the transfer goes to the office Orange Cash wallet.', 'Même service, mais le transfert va sur le portefeuille Orange Cash du cabinet.') + '</span><em>' + X('كلّم المكتب على واتساب الأول عشان يبعتلك بيانات المحفظة، وبعد كده حوّل.', 'Message the office on WhatsApp first to get the wallet details, then send the money.', 'Contactez d’abord le cabinet sur WhatsApp pour obtenir les coordonnées du portefeuille, puis envoyez l’argent.') + '</em></li>';
-    h += '</ol>';
-    h += '<a class="hq-pay-btn wa" target="_blank" rel="noopener" href="' + wa + '">' + X('كلّم المكتب على واتساب', 'Contact the office on WhatsApp', 'Contacter le cabinet sur WhatsApp') + '</a>';
-    h += '<p class="hq-pay-note">' + X('الاستشارة رأي قانوني في حالتك، ومفيش وعد بنتيجة.', 'The consultation is legal advice on your situation. No outcome is promised.', 'La consultation est un avis juridique sur votre situation. Aucun résultat n’est promis.') + '</p>';
+    h += '<p class="hq-pay-note">' + esc(T.note) + '</p>';
     box.innerHTML = h;
     box.setAttribute('dir', ar ? 'rtl' : 'ltr');
+    if (payState.url) return;
+
+    var fileEl = document.getElementById('hqPayFile'), drop = document.getElementById('hqPayDrop'),
+        send = document.getElementById('hqPaySend'), msg = document.getElementById('hqPayMsg'),
+        nameEl = document.getElementById('hqPayName'), phoneEl = document.getElementById('hqPayPhone');
+    if (!fileEl) return;
+    drop.onclick = function () { fileEl.click(); };
+    fileEl.onchange = function () {
+      var f = fileEl.files && fileEl.files[0];
+      if (f) { drop.textContent = '✅ ' + f.name.slice(0, 40); drop.classList.add('on'); }
+      send.disabled = !f;
+    };
+    send.onclick = async function () {
+      if (payState.busy) return;
+      var name = String(nameEl.value || '').trim(), phone = String(phoneEl.value || '').trim();
+      var f = fileEl.files && fileEl.files[0];
+      msg.className = 'hq-pay-msg';
+      if (name.length < 3) { msg.textContent = T.errName; msg.className = 'hq-pay-msg e'; return; }
+      if (phone.replace(/\D/g, '').length < 6) { msg.textContent = T.errPhone; msg.className = 'hq-pay-msg e'; return; }
+      if (!f) { msg.textContent = T.errFile; msg.className = 'hq-pay-msg e'; return; }
+      payState.busy = true; send.disabled = true; send.textContent = T.sending;
+      try {
+        var r = await fetch('/api/content?__q=1', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'start', name: name, phone: phone, lang: L }) });
+        var j = await r.json();
+        if (!j || !j.token) throw new Error('start');
+        var ext = (f.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 4) || 'jpg';
+        var mod = await import('https://esm.sh/@vercel/blob@1.0.2/client');
+        var up = await mod.upload('consult-' + j.id + '.' + ext, f, { access: 'public', handleUploadUrl: '/api/upload', clientPayload: 'C:' + j.token });
+        var r2 = await fetch('/api/content?__q=1', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'proof', id: j.id, token: j.token, url: up.url }) });
+        var j2 = await r2.json();
+        if (!j2 || !j2.ok) throw new Error('proof');
+        payState.id = j.id; payState.token = j.token; payState.url = up.url; payState.name = name;
+        payState.busy = false;
+        renderPay();
+      } catch (e) {
+        payState.busy = false;
+        send.disabled = false; send.textContent = T.send;
+        msg.textContent = T.errUp; msg.className = 'hq-pay-msg e';
+      }
+    };
   }
   // legacy hooks on old pages now open the single booking window
   window.openModal = function () { openBook('normal'); };

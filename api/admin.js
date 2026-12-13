@@ -258,6 +258,17 @@ module.exports = async function handler(req, res) {
       if (cmds.length) await L.pipeline(cmds);
       return L.send(res, 200, { ok: true });
     }
+    if (action === 'consult_list') {
+      const ids = await L.cmd('LRANGE', 'consult:list', 0, 199);
+      const items = [];
+      for (const id of (ids || [])) {
+        const raw = await L.cmd('GET', 'consult:' + id);
+        if (!raw) continue;
+        try { items.push(JSON.parse(raw)); } catch (e) {}
+      }
+      items.sort((a, b) => (b.at || 0) - (a.at || 0));
+      return L.send(res, 200, { items: items });
+    }
     if (action === 't_list') {
       const type = String(b.type || '');
       if (!ADM2.includes(type)) return L.send(res, 400, { error: 'type' });

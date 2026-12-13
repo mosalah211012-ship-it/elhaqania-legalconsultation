@@ -302,6 +302,10 @@ async function loadArticles() {
     grid.innerHTML = '<p style="text-align:center; color:red; padding:40px; grid-column:1/-1;">❌ خطأ في التحميل</p>'; 
   }
 }
+// أي لينك قديم على شكل /articles?id=X بيتحوّل على صفحة المقال الصح،
+// عشان المقال ما يتفتحش من غير بلوك الفيديو وبياناته.
+if (/[?&]id=/.test(location.search)) location.replace('/article-detail' + location.search);
+
 function openArticle(articleId) {
   window.location.href = `/article-detail?id=${articleId}`;
 }

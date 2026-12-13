@@ -113,7 +113,38 @@
     '.hq-cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}.hq-cc{background:#fff;border:1px solid #e2d6bd;border-radius:14px;padding:12px;text-align:center}.hq-cc img{width:100%;height:170px;object-fit:cover;object-position:top;border-radius:8px;cursor:zoom-in;border:1px solid #eee}.hq-cc div{font-size:.88rem;margin-top:8px;line-height:1.6}' +
     '.hq-zoom{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:100001;display:none;align-items:center;justify-content:center;padding:14px}.hq-zoom.on{display:flex}.hq-zoom img{max-width:100%;max-height:100%;border-radius:6px;background:#fff}' +
     '.hq-ed{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100002;display:flex;align-items:center;justify-content:center;padding:14px}.hq-ed .b{background:#fff;border-radius:12px;padding:16px;max-width:600px;width:100%;max-height:90vh;overflow:auto;font-family:Cairo,Tahoma,sans-serif;direction:rtl}' +
-    '.hq-ed textarea{width:100%;min-height:70px;margin:4px 0 10px;padding:8px;border:1px solid #ccc;border-radius:8px;font:inherit;user-select:text}.hq-ed button{border:0;border-radius:8px;padding:8px 16px;font:inherit;cursor:pointer;margin-inline-end:6px}';
+    '.hq-ed textarea{width:100%;min-height:70px;margin:4px 0 10px;padding:8px;border:1px solid #ccc;border-radius:8px;font:inherit;user-select:text}.hq-ed button{border:0;border-radius:8px;padding:8px 16px;font:inherit;cursor:pointer;margin-inline-end:6px}' +
+    '.hq-pay-box{background:#fff;border:1px solid #b59461;border-radius:16px;padding:22px 24px;box-shadow:0 6px 24px rgba(15,42,71,.06);font-family:Cairo,Tahoma,sans-serif}' +
+    '.hq-pay-box .hq-pay-t{font-weight:800;color:#0f2a47;font-size:1.15rem;margin-bottom:8px}' +
+    '.hq-pay-box .hq-pay-fee{font-size:1.15rem;font-weight:800;color:#9c7e4d;margin:2px 0 12px}' +
+    '.hq-pay-box .hq-pay-p{color:#31465e;margin:0 0 10px;line-height:1.9}' +
+    '.hq-pay-box .hq-pay-ways{color:#6b7a8c;font-size:.9rem;line-height:1.8;margin:0 0 16px}' +
+    '.hq-pay-box .hq-pay-form{display:grid;gap:10px;margin:4px 0 6px}' +
+    '.hq-pay-box .hq-pay-in{width:100%;padding:12px 14px;border:1px solid #dcd3c0;border-radius:10px;font-family:inherit;font-size:.95rem;background:#fff}' +
+    '.hq-pay-box .hq-pay-in:focus{outline:none;border-color:#b59461}' +
+    '.hq-pay-box .hq-pay-drop{border:2px dashed #b59461;border-radius:12px;padding:20px 14px;text-align:center;color:#31465e;font-weight:700;cursor:pointer;background:#fffdf7;font-size:.92rem}' +
+    '.hq-pay-box .hq-pay-drop.on{border-color:#2f9e44;color:#2f9e44;background:#f4fbf5}' +
+    '.hq-pay-box .hq-pay-ok{background:#f4fbf5;border:1px solid #b7e4c7;color:#1b6b34;border-radius:12px;padding:14px 16px;margin:4px 0 14px;line-height:1.8}' +
+    '.hq-pay-box .hq-pay-msg{font-size:.85rem;color:#6b7a8c;min-height:18px}' +
+    '.hq-pay-box .hq-pay-msg.e{color:#c0392b}' +
+    '.hq-pay-box .hq-pay-lab{font-weight:800;color:#0f2a47;margin-top:4px}' +
+    '.hq-pay-box .hq-pay-ta{min-height:96px;resize:vertical;line-height:1.7}' +
+    '.hq-pay-box .hq-pay-guide{color:#6b7a8c;font-size:.84rem;line-height:1.7;margin:-4px 0 0}' +
+    '.hq-pay-box .hq-pay-count{color:#9aa6b2;font-size:.76rem;text-align:left;margin:-6px 0 4px}' +
+    '.hq-pay-box .hq-pay-files{margin-top:8px;display:grid;gap:4px}' +
+    '.hq-pay-box .hq-pay-f{font-size:.8rem;color:#31465e;background:#fff;border:1px solid #eee7d8;border-radius:8px;padding:6px 10px;display:flex;justify-content:space-between;gap:8px}' +
+    '.hq-pay-box .hq-pay-f b{color:#c0392b;cursor:pointer}' +
+    '.hq-pay-box .hq-pay-hint{color:#8a96a3;font-size:.8rem;line-height:1.7}' +
+    '.hq-pay-box .hq-pay-btn{display:inline-block;background:#b59461;color:#fff;font-weight:700;padding:12px 26px;border-radius:26px;text-decoration:none;border:0;cursor:pointer;font-family:inherit;font-size:.95rem}' +
+    '.hq-pay-box .hq-pay-btn.wa{background:#25d366}' +
+    '.hq-pay-box .hq-pay-note{color:#8a96a3;font-size:.8rem;margin:12px 0 0}' +
+    '.hq-pay-box .hq-pay-tiers{display:flex;gap:8px;flex-wrap:wrap}' +
+    '.hq-pay-box .hq-pay-tiers button{flex:1;min-width:130px;padding:10px 12px;border:1px solid #dcd3c0;background:#fff;border-radius:10px;font-family:inherit;font-size:.88rem;cursor:pointer;color:#31465e}' +
+    '.hq-pay-box .hq-pay-tiers button.on{background:#0f2a47;border-color:#0f2a47;color:#fff;font-weight:700}' +
+    '.hq-pay-box .hq-pay-urg{background:#fff8e6;border:1px solid #f0d79a;border-radius:10px;padding:8px 12px;font-size:.83rem;color:#7a5c1e;line-height:1.7}' +
+    '.hq-bk-sep{height:1px;background:#eee7d8;margin:18px 0 16px}' +
+    '#hqPayBk.hq-pay-box{border:0;padding:0;box-shadow:none;background:transparent}' +
+    '@media(max-width:480px){.hq-pay-box{padding:18px 16px}.hq-pay-box .hq-pay-btn{display:block;text-align:center}}';
   document.head.appendChild(css);
 
   // ---------- booking popup ----------
@@ -136,10 +167,12 @@
       h += '<div class="note">' + esc(t('callOnly')) + '</div>';
     }
     h += '</div><div class="note">' + esc(t('after')) + '</div>';
+    h += '<div class="hq-bk-sep"></div><div id="hqPayBk" data-aud="eg"></div>';
     bk.querySelector('.box').innerHTML = h;
     bk.querySelector('.box').setAttribute('dir', ar ? 'rtl' : 'ltr');
     bk.querySelector('.x').onclick = closeBook;
     bk.querySelectorAll('.tabs button').forEach(function (b) { b.onclick = function () { mode = b.dataset.m; renderBook(); }; });
+    renderPay('hqPayBk', 'eg');
   }
   function openBook(m) {
     if (!bk) { bk = document.createElement('div'); bk.className = 'hq-bk'; bk.innerHTML = '<div class="box"></div>'; bk.addEventListener('click', function (e) { if (e.target === bk) closeBook(); }); document.body.appendChild(bk); }
@@ -148,26 +181,46 @@
   function closeBook() { if (bk) bk.classList.remove('on'); }
   window.HQ = window.HQ || {}; window.HQ.book = openBook;
 
-  // ---------- نموذج الاستشارة المدفوعة (صفحة الأجانب) ----------
+  // ---------- نموذج الاستشارة المدفوعة: نفس النموذج على مسار الأجانب وعلى المسار المصري ----------
   // البيانات + الملخص + ملفات (صور/PDF/صوت) → تخزين خاص في Redis، ومفيش لينك عام للملفات.
-  var payState = { id: '', token: '', ref: '', name: '', busy: false, done: false };
-  function payTxt(L) {
-    var ar = L === 'ar', fr = L === 'fr';
+  var PAY = {};
+  var PAY_MAX = 6000;
+  function payState(id) {
+    if (!PAY[id]) PAY[id] = { id: '', token: '', ref: '', name: '', busy: false, done: false, tier: 'normal', draft: { name: '', phone: '', email: '', summary: '' } };
+    return PAY[id];
+  }
+  function payFeeN(aud, tier) {
+    var P = prices();
+    if (aud === 'eg') return tier === 'urgent' ? (P.eg.urgent_wa || 450) : (P.eg.wa || 300);
+    return P.foreign.wa || 40;
+  }
+  function payTxt(L, aud, tier) {
+    var ar = L === 'ar', fr = L === 'fr', n = payFeeN(aud, tier);
+    var fee = aud === 'eg'
+      ? (ar ? 'قيمة الاستشارة ' + nf(n) + ' ' + t('cur') + '.' : fr ? 'Frais de consultation : ' + nf(n) + ' EGP.' : 'The fee is ' + nf(n) + ' EGP.')
+      : (ar ? 'قيمة الاستشارة ' + nf(prices().eg.wa || 300) + ' ' + t('cur') + '.' : fr ? 'Frais de consultation : $' + nf(prices().foreign.wa || 40) + '.' : 'The fee is $' + nf(prices().foreign.wa || 40) + '.');
     return {
       head: ar ? 'الاستشارة مدفوعة' : fr ? 'La consultation est payante' : 'The consultation is paid',
-      fee: ar ? 'قيمة الاستشارة ' + nf(prices().eg.wa) + ' ' + t('cur') + '.' : fr ? 'Frais de consultation : $' + nf(prices().foreign.wa) + '.' : 'The fee is $' + nf(prices().foreign.wa) + '.',
-      ways: ar ? 'يمكن التحويل عبر PayPal، أو Remitly على حساب المكتب، أو Remitly على محفظة أورنج كاش (بيانات المحفظة نرسلها لك على واتساب).'
-        : fr ? 'Le règlement se fait par PayPal, par Remitly sur le compte du cabinet, ou par Remitly sur le portefeuille Orange Cash du cabinet (nous envoyons les coordonnées du portefeuille sur WhatsApp).'
-        : 'You can pay by PayPal, by Remitly to the office account, or by Remitly to the office Orange Cash wallet (we send the wallet details on WhatsApp).',
+      fee: fee,
+      ways: aud === 'eg'
+        ? (ar ? 'المكتب يبعتلك بيانات التحويل على واتساب، وأول ما توصل قيمة الاستشارة نبدأ فيها.'
+          : fr ? 'Le cabinet vous envoie les coordonnées de paiement sur WhatsApp, et la consultation démarre dès réception des frais.'
+          : 'The office sends you the payment details on WhatsApp, and the consultation starts as soon as the fee arrives.')
+        : (ar ? 'يمكن التحويل عبر PayPal، أو Remitly على حساب المكتب، أو Remitly على محفظة أورنج كاش (بيانات المحفظة نرسلها لك على واتساب).'
+          : fr ? 'Le règlement se fait par PayPal, par Remitly sur le compte du cabinet, ou par Remitly sur le portefeuille Orange Cash du cabinet (nous envoyons les coordonnées du portefeuille sur WhatsApp).'
+          : 'You can pay by PayPal, by Remitly to the office account, or by Remitly to the office Orange Cash wallet (we send the wallet details on WhatsApp).'),
       intro: ar ? 'املأ البيانات دي وارفع اللي معاك من أوراق، والمكتب يراجعها ويوصلك الرد بعد وصول قيمة الاستشارة.'
         : fr ? 'Remplissez ces champs et joignez vos pièces ; le cabinet les examine et vous répond dès réception des frais de consultation.'
         : 'Fill in the fields below and attach what you have; the office reviews it and replies once the consultation fee is received.',
+      tierLab: ar ? 'نوع الاستشارة' : fr ? 'Type de consultation' : 'Consultation type',
+      tierN: ar ? 'عادية — ' + nf(prices().eg.wa || 300) + ' ' + t('cur') : fr ? 'Standard — ' + nf(prices().eg.wa || 300) + ' EGP' : 'Standard — ' + nf(prices().eg.wa || 300) + ' EGP',
+      tierU: ar ? 'مستعجلة — ' + nf(prices().eg.urgent_wa || 450) + ' ' + t('cur') : fr ? 'Urgente — ' + nf(prices().eg.urgent_wa || 450) + ' EGP' : 'Urgent — ' + nf(prices().eg.urgent_wa || 450) + ' EGP',
       name: ar ? 'الاسم' : fr ? 'Nom' : 'Name',
       phone: ar ? 'رقم الواتساب' : fr ? 'Numéro WhatsApp' : 'WhatsApp number',
       email: ar ? 'البريد الإلكتروني' : fr ? 'E-mail' : 'Email',
       sum: ar ? 'ملخص المشكلة' : fr ? 'Résumé du problème' : 'Summary of the problem',
       guide1: ar ? 'اكتب مين حضرتك، وإيه اللي حصل، وإيه اللي عايز توصله.' : fr ? 'Qui vous êtes, ce qui s’est passé, et ce que vous souhaitez.' : 'Who you are, what happened, and what you want.',
-      guide2: ar ? 'خلّيها مختصرة في حدود ١٢٠٠ حرف — التفاصيل والملفات تحت.' : fr ? 'Restez dans la limite de 1 200 caractères ; les détails et les pièces viennent en dessous.' : 'Keep it within 1,200 characters; the details and the files go below.',
+      guide2: ar ? 'خلّيها مختصرة في حدود 6000 حرف — التفاصيل والملفات تحت.' : fr ? 'Restez dans la limite de 6 000 caractères ; les détails et les pièces viennent en dessous.' : 'Keep it within 6,000 characters; the details and the files go below.',
       files: ar ? 'أضف صورًا أو ملفات PDF أو تسجيلًا صوتيًا (حتى ٦ ملفات، ٢.٥ ميجا للملف، ٩ ميجا للطلب).' : fr ? 'Ajoutez des images, des PDF ou un enregistrement audio (6 fichiers maximum, 2,5 Mo par fichier, 9 Mo au total).' : 'Add images, PDFs or an audio recording (up to 6 files, 2.5 MB each, 9 MB in total).',
       drop: ar ? 'اضغط هنا لاختيار الملفات' : fr ? 'Cliquez ici pour choisir les fichiers' : 'Click here to choose the files',
       send: ar ? 'إرسال الطلب' : fr ? 'Envoyer la demande' : 'Send the request',
@@ -191,48 +244,62 @@
       : 'Hello, I am ' + rec.name + '. I submitted a consultation request on the website. Reference: ' + (rec.ref || rec.id);
     return waLink(msg);
   }
-  function renderPay() {
-    var box = document.getElementById('hqPay');
+  function renderPay(mountId, aud) {
+    var box = document.getElementById(mountId);
     if (!box) return;
-    var L = lang(), ar = L === 'ar', T = payTxt(L);
+    aud = aud === 'eg' ? 'eg' : 'foreign';
+    box.classList.add('hq-pay-box');
+    var L = lang(), ar = L === 'ar', st = payState(mountId), T = payTxt(L, aud, st.tier);
+    var p = mountId + '_';
     var h = '';
     h += '<div class="hq-pay-t">' + esc(T.head) + '</div>';
     h += '<p class="hq-pay-fee">' + esc(T.fee) + '</p>';
     h += '<p class="hq-pay-p">' + esc(T.intro) + '</p>';
     h += '<p class="hq-pay-ways">' + esc(T.ways) + '</p>';
-    if (payState.done) {
-      h += '<div class="hq-pay-ok">' + esc(T.ok) + (payState.ref ? '<br><b>' + esc(T.ref) + ': ' + esc(payState.ref) + '</b>' : '') + '</div>';
-      h += '<a class="hq-pay-btn wa" target="_blank" rel="noopener" href="' + waConsult(payState, L) + '">' + esc(T.wa) + '</a>';
+    if (st.done) {
+      h += '<div class="hq-pay-ok">' + esc(T.ok) + (st.ref ? '<br><b>' + esc(T.ref) + ': ' + esc(st.ref) + '</b>' : '') + '</div>';
+      h += '<a class="hq-pay-btn wa" target="_blank" rel="noopener" href="' + waConsult(st, L) + '">' + esc(T.wa) + '</a>';
     } else {
       h += '<div class="hq-pay-form">';
-      h += '<input class="hq-pay-in" id="hqPayName" placeholder="' + esc(T.name) + '" autocomplete="name">';
-      h += '<input class="hq-pay-in" id="hqPayPhone" placeholder="' + esc(T.phone) + '" inputmode="tel" autocomplete="tel">';
-      h += '<input class="hq-pay-in" id="hqPayMail" placeholder="' + esc(T.email) + '" inputmode="email" autocomplete="email">';
+      if (aud === 'eg') {
+        h += '<div class="hq-pay-lab">' + esc(T.tierLab) + '</div>';
+        h += '<div class="hq-pay-tiers"><button type="button" data-tier="normal" class="' + (st.tier === 'urgent' ? '' : 'on') + '">' + esc(T.tierN) + '</button><button type="button" data-tier="urgent" class="' + (st.tier === 'urgent' ? 'on' : '') + '">' + esc(T.tierU) + '</button></div>';
+        if (st.tier === 'urgent') h += '<div class="hq-pay-urg">' + esc(t('urgentNote').replace(/ساعة|one hour|une heure/, function (m) { var nn = prices().urgent_promise_hours || 1; return nn === 1 ? m : (ar ? nn + ' ساعات' : nn + ' hours'); })) + '</div>';
+      }
+      h += '<input class="hq-pay-in" id="' + p + 'Name" placeholder="' + esc(T.name) + '" autocomplete="name" value="' + esc(st.draft.name) + '">';
+      h += '<input class="hq-pay-in" id="' + p + 'Phone" placeholder="' + esc(T.phone) + '" inputmode="tel" autocomplete="tel" value="' + esc(st.draft.phone) + '">';
+      h += '<input class="hq-pay-in" id="' + p + 'Mail" placeholder="' + esc(T.email) + '" inputmode="email" autocomplete="email" value="' + esc(st.draft.email) + '">';
       h += '<div class="hq-pay-lab">' + esc(T.sum) + '</div>';
-      h += '<textarea class="hq-pay-in hq-pay-ta" id="hqPaySum" maxlength="1200" rows="4"></textarea>';
+      h += '<textarea class="hq-pay-in hq-pay-ta" id="' + p + 'Sum" maxlength="' + PAY_MAX + '" rows="4">' + esc(st.draft.summary) + '</textarea>';
       h += '<div class="hq-pay-guide">' + esc(T.guide1) + '<br>' + esc(T.guide2) + '</div>';
-      h += '<div class="hq-pay-count" id="hqPayCount" dir="ltr">0 / 1200</div>';
-      h += '<input type="text" id="hqPayHp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">';
-      h += '<div class="hq-pay-drop" id="hqPayDrop">📎 ' + esc(T.drop) + '<div class="hq-pay-files" id="hqPayFiles"></div></div>';
+      h += '<div class="hq-pay-count" id="' + p + 'Count" dir="ltr">' + st.draft.summary.length + ' / ' + PAY_MAX + '</div>';
+      h += '<input type="text" id="' + p + 'Hp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">';
+      h += '<div class="hq-pay-drop" id="' + p + 'Drop">📎 ' + esc(T.drop) + '<div class="hq-pay-files" id="' + p + 'Files"></div></div>';
       h += '<div class="hq-pay-hint">' + esc(T.files) + '</div>';
-      h += '<input type="file" id="hqPayFile" multiple accept="image/*,application/pdf,audio/*" style="display:none">';
-      h += '<button type="button" class="hq-pay-btn" id="hqPaySend">' + esc(T.send) + '</button>';
-      h += '<div class="hq-pay-msg" id="hqPayMsg"></div>';
+      h += '<input type="file" id="' + p + 'File" multiple accept="image/*,application/pdf,audio/*" style="display:none">';
+      h += '<button type="button" class="hq-pay-btn" id="' + p + 'Send">' + esc(T.send) + '</button>';
+      h += '<div class="hq-pay-msg" id="' + p + 'Msg"></div>';
       h += '</div>';
     }
     h += '<p class="hq-pay-note">' + esc(T.note) + '</p>';
     box.innerHTML = h;
     box.setAttribute('dir', ar ? 'rtl' : 'ltr');
-    if (payState.done) return;
+    if (st.done) return;
 
-    var fileEl = document.getElementById('hqPayFile'), drop = document.getElementById('hqPayDrop'),
-        listEl = document.getElementById('hqPayFiles'), send = document.getElementById('hqPaySend'),
-        msg = document.getElementById('hqPayMsg'), nameEl = document.getElementById('hqPayName'),
-        phoneEl = document.getElementById('hqPayPhone'), mailEl = document.getElementById('hqPayMail'),
-        sumEl = document.getElementById('hqPaySum'), cntEl = document.getElementById('hqPayCount'),
-        hpEl = document.getElementById('hqPayHp');
+    var fileEl = document.getElementById(p + 'File'), drop = document.getElementById(p + 'Drop'),
+        listEl = document.getElementById(p + 'Files'), send = document.getElementById(p + 'Send'),
+        msg = document.getElementById(p + 'Msg'), nameEl = document.getElementById(p + 'Name'),
+        phoneEl = document.getElementById(p + 'Phone'), mailEl = document.getElementById(p + 'Mail'),
+        sumEl = document.getElementById(p + 'Sum'), cntEl = document.getElementById(p + 'Count'),
+        hpEl = document.getElementById(p + 'Hp');
     var picked = [];
-    sumEl.oninput = function () { cntEl.textContent = sumEl.value.length + ' / 1200'; };
+    box.querySelectorAll('[data-tier]').forEach(function (b) {
+      b.onclick = function () { st.tier = b.getAttribute('data-tier'); renderPay(mountId, aud); };
+    });
+    sumEl.oninput = function () { st.draft.summary = sumEl.value; cntEl.textContent = sumEl.value.length + ' / ' + PAY_MAX; };
+    nameEl.oninput = function () { st.draft.name = nameEl.value; };
+    phoneEl.oninput = function () { st.draft.phone = phoneEl.value; };
+    mailEl.oninput = function () { st.draft.email = mailEl.value; };
     drop.onclick = function (e) { if (e.target === drop || e.target === listEl) fileEl.click(); };
     fileEl.onchange = function () {
       var fs = [].slice.call(fileEl.files || []);
@@ -254,7 +321,7 @@
       });
     }
     send.onclick = async function () {
-      if (payState.busy) return;
+      if (st.busy) return;
       var name = String(nameEl.value || '').trim(), phone = String(phoneEl.value || '').trim();
       var mail = String(mailEl.value || '').trim(), summary = String(sumEl.value || '').trim();
       msg.className = 'hq-pay-msg';
@@ -264,9 +331,9 @@
       if (summary.length < 20) { msg.textContent = T.errSum; msg.className = 'hq-pay-msg e'; return; }
       if (!picked.length) { msg.textContent = T.errFile; msg.className = 'hq-pay-msg e'; return; }
       if (picked.some(function (f) { return f.size > 2.5 * 1024 * 1024; })) { msg.textContent = T.errBig; msg.className = 'hq-pay-msg e'; return; }
-      payState.busy = true; send.disabled = true;
+      st.busy = true; send.disabled = true;
       try {
-        var r = await fetch('/api/content?__q=1', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'start', name: name, phone: phone, email: mail, summary: summary, lang: L, hp: hpEl ? hpEl.value : '' }) });
+        var r = await fetch('/api/content?__q=1', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'start', name: name, phone: phone, email: mail, summary: summary, lang: L, aud: aud, tier: aud === 'eg' ? st.tier : 'normal', hp: hpEl ? hpEl.value : '' }) });
         var j = await r.json();
         if (!j || !j.token) throw new Error('start');
         for (var i = 0; i < picked.length; i++) {
@@ -280,14 +347,21 @@
         var r3 = await fetch('/api/content?__q=1', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'done', id: j.id, token: j.token }) });
         var j3 = await r3.json();
         if (!j3 || !j3.ok) throw new Error('done');
-        payState.id = j.id; payState.token = j.token; payState.ref = j.ref || ''; payState.name = name; payState.done = true; payState.busy = false;
-        renderPay();
+        st.id = j.id; st.token = j.token; st.ref = j.ref || ''; st.name = name; st.done = true; st.busy = false;
+        renderPay(mountId, aud);
       } catch (e) {
-        payState.busy = false; send.disabled = false; send.textContent = T.send;
+        st.busy = false; send.disabled = false; send.textContent = T.send;
         msg.textContent = T.errUp; msg.className = 'hq-pay-msg e';
       }
     };
   }
+  function renderAllPay() {
+    var a = document.getElementById('hqPay');
+    if (a) renderPay('hqPay', a.getAttribute('data-aud'));
+    var b = document.getElementById('hqPayBk');
+    if (b) renderPay('hqPayBk', b.getAttribute('data-aud'));
+  }
+
   // legacy hooks on old pages now open the single booking window
   window.openModal = function () { openBook('normal'); };
   window.closeModal = function () { closeBook(); };
@@ -432,7 +506,7 @@
     window.setLang = function (l) { orig.apply(this, arguments); try { localStorage.setItem('hq_lang_set', '1'); } catch (e) {} afterLang(); };
     window.setLang.__hq = 1;
   }
-  function afterLang() { renderCerts(); fixFooter(); renderPay(); if (bk && bk.classList.contains('on')) renderBook(); var a = document.querySelector('body>.hq-adm'); if (a) a.textContent = '⚙ ' + t('admin'); }
+  function afterLang() { renderCerts(); fixFooter(); renderAllPay(); if (bk && bk.classList.contains('on')) renderBook(); var a = document.querySelector('body>.hq-adm'); if (a) a.textContent = '⚙ ' + t('admin'); }
 
   // ---------- account avatar (students, all pages) ----------
   var ACC_KEY = 'sb-vjzhmbdkrsanzmedremg-auth-token';
@@ -559,7 +633,7 @@
       CFG = j; window.HQCFG = j;
       var first = false; try { first = !localStorage.getItem('siteLang') && !localStorage.getItem('hq_lang_set'); } catch (e) {}
       if (first && j.lang && j.lang !== lang() && typeof window.setLang === 'function') { try { window.setLang(j.lang); } catch (e) {} }
-      applyOverrides(); renderCerts(); renderPay();
+      applyOverrides(); renderCerts(); renderAllPay();
       if (bk && bk.classList.contains('on')) renderBook();
     }).catch(function () {});
     // admin pages: mark this device as owner device

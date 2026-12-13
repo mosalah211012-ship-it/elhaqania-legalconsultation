@@ -224,9 +224,7 @@
   function remitlyQr(L) {
     if (!PAY_LINKS.remitly_qr) return '';
     var ar = L === 'ar', fr = L === 'fr';
-    var lab = ar ? 'نفس لينك Remitly. لو بتفتح من كمبيوتر، امسح الكود ده.'
-      : fr ? 'Le même lien Remitly. Depuis un ordinateur, scannez ce code.'
-      : 'The same Remitly link. On a computer, scan this code.';
+    var lab = ar ? 'امسح الكود' : fr ? 'Scannez le code' : 'Scan the code';
     return '<div class="hq-rm"><a href="' + esc(PAY_LINKS.remitly) + '" target="_blank" rel="noopener">' +
       '<img src="' + esc(PAY_LINKS.remitly_qr) + '" alt="Remitly"></a><div>' + esc(lab) + '</div></div>';
   }

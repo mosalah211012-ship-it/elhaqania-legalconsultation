@@ -269,6 +269,11 @@ module.exports = async function handler(req, res) {
       rec.paid = !!b.paid;
       rec.status = rec.paid ? 'paid' : 'awaiting_payment';
       rec.paid_at = rec.paid ? Date.now() : 0;
+      // اللي المكتب شافه في التحويل: المرجع أو اسم المُحوِّل. بيتسجل مع وقت التسجيل.
+      if (rec.paid) {
+        rec.paid_ref = L.clean(b.note, 200);
+        rec.paid_by = 'المكتب';
+      } else { rec.paid_ref = ''; rec.paid_by = ''; }
       await L.cmd('SET', 'consult:' + id, JSON.stringify(rec), 'EX', 90 * 86400);
       return L.send(res, 200, { ok: true, paid: rec.paid });
     }

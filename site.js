@@ -154,6 +154,9 @@
     '.hq-pc-qr{max-width:190px;width:100%;border:1px solid #eee7d8;border-radius:12px;padding:8px;background:#fff}' +
     '.hq-bk-sep{height:1px;background:#eee7d8;margin:18px 0 16px}' +
     '#hqPayBk.hq-pay-box{border:0;padding:0;box-shadow:none;background:transparent}' +
+    '.hq-ref-lab{margin-top:10px;font-size:.85rem;color:#3f6b4f}' +
+    '.hq-ref-code{font-size:1.7rem;font-weight:800;letter-spacing:.12em;color:#0f2a47;margin:4px 0 6px}' +
+    '.hq-ref-line{font-size:.82rem;color:#3f6b4f;line-height:1.8}' +
     '.hq-wal{display:none;flex-direction:column;align-items:center;gap:8px;margin:14px 0 2px;padding:14px 16px;border:1px dashed #d8c9a8;border-radius:14px;background:#fffdf7}' +
     '.hq-wal.on{display:flex}' +
     '.hq-wal-n{font-size:1.35rem;font-weight:800;color:#0f2a47;letter-spacing:.06em}' +
@@ -205,6 +208,8 @@
       '<button type="button" data-aud-set="foreign" class="' + (aud === 'foreign' ? 'on' : '') + '">' + esc(fo) + '</button></div>';
   }
   var bk, mode = 'normal';
+  // كود آخر طلب: بيتحط في لينك PayPal كـ custom، فيوصل في إيصال المكتب ويتطابق فورًا.
+  var LAST_REF = '';
   function prices() { return (CFG && CFG.prices) || { eg: { wa: 300, call: 500, urgent_wa: 450, urgent_call: 750 }, foreign: { wa: 50, urgent: 100 }, urgent_promise_hours: 1 }; }
   function waLink(msg) { return 'https://wa.me/' + WA + '?text=' + encodeURIComponent(msg); }
   function payCtl(label, link, qr, cls) {
@@ -240,7 +245,9 @@
         h += payCtl('InstaPay', PAY_LINKS.instapay, PAY_LINKS.instapay_qr, 'ip');
       }
     } else {
-      h += payCtl('PayPal', (mode === 'urgent' ? PAY_LINKS.paypal_urgent : PAY_LINKS.paypal) || PAY_LINKS.paypal, '', 'pp');
+      var ppl = (mode === 'urgent' ? PAY_LINKS.paypal_urgent : PAY_LINKS.paypal) || PAY_LINKS.paypal;
+      if (ppl && LAST_REF) ppl += (ppl.indexOf('?') > -1 ? '&' : '?') + 'custom=' + encodeURIComponent(LAST_REF);
+      h += payCtl('PayPal', ppl, '', 'pp');
       h += payCtl('Remitly', PAY_LINKS.remitly, '', 'rm');
       h += remitlyQr(L);
     }
@@ -297,7 +304,7 @@
   var PAY = {};
   var PAY_MAX = 6000;
   function payState(id) {
-    if (!PAY[id]) PAY[id] = { id: '', token: '', ref: '', name: '', busy: false, done: false, tier: 'normal', draft: { name: '', phone: '', email: '', summary: '' } };
+    if (!PAY[id]) PAY[id] = { id: '', token: '', ref: '', name: '', busy: false, done: false, tier: 'normal', method: '', payer: '', draft: { name: '', phone: '', email: '', summary: '' } };
     return PAY[id];
   }
   // السعر بيتبع القسم اللي الزائر فيه، مش لغة الواجهة: الأجانب بالدولار، المصريين بالجنيه.
@@ -335,6 +342,12 @@
         : fr ? 'Remplissez ces champs et joignez vos pièces ; le cabinet les examine et vous répond dès réception des frais de consultation.'
         : 'Fill in the fields below and attach what you have; the office reviews it and replies once the consultation fee is received.',
       tierLab: ar ? 'نوع الاستشارة' : fr ? 'Type de consultation' : 'Consultation type',
+      methodLab: ar ? 'هتحوّل إزاي؟' : fr ? 'Comment allez-vous payer ?' : 'How will you pay?',
+      payerPaypal: ar ? 'البريد اللي هتحوّل منه على PayPal' : fr ? 'L’e-mail depuis lequel vous paierez sur PayPal' : 'The email you will pay from on PayPal',
+      payerWallet: ar ? 'الرقم اللي هتحوّل منه' : fr ? 'Le numéro depuis lequel vous transférerez' : 'The number you will transfer from',
+      payerWhy: ar ? 'لازم نعرف الحساب اللي هييجي منه التحويل عشان المكتب يطابقه بملفك.' : fr ? 'Nous devons connaître le compte d’où viendra le virement pour le rattacher à votre dossier.' : 'We need the account the transfer will come from so the office can match it to your file.',
+      errPayer: ar ? 'اكتب الحساب اللي هتحوّل منه.' : fr ? 'Indiquez le compte depuis lequel vous transférerez.' : 'Please enter the account you will pay from.',
+      refLine: ar ? 'اكتب الكود ده في خانة الملاحظات أو المرجع عند التحويل، وحوّل من نفس الحساب اللي كتبته فوق.' : fr ? 'Indiquez ce code dans le champ note ou référence du virement, et payez depuis le compte indiqué ci-dessus.' : 'Write this code in the note or reference field of the transfer, and pay from the account you entered above.',
       tierN: tierLabel(aud, 'normal', L),
       tierU: tierLabel(aud, 'urgent', L),
       name: ar ? 'الاسم' : fr ? 'Nom' : 'Name',
@@ -381,12 +394,20 @@
     h += '<p class="hq-pay-fact">' + esc(T.fact2) + '</p>';
     h += '<button type="button" class="hq-pay-btn book" id="' + p + 'Book">' + esc(t('book')) + '</button>';
     if (st.done) {
-      h += '<div class="hq-pay-ok"><b>' + esc(T.fee) + '</b>' + (st.ref ? '<br>' + esc(T.ref) + ': <b>' + esc(st.ref) + '</b>' : '') + '</div>';
+      h += '<div class="hq-pay-ok"><b>' + esc(T.fee) + '</b>' + (st.ref ? '<div class="hq-ref-lab">' + esc(T.ref) + '</div><div class="hq-ref-code">' + esc(st.ref) + '</div><div class="hq-ref-line">' + esc(T.refLine) + '</div>' : '') + '</div>';
     } else {
       h += '<div class="hq-pay-form">';
       {
         h += '<div class="hq-pay-lab">' + esc(T.tierLab) + '</div>';
         h += '<div class="hq-pay-tiers"><button type="button" data-tier="normal" class="' + (st.tier === 'urgent' ? '' : 'on') + '">' + esc(T.tierN) + '</button><button type="button" data-tier="urgent" class="' + (st.tier === 'urgent' ? 'on' : '') + '">' + esc(T.tierU) + '</button></div>';
+        var METH = aud === 'eg' ? [['orange', 'Orange Cash'], ['instapay', 'InstaPay']] : [['paypal', 'PayPal'], ['remitly', 'Remitly']];
+        if (!st.method || !METH.some(function (m) { return m[0] === st.method; })) st.method = METH[0][0];
+        h += '<div class="hq-pay-lab">' + esc(T.methodLab) + '</div>';
+        h += '<div class="hq-pay-tiers">' + METH.map(function (m) {
+          return '<button type="button" data-method="' + m[0] + '" class="' + (st.method === m[0] ? 'on' : '') + '">' + esc(m[1]) + '</button>';
+        }).join('') + '</div>';
+        h += '<input class="hq-pay-in" id="' + p + 'Payer" autocomplete="off" placeholder="' + esc(st.method === 'paypal' ? T.payerPaypal : T.payerWallet) + '" value="' + esc(st.payer) + '">';
+        h += '<div class="hq-pay-guide">' + esc(T.payerWhy) + '</div>';
         if (st.tier === 'urgent') h += '<div class="hq-pay-urg">' + esc(t('urgentNote').replace(/ساعة|one hour|une heure/, function (m) { var nn = prices().urgent_promise_hours || 1; return nn === 1 ? m : (ar ? nn + ' ساعات' : nn + ' hours'); })) + '</div>';
       }
       h += '<input class="hq-pay-in" id="' + p + 'Name" placeholder="' + esc(T.name) + '" autocomplete="name" value="' + esc(st.draft.name) + '">';
@@ -414,7 +435,7 @@
         msg = document.getElementById(p + 'Msg'), nameEl = document.getElementById(p + 'Name'),
         phoneEl = document.getElementById(p + 'Phone'), mailEl = document.getElementById(p + 'Mail'),
         sumEl = document.getElementById(p + 'Sum'), cntEl = document.getElementById(p + 'Count'),
-        hpEl = document.getElementById(p + 'Hp');
+        hpEl = document.getElementById(p + 'Hp'), payerEl = document.getElementById(p + 'Payer');
     var picked = st.files || (st.files = []);
     function drawFiles() {
       listEl.innerHTML = picked.map(function (f, i) {
@@ -426,6 +447,9 @@
       drop.classList.toggle('on', picked.length > 0);
     }
     if (picked.length) drawFiles();
+    box.querySelectorAll('[data-method]').forEach(function (b) {
+      b.onclick = function () { st.method = b.getAttribute('data-method'); st.payer = ''; renderPay(mountId, aud); };
+    });
     box.querySelectorAll('[data-aud-set]').forEach(function (b) {
       b.onclick = function () {
         audSet(b.getAttribute('data-aud-set'));
@@ -442,6 +466,7 @@
         openBook(st.tier);
       };
     });
+    if (payerEl) payerEl.oninput = function () { st.payer = payerEl.value; };
     sumEl.oninput = function () { st.draft.summary = sumEl.value; cntEl.textContent = sumEl.value.length + ' / ' + PAY_MAX; };
     nameEl.oninput = function () { st.draft.name = nameEl.value; };
     phoneEl.oninput = function () { st.draft.phone = phoneEl.value; };
@@ -469,11 +494,14 @@
       if (phone.replace(/\D/g, '').length < 8) { msg.textContent = T.errPhone; msg.className = 'hq-pay-msg e'; return; }
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { msg.textContent = T.errMail; msg.className = 'hq-pay-msg e'; return; }
       if (summary.length < 20) { msg.textContent = T.errSum; msg.className = 'hq-pay-msg e'; return; }
+      var payer = String((payerEl && payerEl.value) || st.payer || '').trim();
+      if (st.method === 'paypal') { if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(payer)) { msg.textContent = T.errPayer; msg.className = 'hq-pay-msg e'; return; } }
+      else if (payer.replace(/\D/g, '').length < 9) { msg.textContent = T.errPayer; msg.className = 'hq-pay-msg e'; return; }
       if (!picked.length) { msg.textContent = T.errFile; msg.className = 'hq-pay-msg e'; return; }
       if (picked.some(function (f) { return f.size > 2.5 * 1024 * 1024; })) { msg.textContent = T.errBig; msg.className = 'hq-pay-msg e'; return; }
       st.busy = true; send.disabled = true;
       try {
-        var r = await fetch('/api/content?__q=1', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'start', name: name, phone: phone, email: mail, summary: summary, lang: L, aud: aud, tier: st.tier, hp: hpEl ? hpEl.value : '' }) });
+        var r = await fetch('/api/content?__q=1', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'start', name: name, phone: phone, email: mail, summary: summary, lang: L, aud: aud, tier: st.tier, method: st.method, payer: payer, hp: hpEl ? hpEl.value : '' }) });
         var j = await r.json();
         if (!j || !j.token) throw new Error('start');
         for (var i = 0; i < picked.length; i++) {
@@ -488,6 +516,7 @@
         var j3 = await r3.json();
         if (!j3 || !j3.ok) throw new Error('done');
         st.id = j.id; st.token = j.token; st.ref = j.ref || ''; st.name = name; st.done = true; st.busy = false;
+        LAST_REF = st.ref || '';
         renderPay(mountId, aud);
       } catch (e) {
         st.busy = false; send.disabled = false; send.textContent = T.send;

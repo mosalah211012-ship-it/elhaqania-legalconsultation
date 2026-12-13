@@ -283,9 +283,35 @@ const EXT={
   document.querySelectorAll('[data-t]').forEach(b=>b.onclick=async()=>{delete t[b.dataset.t];await api({action:'site_set',ov:{t,i:im}});EXT.site()});document.querySelectorAll('[data-i]').forEach(b=>b.onclick=async()=>{delete im[b.dataset.i];await api({action:'site_set',ov:{t,i:im}});EXT.site()})},
  async consults(){const r=await api({action:'consult_list'});const it=r.items||[];const d=t=>t?new Date(t).toLocaleString('ar-EG'):'-';
   const g=f=>/^image\//.test(f.mime)?'صور':/^audio\//.test(f.mime)?'تسجيلات صوتية':'ملفات PDF';
-  V().innerHTML=`<h2>💬 طلبات الاستشارة (${it.length})</h2><p class="muted">الملفات متخزنة في مكان خاص، ومابتتفتحش غير بعد تسجيل الدفع، وبلينك صالح ٥ دقايق.</p>`+
-    (it.length?it.map(x=>`<div class="card"><div class="row" style="border:0"><div style="flex:1;min-width:220px"><b>${esc(x.name)}</b> <span class="tag">${esc(x.ref||'')}</span> <span class="tag ${x.aud==='eg'?'ok':''}">${x.aud==='eg'?'مصري':'أجنبي'}</span> <span class="tag">${esc(String(x.lang||'ar').toUpperCase())}</span>${x.tier==='urgent'?' <span class="tag no">مستعجلة</span>':''}<br><span class="muted" dir="ltr">${esc(x.phone)} · ${esc(x.email||'')}</span><br><span class="muted">${d(x.at)} · ${x.paid?'<b style="color:#1a7f37">مدفوع</b>':((Date.now()-(x.at||0)>48*3600*1000)?'<b style="color:#c0392b">منتهي — ٤٨ ساعة بدون دفع</b>':'<b style="color:#b8860b">لسه مدفعش</b>')}</span></div><div style="display:flex;gap:8px;align-items:center"><button class="b g" data-paid="${esc(x.id)}" data-v="${x.paid?0:1}">${x.paid?'إرجاع لغير مدفوع':'تم الدفع'}</button><button class="del" data-cdel="${esc(x.id)}">حذف</button></div></div><details style="margin-top:8px"><summary>ملخص المشكلة (${(x.summary||'').length} حرف)</summary><div style="margin-top:8px;line-height:1.9">${esc(x.summary||'')}</div></details><div data-files="${esc(x.id)}" style="margin-top:10px">${x.paid?'جاري تحضير الملفات...':'<span class="muted">🔒 الملفات مقفولة لحد ما تسجّل الدفع.</span>'}</div></div>`).join(''):'<div class="card muted">مفيش طلبات لسه</div>');
-  V().querySelectorAll('[data-paid]').forEach(b=>{b.onclick=async()=>{await api({action:'consult_paid',id:b.getAttribute('data-paid'),paid:b.getAttribute('data-v')==='1'});render()}});
+  const AMT={eg:{normal:300,urgent:450},foreign:{normal:50,urgent:100}};
+  const MTH={paypal:'PayPal',remitly:'Remitly',orange:'أورنج كاش',instapay:'إنستاباي'};
+  const amt=x=>(x.aud==='eg'?((AMT.eg[x.tier]||AMT.eg.normal)+' جنيه'):(('$'+(AMT.foreign[x.tier]||AMT.foreign.normal)+' دولار')));
+  const H48=48*3600*1000;
+  V().innerHTML=`<h2>💬 طلبات الاستشارة (${it.length})</h2><p class="muted">كل طلب بكوده، والحساب اللي هيتحوّل منه، وموعده. الملفات مقفولة لحد ما تسجّل الدفع بنفسك.</p>`+
+    (it.length?it.map(x=>{const sub=x.submitted||x.at||0,dl=sub+H48,exp=!x.paid&&Date.now()>dl;
+      return `<div class="card" style="${exp?'opacity:.55':''}">
+      <div class="row" style="border:0;align-items:flex-start">
+        <div style="flex:1;min-width:240px">
+          <div style="font-size:1.25rem;font-weight:800;letter-spacing:.06em;color:#0f2a47" dir="ltr">${esc(x.ref||'')}</div>
+          <div style="margin:6px 0"><b>${esc(x.name)}</b> <span class="tag ${x.aud==='eg'?'ok':''}">${x.aud==='eg'?'مصري':'أجنبي'}</span> <span class="tag">${esc(String(x.lang||'ar').toUpperCase())}</span>${x.tier==='urgent'?' <span class="tag no">مستعجلة</span>':''}</div>
+          <div class="muted" dir="ltr">${esc(x.phone)} · ${esc(x.email||'')}</div>
+          <div style="margin-top:6px">طريقة الدفع: <b>${esc(MTH[x.method]||'-')}</b> · المبلغ: <b>${esc(amt(x))}</b></div>
+          <div>هيحوّل من: <b dir="ltr">${esc(x.payer||'—')}</b></div>
+          <div class="muted">اتقدّم: ${d(sub)} · آخر ميعاد: ${d(dl)}</div>
+          <div style="margin-top:6px">${x.paid?'<b style="color:#1a7f37">مدفوع</b> · '+d(x.paid_at)+(x.paid_by?' · سجّله: '+esc(x.paid_by):'')+(x.paid_ref?' · المرجع: '+esc(x.paid_ref):''):(exp?'<b style="color:#c0392b">منتهي — ٤٨ ساعة بدون دفع</b>':'<b style="color:#b8860b">لسه مدفعش</b>')}</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <button class="b g" data-paid="${esc(x.id)}" data-v="${x.paid?0:1}">${x.paid?'إرجاع لغير مدفوع':'تم الدفع'}</button>
+          <button class="del" data-cdel="${esc(x.id)}">حذف</button>
+        </div>
+      </div>
+      <details style="margin-top:8px"><summary>ملخص المشكلة (${(x.summary||'').length} حرف)</summary><div style="margin-top:8px;line-height:1.9">${esc(x.summary||'')}</div></details>
+      <div data-files="${esc(x.id)}" style="margin-top:10px">${x.paid?'جاري تحضير الملفات...':'<span class="muted">🔒 الملفات مقفولة لحد ما تسجّل الدفع.</span>'}</div></div>`;}).join(''):'<div class="card muted">مفيش طلبات لسه</div>');
+  V().querySelectorAll('[data-paid]').forEach(b=>{b.onclick=async()=>{
+    const on=b.getAttribute('data-v')==='1';
+    let note='';
+    if(on){const v=prompt('المرجع أو اسم المُحوِّل اللي شفته في التحويل (اختياري بس مفيد):','');if(v===null)return;note=v;}
+    await api({action:'consult_paid',id:b.getAttribute('data-paid'),paid:on,note:note});render()}});
   V().querySelectorAll('[data-cdel]').forEach(b=>{b.onclick=async()=>{if(!confirm('حذف الطلب وملفاته؟'))return;await api({action:'consult_del',id:b.getAttribute('data-cdel')});render()}});
   for(const x of it){ if(!x.paid) continue; const box=V().querySelector(`[data-files="${x.id}"]`); if(!box) continue;
     const l=await api({action:'consult_links',id:x.id}); const fs=l.files||[];

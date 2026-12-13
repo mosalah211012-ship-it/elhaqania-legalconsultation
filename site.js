@@ -154,6 +154,10 @@
     '.hq-pc-qr{max-width:190px;width:100%;border:1px solid #eee7d8;border-radius:12px;padding:8px;background:#fff}' +
     '.hq-bk-sep{height:1px;background:#eee7d8;margin:18px 0 16px}' +
     '#hqPayBk.hq-pay-box{border:0;padding:0;box-shadow:none;background:transparent}' +
+    '.hq-rm{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 2px}' +
+    '.hq-rm img{width:112px;height:112px;object-fit:contain;background:#fff;border:1px solid #eee7d8;border-radius:10px;padding:5px;display:block}' +
+    '.hq-rm div{font-size:.78rem;color:#6b7a8c;line-height:1.65;max-width:190px}' +
+    '@media(max-width:480px){.hq-rm{gap:10px}.hq-rm img{width:96px;height:96px}.hq-rm div{font-size:.74rem}}' +
     '.hq-aud{display:inline-flex;gap:4px;background:#f1ece1;border-radius:999px;padding:4px;margin:0 0 14px}' +
     '.hq-aud button{border:0;background:transparent;font-family:inherit;font-weight:700;font-size:.88rem;padding:7px 20px;border-radius:999px;color:#6b7a8c;cursor:pointer}' +
     '.hq-aud button.on{background:#0f2a47;color:#fff}' +
@@ -166,7 +170,9 @@
     // أزرار PayPal للاستشارة الأجنبية: العادية 50 دولار والمستعجلة 100 دولار (اتأكدنا منهم لايف).
     paypal: 'https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=NZ58WNL6JH77A&return=https://wa.me/201554797398',
     paypal_urgent: 'https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=LRPGJFH7KVCBQ&return=https://wa.me/201554797398',
-    remitly: '', remitly_qr: '',                      // الأجانب
+    // Remitly: نفس اللينك زرار وكود QR (الكود اللي المكتب بعته، وصورته في /img/remitly-qr.jpg).
+    remitly: 'https://www.remitly.com/pay/mohamedr3914',
+    remitly_qr: '/img/remitly-qr.jpg',                 // الأجانب
     orange: '', orange_qr: '', instapay: '', instapay_qr: ''   // المصريين
   };
 
@@ -201,6 +207,16 @@
     return h;
   }
   function pageAud() { return audOf(document.getElementById('hqPay')); }
+  // الكود ده نفس لينك Remitly، مش طريق تاني: الزرار بيفتح اللينك، والكود للّي فاتح من كمبيوتر.
+  function remitlyQr(L) {
+    if (!PAY_LINKS.remitly_qr) return '';
+    var ar = L === 'ar', fr = L === 'fr';
+    var lab = ar ? 'نفس لينك Remitly. لو بتفتح من كمبيوتر، امسح الكود ده.'
+      : fr ? 'Le même lien Remitly. Depuis un ordinateur, scannez ce code.'
+      : 'The same Remitly link. On a computer, scan this code.';
+    return '<div class="hq-rm"><a href="' + esc(PAY_LINKS.remitly) + '" target="_blank" rel="noopener">' +
+      '<img src="' + esc(PAY_LINKS.remitly_qr) + '" alt="Remitly"></a><div>' + esc(lab) + '</div></div>';
+  }
   function renderBook() {
     var L = lang(), ar = L === 'ar', T = payTxt(L, pageAud(), mode), h = '';
     h += '<button class="x" aria-label="' + esc(t('close')) + '">×</button>';
@@ -212,7 +228,8 @@
       h += payCtl('InstaPay', PAY_LINKS.instapay, PAY_LINKS.instapay_qr, 'ip');
     } else {
       h += payCtl('PayPal', (mode === 'urgent' ? PAY_LINKS.paypal_urgent : PAY_LINKS.paypal) || PAY_LINKS.paypal, '', 'pp');
-      h += payCtl('Remitly', PAY_LINKS.remitly, PAY_LINKS.remitly_qr, 'rm');
+      h += payCtl('Remitly', PAY_LINKS.remitly, '', 'rm');
+      h += remitlyQr(L);
     }
     h += '</div>';
     bk.querySelector('.box').innerHTML = h;

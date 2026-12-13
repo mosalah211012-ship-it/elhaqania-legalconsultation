@@ -1306,6 +1306,31 @@ header{padding:12px 5%!important;box-shadow:0 4px 12px rgba(0,0,0,.1)!important}
       </button>
     </div>
 
+    <!-- ✅ مقالات للأجانب: بتظهر هنا أي مقال معلَّم «للأجانب» في لوحة التحكم.
+         نفس المقال بيظهر في صفحة المقالات كمان، والنص واحد، مفيش نسختين. -->
+    <style>
+      .hq-art-section { background:#fff; }
+      .hq-art-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:24px; }
+      .hq-art { display:flex; flex-direction:column; background:#fff; border:2px solid #e3dccb; border-radius:18px; overflow:hidden; text-decoration:none; color:var(--dark); transition:all .3s; }
+      .hq-art:hover { border-color:var(--gold); transform:translateY(-6px); box-shadow:0 12px 30px rgba(15,42,71,.12); }
+      .hq-art img { width:100%; height:170px; object-fit:cover; display:block; }
+      .hq-art-b { padding:18px 20px 20px; display:flex; flex-direction:column; gap:8px; flex:1; }
+      .hq-art-d { color:var(--gold); font-size:.8rem; font-weight:700; }
+      .hq-art-b h3 { color:var(--dark); font-size:1.1rem; line-height:1.6; margin:0; }
+      .hq-art-b p { color:#5b6b7c; font-size:.93rem; line-height:1.8; margin:0; flex:1; }
+      .hq-art-l { color:var(--gold-dark); font-weight:700; font-size:.9rem; }
+      @media (max-width:768px) { .hq-art-grid { grid-template-columns:1fr; } }
+    </style>
+    <section class="hq-art-section" id="hqForeignArticles" style="display:none">
+      <div class="container" style="padding-top:0;padding-bottom:50px">
+        <div class="section-title" style="margin-bottom:30px">
+          <h2 data-ar="مقالات تهم الأجانب" data-en="Articles for International Clients" data-fr="Articles pour clients internationaux">مقالات تهم الأجانب</h2>
+          <p data-ar="شرح مبسط لأهم المسائل القانونية اللي بتقابل الأجانب في مصر" data-en="Plain explanations of the legal points foreigners in Egypt run into" data-fr="Des explications claires sur les questions juridiques que rencontrent les étrangers en Égypte">شرح مبسط لأهم المسائل القانونية اللي بتقابل الأجانب في مصر</p>
+        </div>
+        <div class="hq-art-grid" id="hqArtGrid"></div>
+      </div>
+    </section>
+
     <!-- Testimonials -->
     <div class="testimonials-section">
       <div class="section-title">
@@ -1736,6 +1761,42 @@ function buildPageShare(wrap, panel) {
 })();
 </script>
 
+<script>
+/* مقالات الأجانب: نفس المقالات اللي في صفحة المقالات، بس اللي معلَّم «للأجانب» بس. */
+(function () {
+  var box = document.getElementById('hqForeignArticles'), grid = document.getElementById('hqArtGrid');
+  if (!box || !grid) return;
+  var cache = null;
+  var READ = { ar: 'اقرأ المقال', en: 'Read the article', fr: "Lire l'article" };
+  function lang() { try { if (typeof currentLang !== 'undefined' && currentLang) return currentLang; } catch (e) {} try { return localStorage.getItem('siteLang') || 'ar'; } catch (e) { return 'ar'; } }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function plain(s) { return String(s || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function render() {
+    if (!cache) return;
+    var L = lang();
+    var items = cache.filter(function (a) { return String(a.audience || '') === 'foreign'; });
+    if (!items.length) { box.style.display = 'none'; return; }
+    box.style.display = '';
+    grid.setAttribute('dir', L === 'ar' ? 'rtl' : 'ltr');
+    grid.innerHTML = items.map(function (a) {
+      var t = L === 'ar' ? (a.title_ar || a.title_en || '') : L === 'en' ? (a.title_en || a.title_ar || '') : (a.title_fr || a.title_en || a.title_ar || '');
+      var c = L === 'ar' ? (a.content_ar || a.content_en || '') : L === 'en' ? (a.content_en || a.content_ar || '') : (a.content_fr || a.content_en || a.content_ar || '');
+      var d = plain(c); if (d.length > 150) d = d.slice(0, 150).replace(/\s+\S*$/, '') + '…';
+      t = plain(t).replace(/^\s*(Title|Titre)\s*:\s*/i, '').replace(/^\s*#+\s*/, '');
+      return '<a class="hq-art" href="/article-detail?id=' + encodeURIComponent(a.id) + '">' +
+        (a.image ? '<img src="' + esc(a.image) + '" alt="" loading="lazy">' : '') +
+        '<div class="hq-art-b"><div class="hq-art-d">' + esc(a.date || '') + '</div>' +
+        '<h3>' + esc(t) + '</h3><p>' + esc(d) + '</p>' +
+        '<span class="hq-art-l">' + esc(READ[L] || READ.en) + (L === 'ar' ? ' ←' : ' →') + '</span></div></a>';
+    }).join('');
+  }
+  fetch('/api/content?type=articles').then(function (r) { return r.json(); }).then(function (d) {
+    cache = (d || []).filter(function (a) { return a && a.status === 'active'; });
+    render();
+  }).catch(function () {});
+  document.addEventListener('hq:lang', render);
+})();
+</script>
 <script src="/engage.js" defer></script>
 <script src="/site.js" defer></script>
 </body>

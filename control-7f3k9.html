@@ -55,7 +55,7 @@ const API='/api/admin';
 let TOKEN=localStorage.getItem('hq_t')||'';
 let tab='stats', editing=null, cache={};
 const TYPES={
- articles:{label:'المقالات',fields:[['title_ar','العنوان (عربي)'],['title_en','العنوان (English)'],['title_fr','Titre (Français)'],['content_ar','المحتوى (عربي) يقبل HTML','ta'],['content_en','Content (English)','ta'],['content_fr','Contenu (Français)','ta'],['image','رابط الصورة'],['category','التصنيف'],['Tags','الكلمات المفتاحية'],['publish_at','تاريخ ووقت النشر','dt'],['status','الحالة','st']],title:'title_ar'},
+ articles:{label:'المقالات',fields:[['title_ar','العنوان (عربي)'],['title_en','العنوان (English)'],['title_fr','Titre (Français)'],['content_ar','المحتوى (عربي) يقبل HTML','ta'],['content_en','Content (English)','ta'],['content_fr','Contenu (Français)','ta'],['image','رابط الصورة'],['video','رابط فيديو يوتيوب (اختياري)'],['audience','الجمهور','au'],['category','التصنيف'],['Tags','الكلمات المفتاحية'],['publish_at','تاريخ ووقت النشر','dt'],['status','الحالة','st']],title:'title_ar'},
  library:{label:'المكتبة',fields:[['title_ar','العنوان (عربي)'],['title_en','Title'],['title_fr','Titre'],['author','المؤلف'],['description_ar','الوصف (عربي)','ta'],['description_en','Description','ta'],['description_fr','Description FR','ta'],['file_link','رابط الملف'],['category','التصنيف'],['status','الحالة','st']],title:'title_ar'},
  products:{label:'النماذج المدفوعة',fields:[['name_ar','الاسم (عربي)'],['name_en','Name'],['name_fr','Nom'],['price','السعر'],['short_desc_ar','وصف قصير (عربي)'],['short_desc_en','Short desc'],['short_desc_fr','Desc courte'],['full_desc_ar','وصف كامل (عربي)','ta'],['full_desc_en','Full desc','ta'],['full_desc_fr','Desc complète','ta'],['file_link','رابط الملف'],['status','الحالة','st']],title:'name_ar'},
  judgments:{label:'الأحكام',fields:[['title_ar','العنوان (عربي)'],['title_en','Title'],['title_fr','Titre'],['court','المحكمة'],['summary_ar','الملخص (عربي)','ta'],['summary_en','Summary','ta'],['summary_fr','Résumé','ta'],['file_link','رابط الملف'],['date','التاريخ'],['status','الحالة','st']],title:'title_ar'},
@@ -118,7 +118,7 @@ function renderStats(){
 async function renderList(type){
   const j=await api({action:'list',type});const T=TYPES[type];
   $('#view').innerHTML=`<div class="card"><div class="row" style="border:0"><b>${T.label} (${j.items.length})</b><button class="b g" id="new">➕ جديد</button></div>
-  ${j.items.map(it=>`<div class="row"><div><b>${esc(it[T.title]||it.title_en||'(بدون عنوان)')}</b><div class="muted">${type==='articles'?esc(it.date||'')+' · ❤ '+(it.likes||0)+' · ':''}<span class="tag ${it.status==='draft'?'wait':'ok'}">${it.status==='draft'?'مسودة':(type==='articles'&&Date.parse(it.publish_at)>Date.now()?'مجدول':'منشور')}</span></div></div>
+  ${j.items.map(it=>`<div class="row"><div><b>${esc(it[T.title]||it.title_en||'(بدون عنوان)')}</b><div class="muted">${type==='articles'?esc(it.date||'')+' · ❤ '+(it.likes||0)+' · ':''}<span class="tag ${it.status==='draft'?'wait':'ok'}">${it.status==='draft'?'مسودة':(type==='articles'&&Date.parse(it.publish_at)>Date.now()?'مجدول':'منشور')}</span>${type==='articles'&&it.audience==='foreign'?' <span class="tag wait">للأجانب</span>':''}</div></div>
   <div><button class="b o" data-e="${esc(it.id)}">تعديل</button> <button class="b r" data-d="${esc(it.id)}">حذف</button></div></div>`).join('')||'<p class="muted">فاضي</p>'}</div>`;
   cache.items=j.items;
   $('#new').onclick=()=>{editing={};render()};
@@ -133,6 +133,7 @@ function renderForm(type){
     const v=it[k]==null?'':it[k];
     if(t==='ta')return `<label>${l}</label><textarea data-k="${k}">${esc(v)}</textarea>`;
     if(t==='st')return `<label>${l}</label><select data-k="${k}"><option value="active" ${v!=='draft'?'selected':''}>منشور</option><option value="draft" ${v==='draft'?'selected':''}>مسودة (مخفي)</option></select>`;
+    if(t==='au')return `<label>${l}</label><select data-k="${k}"><option value="" ${v!=='foreign'?'selected':''}>عام (يظهر في صفحة المقالات)</option><option value="foreign" ${v==='foreign'?'selected':''}>للأجانب (يظهر في صفحة المقالات وصفحة الأجانب)</option></select>`;
     if(t==='dt')return `<label>${l} (لو في المستقبل، المقال يظهر في الميعاد ده)</label><input type="datetime-local" data-k="${k}" value="${def}">`;
     if(['image','file_link','Link'].includes(k))return `<label>${l} (الصق رابط أو ارفع ملف)</label><div style="display:flex;gap:6px"><input data-k="${k}" value="${esc(v)}" style="flex:1"><button type="button" class="b o" data-up="${k}">⬆ رفع ملف</button></div><small class="muted" data-upmsg="${k}"></small>`;
     return `<label>${l}</label><input data-k="${k}" value="${esc(v)}">`}).join('')+

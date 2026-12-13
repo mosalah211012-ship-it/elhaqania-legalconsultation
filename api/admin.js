@@ -162,6 +162,8 @@ module.exports = async function handler(req, res) {
         if (!it.publish_at || isNaN(t)) it.publish_at = new Date().toISOString();
         it.date = L.fmtDate(it.publish_at);
         if (!it.status) it.status = 'active';
+        it.audience = String(it.audience || '') === 'foreign' ? 'foreign' : '';
+        it.video = String(it.video || '').slice(0, 300);
       }
       if (EDITABLE.includes(type) && !it.status) it.status = 'active';
       await L.cmd('HSET', 'd:' + type, it.id, JSON.stringify(it));

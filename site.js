@@ -548,7 +548,7 @@
     window.setLang = function (l) { orig.apply(this, arguments); try { localStorage.setItem('hq_lang_set', '1'); } catch (e) {} afterLang(); };
     window.setLang.__hq = 1;
   }
-  function afterLang() { renderCerts(); fixFooter(); renderAllPay(); if (bk && bk.classList.contains('on')) renderBook(); var a = document.querySelector('body>.hq-adm'); if (a) a.textContent = '⚙ ' + t('admin'); }
+  function afterLang() { renderCerts(); fixFooter(); renderAllPay(); if (bk && bk.classList.contains('on')) renderBook(); var a = document.querySelector('body>.hq-adm'); if (a) a.textContent = '⚙ ' + t('admin'); try { document.dispatchEvent(new CustomEvent('hq:lang', { detail: { lang: lang() } })); } catch (e) {} }
 
   // ---------- account avatar (students, all pages) ----------
   var ACC_KEY = 'sb-vjzhmbdkrsanzmedremg-auth-token';

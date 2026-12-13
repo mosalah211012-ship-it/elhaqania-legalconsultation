@@ -74,10 +74,10 @@ function extraHead(a, url) {
     };
     out += '<script type="application/ld+json">' + JSON.stringify(ld) + '</script>\n';
   }
-  const vid = VIDEOS[String(a.id)];
+  const vid = vidOf(a);
   const arts = {
     '@context': 'https://schema.org', '@type': 'Article',
-    headline: plain(String(a.title_ar || ''), 110), inLanguage: 'ar',
+    headline: plain(String(isForeign(a) ? (a.title_en || a.title_ar) : (a.title_ar || a.title_en) || ''), 110), inLanguage: isForeign(a) ? 'en' : 'ar',
     datePublished: a.publish_at || a.date || '', url,
     author: { '@type': 'Person', name: 'محمد صلاح' },
     publisher: { '@type': 'Organization', name: 'الحقانية للاستشارات القانونية والأبحاث العلمية' }
@@ -86,23 +86,38 @@ function extraHead(a, url) {
   out += '<script type="application/ld+json">' + JSON.stringify(arts) + '</script>\n';
   return out;
 }
+function vidOf(a) {
+  const raw = String((a && a.video) || '').trim();
+  const m = raw.match(/([A-Za-z0-9_-]{11})/);
+  if (m) return m[1];
+  return VIDEOS[String((a && a.id) || '')] || '';
+}
+const isForeign = a => String((a && a.audience) || '') === 'foreign';
+
+// البلوك اللي تحت المقال: الفيديو (لو موجود) + دعوة للاستشارة.
+// النص بيتغيّر مع لغة الصفحة عن طريق data-ar/data-en/data-fr، والمقال الأجنبي بياخد صياغة إنجليزي.
 async function bodyExtra(a, url) {
-  const vid = VIDEOS[String(a.id)];
-  const wa = 'https://wa.me/201554797398?text=' + encodeURIComponent('عايز أستشير بخصوص: ' + plain(String(a.title_ar || ''), 80));
-  let h = '<section style="max-width:900px;margin:26px auto;padding:0 16px;font-family:Cairo,Tahoma,sans-serif" dir="rtl">';
+  const vid = vidOf(a);
+  const foreign = isForeign(a);
+  const name = plain(String(foreign ? (a.title_en || a.title_ar) : (a.title_ar || a.title_en) || ''), 80);
+  const wa = 'https://wa.me/201554797398?text=' + encodeURIComponent((foreign ? 'I would like a consultation about: ' : 'عايز أستشير بخصوص: ') + name);
+  const tr = (ar, en, fr) => ' data-ar="' + esc(ar) + '" data-en="' + esc(en) + '" data-fr="' + esc(fr) + '"';
+  const T = foreign
+    ? { vh: 'Video on the same topic', vs: 'A short explainer on the same point.', ch: 'Need advice on the same point?', cb: 'Message us on WhatsApp and the office will reply with the appointment and the consultation fee.', bt: 'Request a consultation on WhatsApp', nt: 'This content is general information, not a substitute for legal advice on a specific case.' }
+    : { vh: 'فيديو على نفس الموضوع', vs: 'شرح مختصر لنفس النقطة على قناة الحقانية.', ch: 'محتاج استشارة في نفس الموضوع؟', cb: 'ابعتلنا على واتساب، والمكتب يرد عليك بموعد وتكلفة الاستشارة.', bt: 'اطلب استشارة على واتساب', nt: 'المحتوى ده شرح عام ومش بديل عن رأي قانوني في واقعة معينة.' };
+  let h = '<section style="max-width:900px;margin:26px auto;padding:0 16px;font-family:Cairo,Tahoma,sans-serif">';
   if (vid) {
-    const titles = await videoTitles();
-    const label = titles[vid] || plain(String(a.title_ar || ''), 70) || 'الفيديو المتعلق بالمقال';
+    const label = foreign ? name : ((await videoTitles())[vid] || name || '');
     h += '<div style="background:#fff;border:1px solid #e3dccb;border-radius:14px;padding:12px 18px;margin-bottom:14px">' +
-      '<div style="font-weight:700;color:#0f2a47;font-size:.95rem">فيديو على نفس الموضوع</div>' +
-      '<div style="color:#6b7a8c;font-size:.8rem;margin:3px 0 7px">شرح مختصر لنفس النقطة على قناة الحقانية.</div>' +
+      '<div style="font-weight:700;color:#0f2a47;font-size:.95rem"' + tr('فيديو على نفس الموضوع', 'Video on the same topic', 'Vidéo sur le même sujet') + '>' + T.vh + '</div>' +
+      '<div style="color:#6b7a8c;font-size:.8rem;margin:3px 0 7px"' + tr('شرح مختصر لنفس النقطة على قناة الحقانية.', 'A short explainer on the same point.', 'Une courte explication sur le même point.') + '>' + T.vs + '</div>' +
       '<a href="https://www.youtube.com/watch?v=' + encodeURIComponent(vid) + '" target="_blank" rel="noopener" style="color:#0f2a47;font-weight:700;text-decoration:none">▶ ' + esc(label) + '</a></div>';
   }
   h += '<div style="background:#0f2a47;color:#fff;border-radius:14px;padding:18px 20px">' +
-    '<b style="font-size:1.05rem">محتاج استشارة في نفس الموضوع؟</b>' +
-    '<p style="margin:8px 0 14px;color:#dfe7ef">ابعتلنا على واتساب، والمكتب يرد عليك بموعد وتكلفة الاستشارة.</p>' +
-    '<a href="' + wa + '" target="_blank" rel="noopener" style="display:inline-block;background:#25d366;color:#fff;text-decoration:none;font-weight:700;padding:11px 24px;border-radius:24px">اطلب استشارة على واتساب</a></div>' +
-    '<p style="color:#6b7a8c;font-size:.85rem;margin:12px 0 0">المحتوى ده شرح عام ومش بديل عن رأي قانوني في واقعة معينة.</p></section>';
+    '<b style="font-size:1.05rem"' + tr('محتاج استشارة في نفس الموضوع؟', 'Need advice on the same point?', "Besoin d'un avis sur le même point ?") + '>' + T.ch + '</b>' +
+    '<p style="margin:8px 0 14px;color:#dfe7ef"' + tr('ابعتلنا على واتساب، والمكتب يرد عليك بموعد وتكلفة الاستشارة.', 'Message us on WhatsApp and the office will reply with the appointment and the consultation fee.', 'Écrivez-nous sur WhatsApp : le cabinet vous répondra avec le rendez-vous et les honoraires.') + '>' + T.cb + '</p>' +
+    '<a href="' + wa + '" target="_blank" rel="noopener" style="display:inline-block;background:#25d366;color:#fff;text-decoration:none;font-weight:700;padding:11px 24px;border-radius:24px"' + tr('اطلب استشارة على واتساب', 'Request a consultation on WhatsApp', 'Demander une consultation sur WhatsApp') + '>' + T.bt + '</a></div>' +
+    '<p style="color:#6b7a8c;font-size:.85rem;margin:12px 0 0"' + tr('المحتوى ده شرح عام ومش بديل عن رأي قانوني في واقعة معينة.', 'This content is general information, not a substitute for legal advice on a specific case.', "Ce contenu est une information générale et ne remplace pas un avis juridique sur un cas précis.") + '>' + T.nt + '</p></section>';
   return h;
 }
 

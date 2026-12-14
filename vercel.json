@@ -80,5 +80,12 @@
       "path": "/api/cron",
       "schedule": "0 4 * * *"
     }
+  ],
+  "redirects": [
+    {
+      "source": "/en",
+      "destination": "/foreigners-services",
+      "permanent": true
+    }
   ]
 }

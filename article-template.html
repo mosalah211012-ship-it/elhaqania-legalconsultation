@@ -193,6 +193,23 @@ function setLang(lang, keepStored) {
     const txt = el.getAttribute('data-'+lang);
     if(txt) el.innerText = txt;
   });
+  // نص المقال نفسه لازم يتغير مع اللغة، مش الواجهة بس، ومن غير ما الزائر يعمل ريفريش
+  if (currentArticleData && currentArticleData.id) {
+    const a = currentArticleData;
+    const clean = x => String(x || '').replace(/^\s*(Title|Titre)\s*:\s*/i, '').replace(/^\s*#+\s*/, '');
+    const pick = (ar, en, fr, fb) => lang === 'ar' ? (ar || fb) : lang === 'en' ? (en || fb) : (fr || fb);
+    const t = clean(pick(a.title_ar, a.title_en, a.title_fr, a.title));
+    const c = pick(a.content_ar, a.content_en, a.content_fr, a.content);
+    const h1 = document.querySelector('.article-title');
+    if (h1 && t) h1.textContent = t;
+    const body = document.querySelector('.article-body');
+    if (body && c) body.innerHTML = c;
+    if (t) {
+      try { updateMetaTags(t, String(c || '').replace(/<[^>]*>/g, ' '), a.image || ''); } catch (e) {}
+      const sw = document.getElementById('articleShareWrap');
+      if (sw) sw.dataset.title = t;
+    }
+  }
 }
 
 // ✅ تحميل المقال وتحديث الميتا تايجز

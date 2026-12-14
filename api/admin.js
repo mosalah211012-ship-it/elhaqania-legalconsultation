@@ -445,7 +445,7 @@ module.exports = async function handler(req, res) {
     }
     if (action === 'stats2') {
       const [st, orders, posts, qs, reps] = await Promise.all([L.getAll('students'), L.getAll('orders'), L.getAll('posts'), L.getAll('questions'), L.getAll('reports')]);
-      return L.send(res, 200, { students: st.length, banned: st.filter(x => x.banned).length, orders_pending: orders.filter(o => o.status === 'provisional').length, orders_approved: orders.filter(o => o.status === 'approved' && !o.free).length, posts: posts.length, questions_open: qs.filter(q => !q.answer).length, reports_open: reps.filter(r => r.status === 'open').length });
+      return L.send(res, 200, { students: st.length, banned: st.filter(x => x.banned).length, orders_pending: orders.filter(o => o.status === 'provisional').length, orders_approved: orders.filter(o => o.status === 'approved' && !o.free).length, posts: posts.length, questions_open: qs.filter(q => !q.answer && String(q.source || '') !== 'bot').length, reports_open: reps.filter(r => r.status === 'open').length });
     }
 
     if (action === 'import_legacy') {

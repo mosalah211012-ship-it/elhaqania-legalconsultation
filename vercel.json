@@ -2,6 +2,14 @@
   "cleanUrls": true,
   "rewrites": [
     {
+      "source": "/subject",
+      "destination": "/api/pages?p=subject"
+    },
+    {
+      "source": "/articles",
+      "destination": "/api/pages?p=articles"
+    },
+    {
       "source": "/article-detail",
       "destination": "/api/article"
     },

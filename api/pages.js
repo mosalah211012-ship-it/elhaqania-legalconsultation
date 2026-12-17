@@ -1,0 +1,86 @@
+const fs = require('fs');
+const path = require('path');
+const L = require('../lib/_lib');
+
+// صفحات بتتولد على السيرفر بلينكات <a href> حقيقية، عشان محركات البحث تلاقي
+// المقالات والمواد من غير ما تشغّل جافاسكريبت. الشكل نفسه: بنقرا ملف الصفحة
+// الأصلي ونحط المحتوى مكان عنصر التحميل، فالستايل والهيدر والفوتر زي ما هما.
+
+const SITE = 'https://elhaqania-legalconsultation.vercel.app';
+
+function readFile(name) {
+  const cands = [path.join(process.cwd(), name), path.join(__dirname, '..', name)];
+  for (const p of cands) { try { return fs.readFileSync(p, 'utf8'); } catch (e) {} }
+  throw new Error('missing ' + name);
+}
+const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const clean = t => String(t || '').replace(/^\s*(Title|Titre)\s*:\s*/i, '').replace(/^\s*#+\s*/, '');
+function plain(s, n) {
+  const t = String(s || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+  return t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : t;
+}
+
+async function articlesPage() {
+  let html = readFile('articles-app.html');
+  let items = [];
+  try {
+    items = (await L.getAll('articles')).filter(a => L.isPublished(a, Date.now()));
+  } catch (e) { items = []; }
+  items.sort((a, b) => new Date(b.publish_at || b.date || 0) - new Date(a.publish_at || a.date || 0));
+  const cards = items.map(a => {
+    const id = encodeURIComponent(String(a.id));
+    const title = esc(clean(a.title_ar || a.title || ''));
+    const short = esc(plain(a.content_ar || a.content || '', 150));
+    const img = /^https:\/\//.test(String(a.image || '')) ? '<img src="' + esc(a.image) + '" alt="" loading="lazy" style="width:100%;height:170px;object-fit:cover;border-radius:10px;margin-bottom:12px;">' : '';
+    const date = esc(a.date || '');
+    const foreign = String(a.audience || '') === 'foreign' ? ' · <span style="background:#0f2a47;color:#fff;border-radius:20px;padding:2px 9px;font-size:.72rem;vertical-align:middle">للأجانب</span>' : '';
+    return '<a class="article-card" href="/article-detail?id=' + id + '" style="display:block;text-decoration:none;color:inherit">' +
+      img + '<div class="article-date">📅 ' + date + foreign + '</div>' +
+      '<h3>' + title + '</h3><p>' + short + '</p>' +
+      '<span class="read-more">اقرأ المزيد <i class="fas fa-arrow-left"></i></span></a>';
+  }).join('\n');
+  html = html.replace(/<div class="articles-grid" id="articlesGrid">[\s\S]*?<\/div>\s*<\/div>/,
+    '<div class="articles-grid" id="articlesGrid" data-ssr="1">' + (cards || '<p style="text-align:center;color:#666;padding:40px;">لا توجد مقالات حالياً</p>') + '</div></div>');
+  return html;
+}
+
+async function subjectPage(id) {
+  let html = readFile('subject-app.html');
+  let subs = [];
+  try { const j = await (await fetch(SITE + '/api/corner')).json(); subs = (j && j.subjects) || []; } catch (e) { subs = []; }
+  const s = subs.find(x => String(x.id) === String(id));
+  if (!s) return { html: html, status: 404 };
+  const name = String(s.name || '');
+  const blurb = plain(s.blurb || '', 200);
+  const yearName = ['', 'الأولى', 'التانية', 'التالتة', 'الرابعة'][+s.year] || '';
+  const title = name + ' — الفرقة ' + yearName + ' | ركن الطلبة - الحقانية';
+  const canonical = SITE + '/subject?id=' + encodeURIComponent(s.id);
+  html = html.replace(/<title[^>]*>[\s\S]*?<\/title>/, '<title>' + esc(title) + '</title>');
+  html = html.replace(/<meta name="description"[^>]*>/, '<meta name="description" content="' + esc(blurb || name) + '">');
+  html = html.replace(/<link rel="canonical"[^>]*>/, '<link rel="canonical" href="' + canonical + '">');
+  // بلوك نصي حقيقي في الـHTML تحت الهيدر مباشرة، وجافاسكريبت الصفحة بيكمّل المحاضرات فوقه
+  const block = '<section id="hqSubjectSeo" style="max-width:900px;margin:24px auto 0;padding:0 5%;font-family:Cairo,Tahoma,sans-serif">' +
+    '<h1 style="color:#0f2a47;font-size:1.6rem;margin-bottom:10px">' + esc(name) + '</h1>' +
+    '<p style="color:#4b5b6b;line-height:1.9">' + esc(s.blurb || '') + '</p>' +
+    '<p style="color:#6b7a8c;font-size:.9rem">الفرقة ' + esc(yearName) + (s.term ? ' · الترم ' + esc(String(s.term)) : '') + '</p></section>';
+  html = html.replace('</body>', block + '\n</body>');
+  return { html: html, status: 200 };
+}
+
+module.exports = async function handler(req, res) {
+  const p = String((req.query && req.query.p) || 'articles');
+  try {
+    let out;
+    if (p === 'articles') out = { html: await articlesPage(), status: 200 };
+    else if (p === 'subject') out = await subjectPage(String((req.query && req.query.id) || ''));
+    else out = { html: 'not found', status: 404 };
+    res.statusCode = out.status;
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, s-maxage=600, stale-while-revalidate=1800');
+    res.end(out.html);
+  } catch (e) {
+    res.statusCode = 500;
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.end('error');
+  }
+};

@@ -267,6 +267,7 @@ document.addEventListener('DOMContentLoaded', function() {
 const cleanTitle = t => String(t || '').replace(/^\s*(Title|Titre)\s*:\s*/i, '').replace(/^\s*#+\s*/, '');
 async function loadArticles() {
   const grid = document.getElementById('articlesGrid');
+  if (grid && grid.dataset.ssr === '1') return; // المحتوى جاي من السيرفر بلينكات حقيقية
   grid.innerHTML = '<div style="text-align:center; padding:40px; color:var(--gold);">' + (currentLang === 'ar' ? 'جاري التحميل...' : currentLang === 'en' ? 'Loading...' : 'Chargement...') + '</div>';
   try {
     const response = await fetch(`${API_URL}?action=get_data&sheet=articles`);

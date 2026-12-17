@@ -8,9 +8,13 @@ const L = require('../lib/_lib');
 
 const SITE = 'https://elhaqania-legalconsultation.vercel.app';
 
-function readFile(name) {
+// الملفات الثابتة مش دايمًا بتتحط في باكدج الفانكشن، فلو مش لاقيناها على الديسك
+// بنجيبها من نفس الدومين عبر HTTP. كده الصفحة ما تقعش لو الباكدج ناقص.
+async function readFile(name) {
   const cands = [path.join(process.cwd(), name), path.join(__dirname, '..', name)];
   for (const p of cands) { try { return fs.readFileSync(p, 'utf8'); } catch (e) {} }
+  const r = await fetch(SITE + '/' + name);
+  if (r && r.ok) return await r.text();
   throw new Error('missing ' + name);
 }
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -21,7 +25,7 @@ function plain(s, n) {
 }
 
 async function articlesPage() {
-  let html = readFile('articles-app.html');
+  let html = await readFile('articles-app.html');
   let items = [];
   try {
     items = (await L.getAll('articles')).filter(a => L.isPublished(a, Date.now()));
@@ -39,13 +43,16 @@ async function articlesPage() {
       '<h3>' + title + '</h3><p>' + short + '</p>' +
       '<span class="read-more">اقرأ المزيد <i class="fas fa-arrow-left"></i></span></a>';
   }).join('\n');
-  html = html.replace(/<div class="articles-grid" id="articlesGrid">[\s\S]*?<\/div>\s*<\/div>/,
-    '<div class="articles-grid" id="articlesGrid" data-ssr="1">' + (cards || '<p style="text-align:center;color:#666;padding:40px;">لا توجد مقالات حالياً</p>') + '</div></div>');
+  const gridHtml = '<div class="articles-grid" id="articlesGrid" data-ssr="1">' +
+    (cards || '<p style="text-align:center;color:#666;padding:40px;">لا توجد مقالات حالياً</p>') + '</div>';
+  if (/id="articlesGrid"/.test(html)) {
+    html = html.replace(/<div class="articles-grid" id="articlesGrid">[\s\S]*?<\/div>\s*(?=<\/div>)/, gridHtml);
+  }
   return html;
 }
 
 async function subjectPage(id) {
-  let html = readFile('subject-app.html');
+  let html = await readFile('subject-app.html');
   let subs = [];
   try { const j = await (await fetch(SITE + '/api/corner')).json(); subs = (j && j.subjects) || []; } catch (e) { subs = []; }
   const s = subs.find(x => String(x.id) === String(id));
@@ -57,7 +64,11 @@ async function subjectPage(id) {
   const canonical = SITE + '/subject?id=' + encodeURIComponent(s.id);
   html = html.replace(/<title[^>]*>[\s\S]*?<\/title>/, '<title>' + esc(title) + '</title>');
   html = html.replace(/<meta name="description"[^>]*>/, '<meta name="description" content="' + esc(blurb || name) + '">');
-  html = html.replace(/<link rel="canonical"[^>]*>/, '<link rel="canonical" href="' + canonical + '">');
+  if (/rel="canonical"/.test(html)) {
+    html = html.replace(/<link rel="canonical"[^>]*>/, '<link rel="canonical" href="' + canonical + '">');
+  } else {
+    html = html.replace('</head>', '<link rel="canonical" href="' + canonical + '">\n</head>');
+  }
   // بلوك نصي حقيقي في الـHTML تحت الهيدر مباشرة، وجافاسكريبت الصفحة بيكمّل المحاضرات فوقه
   const block = '<section id="hqSubjectSeo" style="max-width:900px;margin:24px auto 0;padding:0 5%;font-family:Cairo,Tahoma,sans-serif">' +
     '<h1 style="color:#0f2a47;font-size:1.6rem;margin-bottom:10px">' + esc(name) + '</h1>' +

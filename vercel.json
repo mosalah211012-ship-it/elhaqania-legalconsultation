@@ -81,6 +81,9 @@
     "api/notes.js": {
       "includeFiles": "assets-fonts/NotoNaskhArabic-Regular.ttf,assets-fonts/NotoNaskhArabic-Bold.ttf,assets-fonts/Cairo-Regular.ttf,assets-fonts/Cairo-Bold.ttf",
       "maxDuration": 30
+    },
+    "api/pages.js": {
+      "includeFiles": "articles-app.html,subject-app.html"
     }
   },
   "crons": [

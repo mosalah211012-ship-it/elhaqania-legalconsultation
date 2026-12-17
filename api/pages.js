@@ -43,10 +43,13 @@ async function articlesPage() {
       '<h3>' + title + '</h3><p>' + short + '</p>' +
       '<span class="read-more">اقرأ المزيد <i class="fas fa-arrow-left"></i></span></a>';
   }).join('\n');
-  const gridHtml = '<div class="articles-grid" id="articlesGrid" data-ssr="1">' +
-    (cards || '<p style="text-align:center;color:#666;padding:40px;">لا توجد مقالات حالياً</p>') + '</div>';
-  if (/id="articlesGrid"/.test(html)) {
-    html = html.replace(/<div class="articles-grid" id="articlesGrid">[\s\S]*?<\/div>\s*(?=<\/div>)/, gridHtml);
+  const gridInner = cards || '<p style="text-align:center;color:#666;padding:40px;">لا توجد مقالات حالياً</p>';
+  if (html.indexOf('id="articlesGrid"') !== -1) {
+    // بنحط الكروت جوه الشبكة زي ما هي ونشيل بلوك "جاري التحميل"، من غير ما نلمس
+    // أي div تاني عشان هيكل الصفحة يفضل زي ما هو بالظبط.
+    html = html.replace('<div class="articles-grid" id="articlesGrid">',
+      '<div class="articles-grid" id="articlesGrid" data-ssr="1">' + gridInner);
+    html = html.replace(/\s*<div class="loading"[\s\S]*?<\/div>/, '');
   }
   return html;
 }

@@ -1,6 +1,0 @@
-# أي لينك قديم للصفحات الداخلية يروح للنسخة الجديدة على Vercel بتحويل دائم
-[[redirects]]
-  from = "/*"
-  to = "https://elhaqania-legalconsultation.vercel.app/:splat"
-  status = 301
-  force = true

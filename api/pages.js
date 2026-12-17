@@ -72,12 +72,13 @@ async function subjectPage(id) {
   } else {
     html = html.replace('</head>', '<link rel="canonical" href="' + canonical + '">\n</head>');
   }
-  // بلوك نصي حقيقي في الـHTML تحت الهيدر مباشرة، وجافاسكريبت الصفحة بيكمّل المحاضرات فوقه
-  const block = '<section id="hqSubjectSeo" style="max-width:900px;margin:24px auto 0;padding:0 5%;font-family:Cairo,Tahoma,sans-serif">' +
-    '<h1 style="color:#0f2a47;font-size:1.6rem;margin-bottom:10px">' + esc(name) + '</h1>' +
-    '<p style="color:#4b5b6b;line-height:1.9">' + esc(s.blurb || '') + '</p>' +
-    '<p style="color:#6b7a8c;font-size:.9rem">الفرقة ' + esc(yearName) + (s.term ? ' · الترم ' + esc(String(s.term)) : '') + '</p></section>';
-  html = html.replace('</body>', block + '\n</body>');
+  // بنحط اسم المادة والوصف في نفس عناصر الصفحة اللي الجافاسكريبت بيملاها،
+  // فالمحتوى بيبقى موجود في الـHTML من غير أي بلوك زيادة أو تكرار في الشكل.
+  const nameEsc = esc(name);
+  const blurbEsc = esc(s.blurb || '');
+  html = html.replace(/(<h1[^>]*id="sName"[^>]*>)[\s\S]*?(<\/h1>)/, '$1' + nameEsc + '$2');
+  html = html.replace(/(<h2[^>]*id="sTitle"[^>]*>)[\s\S]*?(<\/h2>)/, '$1' + nameEsc + '$2');
+  html = html.replace(/(<p[^>]*id="sBlurb"[^>]*>)[\s\S]*?(<\/p>)/, '$1' + blurbEsc + '$2');
   return { html: html, status: 200 };
 }
 

@@ -151,6 +151,18 @@ module.exports = async function handler(req, res) {
       // البلوك بيتحط تحت المقال على طول (قبل زر المشاركة)، مش آخر الصفحة،
       // عشان الزائر يشوف الفيديو من غير ما ينزل لآخر حاجة.
       html = html.replace('<div class="share-page" id="shareSection"', (await bodyExtra(a, url)) + '<div class="share-page" id="shareSection"');
+      // نص المقال نفسه في HTML الصفحة، مش بيتحمل بالجافاسكريبت: جوجل والزائر
+      // اللي الجافاسكريبت عنده مقفول بيشوفوا المقال كامل من أول طلب.
+      // لو المحتوى HTML (المقالات الجديدة) بنحطه زي ما هو، ولو نص عادي بنعمله
+      // escape والستايل white-space:pre-wrap بيتصرف في السطور.
+      const rawBody = String((foreign ? (a.content_en || a.content_ar) : (a.content_ar || a.content_en)) || '');
+      const bodyHtml = /<(p|h[1-6]|ul|ol|div|br|strong|em|blockquote)\b/i.test(rawBody) ? rawBody : esc(rawBody);
+      const artDate = String(a.date || '').trim();
+      const ssr = '<div class="article-header"><h1 class="article-title">' + esc(title) + '</h1>' +
+        (artDate ? '<div class="article-date"><i class="fas fa-calendar-alt"></i> <span>' + esc(artDate) + '</span></div>' : '') +
+        '</div><div class="article-body">' + bodyHtml + '</div>';
+      html = html.replace('<div class="article-content" id="articleContainer">', '<div class="article-content" id="articleContainer">' + ssr);
+      html = html.replace('<div class="loading">جاري التحميل...</div>', '');
       if (foreign) {
         html = html.replace('<html lang="ar" dir="rtl" id="mainHtml">', '<html lang="en" dir="ltr" id="mainHtml">');
         html = html.replace('<meta property="og:locale" content="ar_AR"', '<meta property="og:locale" content="en_US"');

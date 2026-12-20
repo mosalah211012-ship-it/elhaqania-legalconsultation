@@ -13,7 +13,10 @@ const SITE = 'https://elhaqania-legalconsultation.vercel.app';
 async function readFile(name) {
   const cands = [path.join(process.cwd(), name), path.join(__dirname, '..', name)];
   for (const p of cands) { try { return fs.readFileSync(p, 'utf8'); } catch (e) {} }
-  const r = await fetch(SITE + '/' + name);
+  // نقرا من نفس النشر اللي شغال (preview ولا production)، مش من الدومين الأساسي،
+  // عشان البريفيو يعرض ملفاته هو مش ملفات الإنتاج.
+  const self = process.env.VERCEL_URL ? 'https://' + process.env.VERCEL_URL : SITE;
+  const r = await fetch(self + '/' + name);
   if (r && r.ok) return await r.text();
   throw new Error('missing ' + name);
 }

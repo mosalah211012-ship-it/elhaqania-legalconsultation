@@ -85,41 +85,11 @@ async function subjectPage(id) {
   return { html: html, status: 200 };
 }
 
-// صفحة ركن الطلبة: بنحط قايمة HTML حقيقية لكل مواد الركن قبل الفوتر، عشان
-// محركات البحث توصل لصفحات المواد من غير ما تشغّل جافاسكريبت. القايمة ظاهرة
-// للزائر كمان (قسم «كل مواد الركن») مش مخفية.
-async function studentsPage() {
-  let html = await readFile('students.html');
-  try {
-    const self = process.env.VERCEL_URL ? 'https://' + process.env.VERCEL_URL : SITE;
-    const j = await (await fetch(self + '/api/corner')).json();
-    const subs = (j && j.subjects) || [];
-    if (!subs.length) return html;
-    const years = { 1: 'الفرقة الأولى', 2: 'الفرقة التانية', 3: 'الفرقة التالتة', 4: 'الفرقة الرابعة' };
-    const groups = {};
-    subs.forEach(s => { const y = +s.year || 0; (groups[y] = groups[y] || []).push(s); });
-    let inner = '';
-    Object.keys(groups).sort((a, b) => a - b).forEach(y => {
-      inner += '<h3 style="color:#0f2a47;margin:18px 0 8px;font-size:1.05rem">' + esc(years[y] || 'مواد الركن') + '</h3><ul style="list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px">';
-      groups[y].forEach(s => {
-        inner += '<li><a href="/subject?id=' + encodeURIComponent(String(s.id)) + '" style="display:block;padding:9px 12px;border:1px solid #e3dccb;border-radius:10px;color:#0f2a47;text-decoration:none;font-size:.95rem">' + esc(String(s.name || s.id)) + '</a></li>';
-      });
-      inner += '</ul>';
-    });
-    const block = '<section id="hqAllSubjects" style="max-width:1100px;margin:36px auto;padding:0 5%;font-family:Cairo,Tahoma,sans-serif">' +
-      '<h2 style="color:#0f2a47;font-size:1.3rem;margin-bottom:6px">كل مواد الركن</h2>' +
-      '<p style="color:#6b7a8c;font-size:.92rem;margin:0 0 6px">اختار المادة على طول من غير ما تدور في الفرق.</p>' + inner + '</section>';
-    html = html.replace('<footer>', block + '\n<footer>');
-  } catch (e) { /* لو حصل أي خطأ، الصفحة تفضل زي ما هي */ }
-  return html;
-}
-
 module.exports = async function handler(req, res) {
   const p = String((req.query && req.query.p) || 'articles');
   try {
     let out;
     if (p === 'articles') out = { html: await articlesPage(), status: 200 };
-    else if (p === 'students') out = { html: await studentsPage(), status: 200 };
     else if (p === 'subject') out = await subjectPage(String((req.query && req.query.id) || ''));
     else out = { html: 'not found', status: 404 };
     res.statusCode = out.status;

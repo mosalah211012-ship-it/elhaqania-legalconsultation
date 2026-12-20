@@ -2,10 +2,6 @@
   "cleanUrls": true,
   "rewrites": [
     {
-      "source": "/students",
-      "destination": "/api/pages?p=students"
-    },
-    {
       "source": "/subject",
       "destination": "/api/pages?p=subject"
     },
